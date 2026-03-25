@@ -111,6 +111,30 @@ export async function persistLastAssistantMessage(
   await persistDb();
 }
 
+/**
+ * Update content + tool_calls of the most recent assistant message (for tool-call turns).
+ * Called when a streaming turn ends with finish_reason='tool_calls'.
+ */
+export async function persistLastAssistantMessageWithTools(
+  threadId: string,
+  content: string,
+  toolCalls: any[] | undefined,
+): Promise<void> {
+  const db = await getDb();
+  const enc = await encrypt(content);
+  db.run(
+    `UPDATE messages
+     SET content_enc = ?, content_plain = ?, tool_calls = ?
+     WHERE rowid = (
+       SELECT rowid FROM messages
+       WHERE thread_id = ? AND role = 'assistant' AND archived = 0
+       ORDER BY created_at DESC LIMIT 1
+     )`,
+    [enc, content, toolCalls ? JSON.stringify(toolCalls) : null, threadId],
+  );
+  await persistDb();
+}
+
 export async function getThreadMessages(
   threadId: string,
   page = 0,

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import * as db from '../db/messages';
-import type { Message } from '../ai/types';
+import type { Message, ToolCall } from '../ai/types';
 
 export interface ChatThread {
   id: string;
@@ -25,8 +25,13 @@ interface MessageState {
   addMessage: (threadId: string, message: Message) => Promise<string>;
   /** In-memory only — call every streaming chunk. */
   updateLastMessage: (threadId: string, content: string) => void;
-  /** Flush final assistant message to DB after streaming completes. */
+  /** Flush final assistant message (content only) to DB after streaming completes. */
   persistLastMessage: (threadId: string) => Promise<void>;
+  /**
+   * Finalize an assistant message that ends with tool_calls.
+   * Updates in-memory content + tool_calls and flushes both to DB.
+   */
+  finalizeAssistantMessage: (threadId: string, content: string, toolCalls: ToolCall[]) => Promise<void>;
 
   loadMoreMessages: (threadId: string) => Promise<void>;
   searchMessages: (query: string) => Promise<db.SearchResult[]>;
@@ -52,7 +57,12 @@ export const useMessageStore = create<MessageState>((set, get) => ({
           agentId: t.agentId,
           title: t.title,
           createdAt: t.createdAt,
-          messages: msgs.map((m) => ({ role: m.role as Message['role'], content: m.content })),
+          messages: msgs.map((m) => ({
+            role: m.role as Message['role'],
+            content: m.content,
+            ...(m.toolCalls ? { tool_calls: m.toolCalls as ToolCall[] } : {}),
+            ...(m.toolCallId ? { tool_call_id: m.toolCallId } : {}),
+          })),
           hasMore: msgs.length === db.PAGE_SIZE,
           currentPage: 0,
         };
@@ -117,6 +127,23 @@ export const useMessageStore = create<MessageState>((set, get) => ({
     if (last?.role === 'assistant' && typeof last.content === 'string') {
       await db.persistLastAssistantMessage(threadId, last.content);
     }
+  },
+
+  finalizeAssistantMessage: async (threadId, content, toolCalls) => {
+    // Update in-memory
+    set((state) => ({
+      threads: state.threads.map((t) => {
+        if (t.id !== threadId) return t;
+        const messages = [...t.messages];
+        const last = messages[messages.length - 1];
+        if (last?.role === 'assistant') {
+          messages[messages.length - 1] = { ...last, content, tool_calls: toolCalls };
+        }
+        return { ...t, messages };
+      }),
+    }));
+    // Persist to DB with tool_calls
+    await db.persistLastAssistantMessageWithTools(threadId, content, toolCalls);
   },
 
   loadMoreMessages: async (threadId) => {

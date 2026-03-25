@@ -5,9 +5,13 @@ import { useSoundStore } from '../lib/sounds/store';
 import { playSound, type SoundName } from '../lib/sounds/engine';
 import { showNotification, isWindowFocused } from '../lib/notifications/engine';
 import { aiRouter } from '../lib/ai/router';
+import type { ToolCall } from '../lib/ai/types';
 import { embed } from '../lib/memory/embedding';
 import { saveMemory, searchMemories } from '../lib/memory/store';
 import { useUsageStore } from '../lib/usage/store';
+import { getSkills } from '../lib/skills/registry';
+import { executeParallel } from '../lib/skills/executor';
+import type { ToolCallProgress } from '../lib/skills/types';
 import { Send, Bot, Edit2 } from 'lucide-react';
 import { Avatar } from '../lib/design-system';
 import { BuddyList } from './BuddyList';
@@ -20,12 +24,24 @@ import { SkinModal } from './SkinModal';
 import { UsageDashboard } from './UsageDashboard';
 import { useThemeStore } from '../lib/themes/store';
 
+const MAX_TOOL_ROUNDS = 8;
+
 export const Chat: React.FC = () => {
   const { agents, activeAgentId, setActiveAgent } = useAgentStore();
-  const { threads, activeThreadId, addThread, addMessage, updateLastMessage, setActiveThread } = useMessageStore();
+  const {
+    threads,
+    activeThreadId,
+    addThread,
+    addMessage,
+    updateLastMessage,
+    persistLastMessage,
+    finalizeAssistantMessage,
+    setActiveThread,
+  } = useMessageStore();
   const { reapply } = useThemeStore();
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [toolCallProgress, setToolCallProgress] = useState<ToolCallProgress[]>([]);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isNotifSettingsOpen, setIsNotifSettingsOpen] = useState(false);
   const [isSkinsOpen, setIsSkinsOpen] = useState(false);
@@ -107,7 +123,7 @@ export const Chat: React.FC = () => {
     const updatedThread = useMessageStore.getState().threads.find(t => t.id === threadId);
     if (!updatedThread) return;
 
-    // Retrieve relevant memories in the background while we set up the stream
+    // Retrieve relevant memories in the background
     let memoryContext = '';
     try {
       const queryVec = await embed(userInput);
@@ -123,9 +139,6 @@ export const Chat: React.FC = () => {
     }
 
     try {
-      const assistantMessage = { role: 'assistant' as const, content: '' };
-      await addMessage(threadId, assistantMessage);
-
       const systemPrompt = [
         activeAgent.systemPrompt,
         activeAgent.customInstructions ? `Custom Instructions:\n${activeAgent.customInstructions}` : '',
@@ -133,54 +146,133 @@ export const Chat: React.FC = () => {
         memoryContext,
       ].filter(Boolean).join('\n\n');
 
-      let fullContent = '';
-      let notified = false;
+      const skills = getSkills();
       let capturedInputTokens = 0;
       let capturedOutputTokens = 0;
-      const history = updatedThread.messages; // This already contains userMessage
+      let notified = false;
+      let finalContent = '';
 
-      for await (const chunk of aiRouter.streamChat({
-        model: activeAgent.defaultModel,
-        fallbackModel: activeAgent.fallbackModel,
-        messages: history,
-        systemPrompt,
-        temperature: activeAgent.modelParams?.temperature,
-        topP: activeAgent.modelParams?.topP,
-        maxTokens: activeAgent.modelParams?.maxTokens,
-      })) {
-        const delta = chunk.choices[0].delta.content;
-        if (delta) {
-          fullContent += delta;
-          updateLastMessage(threadId, fullContent);
-          if (!notified) {
-            notified = true;
-            triggerSound('imReceived', activeAgent.id);
-            triggerNotification(activeAgent.name, fullContent);
+      // ── Agentic tool loop ─────────────────────────────────────────────────
+      for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
+        const history = useMessageStore.getState().threads.find(t => t.id === threadId)?.messages ?? [];
+
+        // Add placeholder assistant message for streaming
+        await addMessage(threadId!, { role: 'assistant', content: '' });
+
+        let fullContent = '';
+        // Accumulate streaming tool call deltas by index
+        const toolCallMap = new Map<number, ToolCall>();
+        let finishReason: string | null = null;
+
+        for await (const chunk of aiRouter.streamChat({
+          model: activeAgent.defaultModel,
+          fallbackModel: activeAgent.fallbackModel,
+          messages: history,
+          systemPrompt,
+          tools: skills,
+          temperature: activeAgent.modelParams?.temperature,
+          topP: activeAgent.modelParams?.topP,
+          maxTokens: activeAgent.modelParams?.maxTokens,
+        })) {
+          const choice = chunk.choices[0];
+
+          // Accumulate text content
+          const delta = choice.delta.content;
+          if (delta) {
+            fullContent += delta;
+            updateLastMessage(threadId!, fullContent);
+            if (!notified) {
+              notified = true;
+              triggerSound('imReceived', activeAgent.id);
+              triggerNotification(activeAgent.name, fullContent);
+            }
           }
-        }
-        if (chunk.usage) {
-          capturedInputTokens = chunk.usage.prompt_tokens;
-          capturedOutputTokens = chunk.usage.completion_tokens;
-        }
-      }
-      await useMessageStore.getState().persistLastMessage(threadId);
 
-      // Record usage (best-effort — don't block on failure)
+          // Accumulate tool call deltas (OpenAI streaming format uses index)
+          if (choice.delta.tool_calls) {
+            for (const tc of choice.delta.tool_calls as any[]) {
+              const idx: number = tc.index ?? 0;
+              if (!toolCallMap.has(idx)) {
+                toolCallMap.set(idx, {
+                  id: tc.id ?? `tc_${idx}`,
+                  type: 'function',
+                  function: { name: tc.function?.name ?? '', arguments: '' },
+                });
+              }
+              const existing = toolCallMap.get(idx)!;
+              if (tc.id) existing.id = tc.id;
+              if (tc.function?.name) existing.function.name = tc.function.name;
+              if (tc.function?.arguments) existing.function.arguments += tc.function.arguments;
+            }
+          }
+
+          if (chunk.usage) {
+            capturedInputTokens += chunk.usage.prompt_tokens;
+            capturedOutputTokens += chunk.usage.completion_tokens;
+          }
+          if (choice.finish_reason) finishReason = choice.finish_reason;
+        }
+
+        const toolCalls = Array.from(toolCallMap.values()).filter((tc) => tc.function.name);
+
+        // No tool calls — this is the final response
+        if (finishReason !== 'tool_calls' || toolCalls.length === 0) {
+          await persistLastMessage(threadId!);
+          finalContent = fullContent;
+          break;
+        }
+
+        // Finalize assistant message with tool_calls (persists to DB)
+        await finalizeAssistantMessage(threadId!, fullContent, toolCalls);
+
+        // Guard against infinite loops
+        if (round === MAX_TOOL_ROUNDS) {
+          await addMessage(threadId!, {
+            role: 'assistant',
+            content: '⚠️ Maximum tool call rounds reached. Please rephrase your request.',
+          });
+          finalContent = fullContent;
+          break;
+        }
+
+        // Execute tools in parallel with live progress updates
+        setToolCallProgress(toolCalls.map((tc) => ({ id: tc.id, name: tc.function.name, status: 'running' })));
+        const results = await executeParallel(toolCalls, (progress) => {
+          setToolCallProgress([...progress]);
+        });
+        setToolCallProgress([]);
+
+        // Add tool result messages to thread
+        for (const result of results) {
+          await addMessage(threadId!, {
+            role: 'tool',
+            content: result.content,
+            tool_call_id: result.tool_call_id,
+          });
+        }
+        // Loop continues — next round sends tool results back to AI
+      }
+      // ── End agentic loop ──────────────────────────────────────────────────
+
+      // Record usage
       if (capturedInputTokens > 0 || capturedOutputTokens > 0) {
         useUsageStore.getState().recordUsage(activeAgent.id, activeAgent.defaultModel, capturedInputTokens, capturedOutputTokens).catch(console.warn);
       }
 
-      // Save the exchange as a memory (non-blocking — runs after stream completes)
-      const exchange = `User: ${userInput.slice(0, 300)}\nAssistant: ${fullContent.slice(0, 400)}`;
-      embed(exchange).then((vec) => {
-        if (vec) saveMemory(activeAgent.id, exchange, vec).catch(console.warn);
-      }).catch(console.warn);
+      // Save exchange as memory (non-blocking)
+      if (finalContent) {
+        const exchange = `User: ${userInput.slice(0, 300)}\nAssistant: ${finalContent.slice(0, 400)}`;
+        embed(exchange).then((vec) => {
+          if (vec) saveMemory(activeAgent.id, exchange, vec).catch(console.warn);
+        }).catch(console.warn);
+      }
     } catch (error) {
       console.error(error);
-      updateLastMessage(threadId, 'Error: ' + (error as Error).message);
+      updateLastMessage(threadId!, 'Error: ' + (error as Error).message);
       triggerSound('error', activeAgent.id);
     } finally {
       setIsTyping(false);
+      setToolCallProgress([]);
     }
   };
 
@@ -258,11 +350,12 @@ export const Chat: React.FC = () => {
               </button>
             </div>
 
-            {/* Chat Window with enhanced features */}
+            {/* Chat Window */}
             <ChatWindow
               messages={activeThread.messages}
               agent={activeAgent}
               isTyping={isTyping}
+              toolCallProgress={toolCallProgress}
             />
 
             {/* Input */}
