@@ -28,6 +28,7 @@ import { SkinModal } from './SkinModal';
 import { UsageDashboard } from './UsageDashboard';
 import { HistoryPanel } from './HistoryPanel';
 import { useThemeStore } from '../lib/themes/store';
+import { reportUnreadCount, onNewChatFromTray } from '../lib/tray';
 
 const MAX_TOOL_ROUNDS = 8;
 
@@ -82,6 +83,25 @@ export const Chat: React.FC = () => {
 
   // Reapply persisted theme on mount
   React.useEffect(() => { reapply(); }, [reapply]);
+
+  // System tray: listen for 'new-chat' menu item from tray
+  React.useEffect(() => {
+    let unlisten: (() => void) | undefined;
+    onNewChatFromTray(() => {
+      setActiveThread(null);
+    }).then((fn) => { unlisten = fn; });
+    return () => { unlisten?.(); };
+  }, [setActiveThread]);
+
+  // System tray: report unread count whenever messages change
+  React.useEffect(() => {
+    const unread = threads.reduce((acc, t) => {
+      if (t.id === activeThreadId) return acc;
+      const lastMsg = t.messages[t.messages.length - 1];
+      return acc + (lastMsg?.role === 'assistant' ? 1 : 0);
+    }, 0);
+    reportUnreadCount(unread).catch(console.warn);
+  }, [threads, activeThreadId]);
 
   const activeAgent = agents.find((a) => a.id === activeAgentId) || agents[0];
   const activeThread = threads.find((t) => t.id === activeThreadId);
