@@ -5,6 +5,7 @@ import type { Message } from '../ai/types';
 export interface DbThread {
   id: string;
   agentId: string;
+  agentIds?: string[]; // Group chat: all participant agent IDs
   title: string;
   createdAt: number;
   archived: boolean;
@@ -17,6 +18,7 @@ export interface DbMessage {
   content: string;
   toolCalls?: any[];
   toolCallId?: string;
+  agentId?: string; // Group chats: which agent sent this assistant message
   createdAt: number;
 }
 
@@ -25,12 +27,20 @@ export const PAGE_SIZE = 50;
 // ─── Threads ────────────────────────────────────────────────────────────────
 
 export async function createThread(
-  thread: Pick<DbThread, 'id' | 'agentId' | 'title'>,
+  thread: Pick<DbThread, 'id' | 'agentId' | 'title'> & { agentIds?: string[] },
 ): Promise<void> {
   const db = await getDb();
   db.exec(
-    'INSERT OR IGNORE INTO threads (id, agent_id, title, created_at) VALUES (?, ?, ?, ?)',
-    { bind: [thread.id, thread.agentId, thread.title, Date.now()] },
+    'INSERT OR IGNORE INTO threads (id, agent_id, agent_ids, title, created_at) VALUES (?, ?, ?, ?, ?)',
+    {
+      bind: [
+        thread.id,
+        thread.agentId,
+        thread.agentIds ? JSON.stringify(thread.agentIds) : null,
+        thread.title,
+        Date.now(),
+      ],
+    },
   );
   await persistDb();
 }
@@ -38,7 +48,7 @@ export async function createThread(
 export async function getAllThreads(): Promise<DbThread[]> {
   const db = await getDb();
   const stmt = db.prepare(
-    'SELECT id, agent_id, title, created_at FROM threads WHERE archived = 0 ORDER BY created_at DESC',
+    'SELECT id, agent_id, agent_ids, title, created_at FROM threads WHERE archived = 0 ORDER BY created_at DESC',
   );
   const threads: DbThread[] = [];
   while (stmt.step()) {
@@ -46,6 +56,7 @@ export async function getAllThreads(): Promise<DbThread[]> {
     threads.push({
       id: r.id as string,
       agentId: r.agent_id as string,
+      agentIds: r.agent_ids ? JSON.parse(r.agent_ids as string) : undefined,
       title: r.title as string,
       createdAt: r.created_at as number,
       archived: false,
@@ -99,8 +110,8 @@ export async function addMessage(
 
   db.exec(
     `INSERT OR IGNORE INTO messages
-       (id, thread_id, role, content_enc, content_plain, tool_calls, tool_call_id, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+       (id, thread_id, role, content_enc, content_plain, tool_calls, tool_call_id, agent_id, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     {
       bind: [
         message.id,
@@ -110,6 +121,7 @@ export async function addMessage(
         plain,
         message.tool_calls ? JSON.stringify(message.tool_calls) : null,
         message.tool_call_id ?? null,
+        message.agentId ?? null,
         Date.now(),
       ],
     },
@@ -167,7 +179,7 @@ export async function getThreadMessages(
 ): Promise<DbMessage[]> {
   const db = await getDb();
   const stmt = db.prepare(
-    `SELECT id, thread_id, role, content_enc, tool_calls, tool_call_id, created_at
+    `SELECT id, thread_id, role, content_enc, tool_calls, tool_call_id, agent_id, created_at
      FROM messages
      WHERE thread_id = ? AND archived = 0
      ORDER BY created_at ASC
@@ -186,6 +198,7 @@ export async function getThreadMessages(
       content,
       toolCalls: r.tool_calls ? JSON.parse(r.tool_calls as string) : undefined,
       toolCallId: (r.tool_call_id as string) ?? undefined,
+      agentId: (r.agent_id as string) ?? undefined,
       createdAt: r.created_at as number,
     });
   }

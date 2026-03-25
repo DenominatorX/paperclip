@@ -112,6 +112,9 @@ export async function getDb(): Promise<Database> {
 
   try {
     db.exec(SCHEMA);
+    // Migrations for new columns (safe to run on existing DBs — throws if column exists, which is fine)
+    try { db.exec('ALTER TABLE threads ADD COLUMN agent_ids TEXT'); } catch { /* already migrated */ }
+    try { db.exec('ALTER TABLE messages ADD COLUMN agent_id TEXT'); } catch { /* already migrated */ }
     // Rebuild FTS5 index to cover messages that existed before triggers were active.
     db.exec("INSERT INTO messages_fts(messages_fts) VALUES('rebuild')");
   } catch (err) {

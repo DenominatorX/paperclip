@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, MessageSquare } from 'lucide-react';
+import { X, MessageSquare, Users } from 'lucide-react';
 import type { ChatThread } from '../lib/messages/store';
 import type { AgentProfile as Agent } from '../lib/agents/store';
 
@@ -22,8 +22,15 @@ export const HistoryPanel: React.FC<Props> = ({
 }) => {
   if (!isOpen) return null;
 
+  // Show threads for this agent (single) + group threads that include this agent
   const agentThreads = threads
-    .filter((t) => t.agentId === activeAgent?.id)
+    .filter((t) => {
+      if (!activeAgent) return false;
+      if (t.agentIds && t.agentIds.length > 0) {
+        return t.agentIds.includes(activeAgent.id);
+      }
+      return t.agentId === activeAgent.id;
+    })
     .sort((a, b) => b.createdAt - a.createdAt);
 
   const formatDate = (ts: number) => {
@@ -58,31 +65,40 @@ export const HistoryPanel: React.FC<Props> = ({
           </div>
         ) : (
           <ul className="py-1">
-            {agentThreads.map((t) => (
-              <li key={t.id}>
-                <button
-                  onClick={() => { onSelectThread(t.id); onClose(); }}
-                  className={`w-full text-left px-4 py-2.5 hover:bg-aim-bg-surface transition-colors flex items-start gap-2 group ${
-                    t.id === activeThreadId ? 'bg-aim-accent/10 border-l-2 border-aim-accent' : ''
-                  }`}
-                >
-                  <MessageSquare size={13} className="text-aim-text-muted mt-0.5 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[length:--font-size-xs] text-aim-text-primary truncate font-medium">
-                      {t.title}
+            {agentThreads.map((t) => {
+              const isGroup = t.agentIds && t.agentIds.length > 0;
+              return (
+                <li key={t.id}>
+                  <button
+                    onClick={() => { onSelectThread(t.id); onClose(); }}
+                    className={`w-full text-left px-4 py-2.5 hover:bg-aim-bg-surface transition-colors flex items-start gap-2 group ${
+                      t.id === activeThreadId ? 'bg-aim-accent/10 border-l-2 border-aim-accent' : ''
+                    }`}
+                  >
+                    {isGroup ? (
+                      <Users size={13} className="text-aim-accent mt-0.5 shrink-0" />
+                    ) : (
+                      <MessageSquare size={13} className="text-aim-text-muted mt-0.5 shrink-0" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[length:--font-size-xs] text-aim-text-primary truncate font-medium">
+                        {t.title}
+                      </div>
+                      <div className="flex items-center justify-between mt-0.5">
+                        <span className="text-[10px] text-aim-text-muted">
+                          {isGroup
+                            ? `${t.agentIds!.length} agents`
+                            : `${t.messages.length} msg${t.messages.length !== 1 ? 's' : ''}`}
+                        </span>
+                        <span className="text-[10px] text-aim-text-muted">
+                          {formatDate(t.createdAt)}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between mt-0.5">
-                      <span className="text-[10px] text-aim-text-muted">
-                        {t.messages.length} msg{t.messages.length !== 1 ? 's' : ''}
-                      </span>
-                      <span className="text-[10px] text-aim-text-muted">
-                        {formatDate(t.createdAt)}
-                      </span>
-                    </div>
-                  </div>
-                </button>
-              </li>
-            ))}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

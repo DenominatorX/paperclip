@@ -5,6 +5,7 @@ import type { Message, ToolCall } from '../ai/types';
 export interface ChatThread {
   id: string;
   agentId: string;
+  agentIds?: string[]; // Group chat: all participant agent IDs
   messages: Message[];
   title: string;
   createdAt: number;
@@ -57,6 +58,7 @@ export const useMessageStore = create<MessageState>((set, get) => ({
         return {
           id: t.id,
           agentId: t.agentId,
+          agentIds: t.agentIds,
           title: t.title,
           createdAt: t.createdAt,
           messages: msgs.map((m) => ({
@@ -64,6 +66,7 @@ export const useMessageStore = create<MessageState>((set, get) => ({
             content: m.content,
             ...(m.toolCalls ? { tool_calls: m.toolCalls as ToolCall[] } : {}),
             ...(m.toolCallId ? { tool_call_id: m.toolCallId } : {}),
+            ...(m.agentId ? { agentId: m.agentId } : {}),
           })),
           hasMore: msgs.length === db.PAGE_SIZE,
           currentPage: 0,
@@ -75,7 +78,7 @@ export const useMessageStore = create<MessageState>((set, get) => ({
 
   addThread: async (thread) => {
     const id = randomId();
-    await db.createThread({ id, agentId: thread.agentId, title: thread.title });
+    await db.createThread({ id, agentId: thread.agentId, title: thread.title, agentIds: thread.agentIds });
     const newThread: ChatThread = {
       ...thread,
       id,

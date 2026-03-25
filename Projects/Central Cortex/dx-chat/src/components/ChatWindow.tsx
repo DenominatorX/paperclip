@@ -163,11 +163,12 @@ function formatTimestamp(index: number, totalMessages: number): string {
 interface Props {
   messages: Message[];
   agent: AgentProfile;
+  agents?: AgentProfile[]; // For group chats: all agents in the room
   isTyping: boolean;
   toolCallProgress?: ToolCallProgress[];
 }
 
-export const ChatWindow: React.FC<Props> = ({ messages, agent, isTyping, toolCallProgress = [] }) => {
+export const ChatWindow: React.FC<Props> = ({ messages, agent, agents, isTyping, toolCallProgress = [] }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
   const [reactions, setReactions] = useState<Reactions>({});
@@ -231,17 +232,33 @@ export const ChatWindow: React.FC<Props> = ({ messages, agent, isTyping, toolCal
               onMouseLeave={() => { setHoveredMessage(null); setReactionPicker(null); }}
             >
               {/* Avatar */}
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 overflow-hidden ${
-                isUser ? 'bg-aim-accent' : 'bg-aim-bg-elevated'
-              }`}>
-                {isUser ? (
-                  <User size={16} className="text-aim-text-inverse" />
-                ) : agent.avatar ? (
-                  <img src={agent.avatar} alt={agent.name} className="w-full h-full object-cover" />
-                ) : (
-                  <Bot size={16} className="text-aim-text-muted" />
-                )}
-              </div>
+              {(() => {
+                // In group chats, messages may carry agentId for attribution
+                const msgAgent = (!isUser && m.agentId && agents)
+                  ? agents.find((a) => a.id === m.agentId) ?? agent
+                  : agent;
+                return (
+                  <div className="flex flex-col items-center gap-0.5">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 overflow-hidden ${
+                      isUser ? 'bg-aim-accent' : 'bg-aim-bg-elevated'
+                    }`}>
+                      {isUser ? (
+                        <User size={16} className="text-aim-text-inverse" />
+                      ) : msgAgent.avatar ? (
+                        <img src={msgAgent.avatar} alt={msgAgent.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <Bot size={16} className="text-aim-text-muted" />
+                      )}
+                    </div>
+                    {/* Agent name badge for group chats */}
+                    {!isUser && m.agentId && agents && (
+                      <span className="text-[9px] text-aim-text-muted leading-none whitespace-nowrap max-w-[40px] truncate">
+                        {msgAgent.name.split(' ')[0]}
+                      </span>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Message Bubble */}
               <div className={`max-w-[80%] ${isUser ? 'items-end' : 'items-start'} flex flex-col`}>

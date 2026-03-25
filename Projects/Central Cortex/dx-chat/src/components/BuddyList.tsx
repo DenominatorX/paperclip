@@ -4,7 +4,7 @@ import { Avatar } from '../lib/design-system';
 import {
   Search, Plus, Settings, Bell, ChevronRight, ChevronDown,
   MessageSquare, UserCircle, Edit2, Archive, Bot, MoreHorizontal, Palette, BarChart2,
-  Circle, Clock, WifiOff,
+  Circle, Clock, WifiOff, Users,
 } from 'lucide-react';
 
 interface BuddyGroup {
@@ -45,6 +45,7 @@ interface Props {
   onDoubleClickAgent?: (id: string) => void;
   onEditAgent: (id: string) => void;
   onNewAgent: () => void;
+  onNewGroupChat: () => void;
   onOpenSettings: () => void;
   onOpenNotifSettings: () => void;
   onOpenSkins: () => void;
@@ -57,6 +58,7 @@ export const BuddyList: React.FC<Props> = ({
   onDoubleClickAgent,
   onEditAgent,
   onNewAgent,
+  onNewGroupChat,
   onOpenSettings,
   onOpenNotifSettings,
   onOpenSkins,
@@ -173,6 +175,13 @@ export const BuddyList: React.FC<Props> = ({
             title="Add Agent"
           >
             <Plus size={14} />
+          </button>
+          <button
+            className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-accent transition-colors"
+            onClick={onNewGroupChat}
+            title="New Group Chat"
+          >
+            <Users size={14} />
           </button>
           <button
             className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-accent transition-colors"

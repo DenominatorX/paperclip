@@ -15,11 +15,12 @@ import { useProviderStatusStore } from '../lib/ai/ping';
 import { getSkills } from '../lib/skills/registry';
 import { executeParallel } from '../lib/skills/executor';
 import type { ToolCallProgress } from '../lib/skills/types';
-import { Send, Bot, Edit2, Scissors, History, Loader2 } from 'lucide-react';
+import { Send, Bot, Edit2, Scissors, History, Loader2, Users } from 'lucide-react';
 import { Avatar } from '../lib/design-system';
 import { BuddyList } from './BuddyList';
 import { ChatWindow } from './ChatWindow';
 import { ChatTabs } from './ChatTabs';
+import { GroupChatModal } from './GroupChatModal';
 import { SettingsModal } from './SettingsModal';
 import { AgentEditorModal } from './AgentEditorModal';
 import { NotificationSettingsModal } from './NotificationSettingsModal';
@@ -60,6 +61,7 @@ export const Chat: React.FC = () => {
   const [openTabIds, setOpenTabIds] = useState<string[]>([]);
   const [isCompacting, setIsCompacting] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
   // Per-thread usage for current session (input/output tokens, cost)
   const [threadUsage, setThreadUsage] = useState<Record<string, { inputTokens: number; outputTokens: number; cost: number }>>({});
 
@@ -119,6 +121,69 @@ export const Chat: React.FC = () => {
   const handleSend = async () => {
     if (!input.trim() || !activeAgent) return;
 
+    const userInput = input;
+
+    // --- Group thread fan-out ---
+    const currentThread = activeThreadId
+      ? useMessageStore.getState().threads.find((t) => t.id === activeThreadId)
+      : null;
+    if (currentThread?.agentIds && currentThread.agentIds.length > 0) {
+      const groupAgents = currentThread.agentIds
+        .map((id) => agents.find((a) => a.id === id))
+        .filter(Boolean) as typeof agents;
+
+      await addMessage(currentThread.id, { role: 'user', content: userInput });
+      setInput('');
+      setIsTyping(true);
+
+      try {
+        const responses = await Promise.all(
+          groupAgents.map(async (agent) => {
+            const history = useMessageStore.getState().threads.find((t) => t.id === currentThread.id)?.messages ?? [];
+            const systemPrompt = [
+              aiConfig.userName ? `[User Identity]\nYou are speaking with: ${aiConfig.userName}` : '',
+              agent.systemPrompt,
+              agent.customInstructions ? `Custom Instructions:\n${agent.customInstructions}` : '',
+              agent.knowledgeBase ? `Knowledge Base:\n${agent.knowledgeBase}` : '',
+            ].filter(Boolean).join('\n\n');
+
+            try {
+              const response = await aiRouter.chat({
+                model: agent.defaultModel,
+                fallbackModel: agent.fallbackModel,
+                messages: history,
+                systemPrompt,
+                temperature: agent.modelParams?.temperature,
+                topP: agent.modelParams?.topP,
+                maxTokens: agent.modelParams?.maxTokens,
+              });
+              return { agent, content: response.content || '', usage: response.usage ?? null };
+            } catch (err) {
+              return { agent, content: `⚠️ ${agent.name}: ${(err as Error).message}`, usage: null };
+            }
+          })
+        );
+
+        for (const { agent, content, usage } of responses) {
+          await addMessage(currentThread.id, { role: 'assistant', content, agentId: agent.id });
+          triggerSound('imReceived', agent.id);
+          triggerNotification(agent.name, content);
+          if (usage) {
+            useUsageStore.getState().recordUsage(agent.id, agent.defaultModel, usage.prompt_tokens, usage.completion_tokens).catch(console.warn);
+          }
+        }
+      } catch (error) {
+        console.error(error);
+        await addMessage(currentThread.id, { role: 'assistant', content: 'Error: ' + (error as Error).message });
+        triggerSound('error');
+      } finally {
+        setIsTyping(false);
+      }
+      return;
+    }
+
+    // --- Single-agent flow ---
+
     // Budget throttle check
     if (useUsageStore.getState().isThrottled(activeAgent.id)) {
       const threadId = activeThreadId ?? await addThread({ agentId: activeAgent.id, messages: [], title: `Chat with ${activeAgent.name}` });
@@ -126,8 +191,6 @@ export const Chat: React.FC = () => {
       await addMessage(threadId, { role: 'assistant', content: '⚠️ Monthly budget limit reached for this agent. Update your budget in the Usage Dashboard (Ctrl+U).' });
       return;
     }
-
-    const userInput = input;
 
     let threadId = activeThreadId;
     if (!threadId) {
@@ -348,6 +411,23 @@ export const Chat: React.FC = () => {
     setActiveThread(null);
   };
 
+  // Create a new group thread with the given agentIds
+  const handleNewGroupChat = useCallback(async (agentIds: string[]) => {
+    const names = agentIds
+      .map((id) => agents.find((a) => a.id === id)?.name ?? id)
+      .join(', ');
+    const firstAgent = agents.find((a) => a.id === agentIds[0]);
+    if (!firstAgent) return;
+    const threadId = await addThread({
+      agentId: firstAgent.id,
+      agentIds,
+      messages: [],
+      title: `Group: ${names}`,
+    });
+    setActiveAgent(firstAgent.id);
+    setActiveThread(threadId);
+  }, [agents, addThread, setActiveAgent, setActiveThread]);
+
   // Double-click on buddy: create a fresh thread for that agent and open it
   const handleDoubleClickAgent = useCallback(async (agentId: string) => {
     const agent = agents.find((a) => a.id === agentId);
@@ -404,6 +484,7 @@ export const Chat: React.FC = () => {
         onDoubleClickAgent={handleDoubleClickAgent}
         onEditAgent={openEditAgent}
         onNewAgent={openNewAgent}
+        onNewGroupChat={() => setIsGroupModalOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenNotifSettings={() => setIsNotifSettingsOpen(true)}
         onOpenSkins={() => setIsSkinsOpen(true)}
@@ -444,24 +525,42 @@ export const Chat: React.FC = () => {
             {/* Header */}
             <div className="px-4 py-3 border-b border-aim-border flex items-center justify-between bg-aim-bg-secondary">
               <div className="flex items-center gap-3">
-                <Avatar
-                  src={activeAgent.avatar}
-                  alt={activeAgent.name}
-                  size="lg"
-                  status={activeAgent.status}
-                  fallback={<Bot size={20} className="text-aim-text-muted" />}
-                />
-                <div>
-                  <div className="font-bold text-[length:--font-size-sm] text-aim-text-primary leading-tight">{activeAgent.name}</div>
-                  <div className="text-[length:--font-size-xs] text-aim-text-muted leading-tight mt-0.5">
-                    <span className={`inline-block w-1.5 h-1.5 rounded-full mr-1 ${
-                      activeAgent.status === 'online' ? 'bg-aim-online' :
-                      activeAgent.status === 'away' ? 'bg-aim-yellow' : 'bg-aim-offline'
-                    }`} />
-                    {activeAgent.status === 'online' ? 'Online' : activeAgent.status === 'away' ? 'Away' : 'Offline'}
-                    {activeAgent.soul && <span className="ml-2 text-aim-text-muted">— {activeAgent.soul}</span>}
-                  </div>
-                </div>
+                {activeThread.agentIds && activeThread.agentIds.length > 0 ? (
+                  /* Group chat header */
+                  <>
+                    <div className="relative w-10 h-8 flex items-center">
+                      <Users size={20} className="text-aim-accent" />
+                    </div>
+                    <div>
+                      <div className="font-bold text-[length:--font-size-sm] text-aim-text-primary leading-tight">{activeThread.title}</div>
+                      <div className="text-[length:--font-size-xs] text-aim-text-muted leading-tight mt-0.5">
+                        {activeThread.agentIds.map((id) => agents.find((a) => a.id === id)?.name ?? id).join(', ')}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  /* Single-agent header */
+                  <>
+                    <Avatar
+                      src={activeAgent.avatar}
+                      alt={activeAgent.name}
+                      size="lg"
+                      status={activeAgent.status}
+                      fallback={<Bot size={20} className="text-aim-text-muted" />}
+                    />
+                    <div>
+                      <div className="font-bold text-[length:--font-size-sm] text-aim-text-primary leading-tight">{activeAgent.name}</div>
+                      <div className="text-[length:--font-size-xs] text-aim-text-muted leading-tight mt-0.5">
+                        <span className={`inline-block w-1.5 h-1.5 rounded-full mr-1 ${
+                          activeAgent.status === 'online' ? 'bg-aim-online' :
+                          activeAgent.status === 'away' ? 'bg-aim-yellow' : 'bg-aim-offline'
+                        }`} />
+                        {activeAgent.status === 'online' ? 'Online' : activeAgent.status === 'away' ? 'Away' : 'Offline'}
+                        {activeAgent.soul && <span className="ml-2 text-aim-text-muted">— {activeAgent.soul}</span>}
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
               <div className="flex items-center gap-1">
                 <button
@@ -471,13 +570,15 @@ export const Chat: React.FC = () => {
                 >
                   <History size={15} />
                 </button>
-                <button
-                  className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
-                  onClick={() => openEditAgent(activeAgent.id)}
-                  title="Edit agent"
-                >
-                  <Edit2 size={15} />
-                </button>
+                {!(activeThread.agentIds && activeThread.agentIds.length > 0) && (
+                  <button
+                    className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
+                    onClick={() => openEditAgent(activeAgent.id)}
+                    title="Edit agent"
+                  >
+                    <Edit2 size={15} />
+                  </button>
+                )}
               </div>
             </div>
 
@@ -485,6 +586,7 @@ export const Chat: React.FC = () => {
             <ChatWindow
               messages={activeThread.messages}
               agent={activeAgent}
+              agents={activeThread.agentIds ? agents : undefined}
               isTyping={isTyping}
               toolCallProgress={toolCallProgress}
             />
@@ -567,7 +669,7 @@ export const Chat: React.FC = () => {
             <div className="relative">
               <textarea
                 className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-lg] p-3 pr-12 text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:ring-1 focus:ring-aim-border-focus focus:border-aim-border-focus resize-none text-[length:--font-size-sm] transition-[border-color,box-shadow] leading-relaxed"
-                placeholder={`Message ${activeAgent.name}...`}
+                placeholder={activeThread?.agentIds?.length ? 'Message group…' : `Message ${activeAgent.name}...`}
                 rows={2}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -594,7 +696,11 @@ export const Chat: React.FC = () => {
               <span className="text-xs text-aim-text-muted">Enter to send · Shift+Enter for new line</span>
               <div className="flex items-center gap-3">
                 {isTyping && (
-                  <span className="text-xs text-aim-accent animate-pulse">{activeAgent.name} is thinking…</span>
+                  <span className="text-xs text-aim-accent animate-pulse">
+                    {activeThread?.agentIds?.length
+                      ? 'Agents are responding…'
+                      : `${activeAgent.name} is thinking…`}
+                  </span>
                 )}
                 <button
                   onClick={() => setIsHistoryOpen((v) => !v)}
@@ -623,6 +729,12 @@ export const Chat: React.FC = () => {
         />
       </div>
 
+      <GroupChatModal
+        isOpen={isGroupModalOpen}
+        agents={agents}
+        onClose={() => setIsGroupModalOpen(false)}
+        onCreate={handleNewGroupChat}
+      />
       <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
       <AgentEditorModal isOpen={isAgentEditorOpen} onClose={() => setIsAgentEditorOpen(false)} agentId={editingAgentId} />
       <NotificationSettingsModal isOpen={isNotifSettingsOpen} onClose={() => setIsNotifSettingsOpen(false)} />

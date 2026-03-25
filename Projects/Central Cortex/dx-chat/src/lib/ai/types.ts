@@ -34,6 +34,8 @@ export interface Message {
   content: string | MessageContent[];
   tool_calls?: ToolCall[];
   tool_call_id?: string;
+  /** For group chats: which agent authored this assistant message */
+  agentId?: string;
 }
 
 export interface ChatCompletionOptions {
