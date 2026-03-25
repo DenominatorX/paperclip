@@ -15,7 +15,7 @@ import { useProviderStatusStore } from '../lib/ai/ping';
 import { getSkills } from '../lib/skills/registry';
 import { executeParallel } from '../lib/skills/executor';
 import type { ToolCallProgress } from '../lib/skills/types';
-import { Send, Bot, Edit2, Scissors, History, Loader2, Users } from 'lucide-react';
+import { Send, Bot, Edit2, Scissors, History, Loader2, Users, ExternalLink } from 'lucide-react';
 import { Avatar } from '../lib/design-system';
 import { BuddyList } from './BuddyList';
 import { ChatWindow } from './ChatWindow';
@@ -441,6 +441,32 @@ export const Chat: React.FC = () => {
     setActiveThread(threadId);
   }, [agents, setActiveAgent, addThread, setActiveThread]);
 
+  // Pop out the active thread into a new Tauri window
+  const handlePopOut = useCallback(async (threadId: string, title: string) => {
+    const popupUrl = `/?popup=1&thread=${encodeURIComponent(threadId)}`;
+    try {
+      // Try Tauri WebviewWindow API (v2)
+      const { WebviewWindow } = await import('@tauri-apps/api/webviewWindow');
+      const label = `popup-${threadId.replace(/[^a-zA-Z0-9-_]/g, '_')}`;
+      const storedBounds = (() => {
+        try { return JSON.parse(localStorage.getItem(`popup-bounds-${threadId}`) ?? 'null'); } catch { return null; }
+      })();
+      new WebviewWindow(label, {
+        url: popupUrl,
+        title: `DX-Chat — ${title}`,
+        width: storedBounds?.width ?? 500,
+        height: storedBounds?.height ?? 700,
+        x: storedBounds?.x,
+        y: storedBounds?.y,
+        resizable: true,
+        decorations: true,
+      });
+    } catch {
+      // Fallback: browser window.open (non-Tauri dev mode)
+      window.open(popupUrl, `popup-${threadId}`, 'width=500,height=700,resizable=yes');
+    }
+  }, []);
+
   const handleCompact = async () => {
     if (!activeThread || !activeAgent || isCompacting || activeThread.messages.length < 2) return;
     setIsCompacting(true);
@@ -563,6 +589,13 @@ export const Chat: React.FC = () => {
                 )}
               </div>
               <div className="flex items-center gap-1">
+                <button
+                  className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
+                  onClick={() => handlePopOut(activeThread.id, activeThread.title)}
+                  title="Pop out to new window"
+                >
+                  <ExternalLink size={15} />
+                </button>
                 <button
                   className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
                   onClick={() => setIsHistoryOpen((v) => !v)}
