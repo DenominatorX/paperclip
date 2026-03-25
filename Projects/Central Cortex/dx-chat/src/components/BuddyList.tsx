@@ -1,9 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useAgentStore, type AgentProfile } from '../lib/agents/store';
 import { Avatar } from '../lib/design-system';
 import {
   Search, Plus, Settings, Bell, ChevronRight, ChevronDown,
   MessageSquare, UserCircle, Edit2, Archive, Bot, MoreHorizontal, Palette, BarChart2,
+  Circle, Clock, WifiOff,
 } from 'lucide-react';
 
 interface BuddyGroup {
@@ -18,8 +19,30 @@ interface ContextMenuState {
   agentId: string | null;
 }
 
+// User's own presence status (cosmetic, persisted in localStorage)
+type PresenceStatus = 'online' | 'away' | 'offline';
+const PRESENCE_KEY = 'dx-chat-my-status';
+
+function loadMyStatus(): PresenceStatus {
+  try { return (localStorage.getItem(PRESENCE_KEY) as PresenceStatus) || 'online'; } catch { return 'online'; }
+}
+function saveMyStatus(s: PresenceStatus) {
+  try { localStorage.setItem(PRESENCE_KEY, s); } catch { /* noop */ }
+}
+
+// Buddy list width persistence
+const WIDTH_KEY = 'dx-chat-buddy-width';
+const MIN_WIDTH = 180;
+const MAX_WIDTH = 360;
+const DEFAULT_WIDTH = 256;
+
+function loadWidth(): number {
+  try { return parseInt(localStorage.getItem(WIDTH_KEY) || String(DEFAULT_WIDTH), 10); } catch { return DEFAULT_WIDTH; }
+}
+
 interface Props {
   onSelectAgent: (id: string) => void;
+  onDoubleClickAgent?: (id: string) => void;
   onEditAgent: (id: string) => void;
   onNewAgent: () => void;
   onOpenSettings: () => void;
@@ -31,6 +54,7 @@ interface Props {
 
 export const BuddyList: React.FC<Props> = ({
   onSelectAgent,
+  onDoubleClickAgent,
   onEditAgent,
   onNewAgent,
   onOpenSettings,
@@ -45,6 +69,9 @@ export const BuddyList: React.FC<Props> = ({
   const [contextMenu, setContextMenu] = useState<ContextMenuState>({
     visible: false, x: 0, y: 0, agentId: null,
   });
+  const [myStatus, setMyStatus] = useState<PresenceStatus>(loadMyStatus);
+  const [sidebarWidth, setSidebarWidth] = useState(loadWidth);
+  const isResizing = useRef(false);
   const contextRef = useRef<HTMLDivElement>(null);
 
   // Close context menu on outside click
@@ -59,6 +86,36 @@ export const BuddyList: React.FC<Props> = ({
       return () => document.removeEventListener('mousedown', handler);
     }
   }, [contextMenu.visible]);
+
+  // Resizable sidebar drag handlers
+  const startResize = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    isResizing.current = true;
+    const startX = e.clientX;
+    const startW = sidebarWidth;
+    const onMove = (ev: MouseEvent) => {
+      if (!isResizing.current) return;
+      const newW = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startW + ev.clientX - startX));
+      setSidebarWidth(newW);
+      localStorage.setItem(WIDTH_KEY, String(newW));
+    };
+    const onUp = () => {
+      isResizing.current = false;
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  }, [sidebarWidth]);
+
+  // Cycle my status: online → away → offline → online
+  const cycleMyStatus = useCallback(() => {
+    setMyStatus((prev) => {
+      const next: PresenceStatus = prev === 'online' ? 'away' : prev === 'away' ? 'offline' : 'online';
+      saveMyStatus(next);
+      return next;
+    });
+  }, []);
 
   // Filter agents by search
   const filtered = agents.filter((a) => {
@@ -97,7 +154,15 @@ export const BuddyList: React.FC<Props> = ({
   const contextAgent = agents.find((a) => a.id === contextMenu.agentId);
 
   return (
-    <div className="w-64 border-r border-aim-border flex flex-col bg-aim-bg-secondary h-full">
+    <div
+      className="relative border-r border-aim-border flex flex-col bg-aim-bg-secondary h-full shrink-0"
+      style={{ width: sidebarWidth }}
+    >
+      {/* Resize handle */}
+      <div
+        className="absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-aim-accent/30 z-10 transition-colors"
+        onMouseDown={startResize}
+      />
       {/* Header */}
       <div className="px-3 py-2.5 border-b border-aim-border flex justify-between items-center gap-2 bg-aim-bg-tertiary/30">
         <span className="font-bold text-aim-text-primary text-[length:--font-size-sm] whitespace-nowrap tracking-wide">Buddy List</span>
@@ -181,6 +246,7 @@ export const BuddyList: React.FC<Props> = ({
                         : 'hover:bg-aim-bg-surface border-l-2 border-transparent'
                     }`}
                     onClick={() => onSelectAgent(agent.id)}
+                    onDoubleClick={() => onDoubleClickAgent?.(agent.id)}
                     onContextMenu={(e) => handleContextMenu(e, agent.id)}
                   >
                     <Avatar
@@ -214,20 +280,52 @@ export const BuddyList: React.FC<Props> = ({
         })}
 
         {filtered.length === 0 && (
-          <div className="p-4 text-center text-aim-text-muted text-[length:--font-size-xs]">
-            {searchQuery ? 'No agents match your search' : 'No agents yet'}
+          <div className="flex flex-col items-center gap-3 p-6 text-center">
+            <div className="w-10 h-10 rounded-full bg-aim-bg-surface flex items-center justify-center text-aim-text-muted">
+              <Bot size={20} />
+            </div>
+            <div>
+              <div className="text-[length:--font-size-xs] font-medium text-aim-text-secondary mb-1">
+                {searchQuery ? 'No agents match your search' : 'Your buddy list is empty'}
+              </div>
+              {!searchQuery && (
+                <div className="text-[10px] text-aim-text-muted mb-3">Add an agent to get started</div>
+              )}
+            </div>
+            {!searchQuery && (
+              <button
+                onClick={onNewAgent}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-[--radius-md] bg-aim-accent/10 hover:bg-aim-accent/20 text-aim-accent text-[length:--font-size-xs] font-medium transition-colors"
+              >
+                <Plus size={13} />
+                Add Agent
+              </button>
+            )}
           </div>
         )}
       </div>
 
-      {/* Bottom status bar */}
-      <div className="px-3 py-2 border-t border-aim-border bg-aim-bg-tertiary/20 flex items-center gap-2">
-        <div className="w-2 h-2 rounded-full bg-aim-online shrink-0" />
-        <span className="text-[length:--font-size-xs] text-aim-text-muted truncate">
-          {agents.filter(a => a.status === 'online').length} online
-          {agents.filter(a => a.status === 'away').length > 0 && ` · ${agents.filter(a => a.status === 'away').length} away`}
+      {/* Bottom status bar — click to cycle own presence */}
+      <button
+        className="px-3 py-2 border-t border-aim-border bg-aim-bg-tertiary/20 flex items-center gap-2 w-full hover:bg-aim-bg-surface transition-colors group"
+        onClick={cycleMyStatus}
+        title="Click to change your status"
+      >
+        <div className={`w-2 h-2 rounded-full shrink-0 transition-colors ${
+          myStatus === 'online' ? 'bg-aim-online' : myStatus === 'away' ? 'bg-aim-yellow' : 'bg-aim-offline'
+        }`} />
+        <span className="text-[length:--font-size-xs] text-aim-text-muted truncate flex-1 text-left">
+          {myStatus === 'online' && <>
+            {agents.filter(a => a.status === 'online').length} online
+            {agents.filter(a => a.status === 'away').length > 0 && ` · ${agents.filter(a => a.status === 'away').length} away`}
+          </>}
+          {myStatus === 'away' && 'You are away'}
+          {myStatus === 'offline' && 'You appear offline'}
         </span>
-      </div>
+        <span className="text-[10px] text-aim-text-muted opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+          {myStatus === 'online' ? '→ away' : myStatus === 'away' ? '→ offline' : '→ online'}
+        </span>
+      </button>
 
       {/* Right-Click Context Menu */}
       {contextMenu.visible && contextAgent && (
@@ -252,18 +350,27 @@ export const BuddyList: React.FC<Props> = ({
             onClick={() => { onEditAgent(contextAgent.id); closeContextMenu(); }}
           />
           <div className="border-t border-aim-border my-1" />
-          <ContextMenuItem
-            icon={
-              <div className={`w-2.5 h-2.5 rounded-full ${contextAgent.status === 'online' ? 'bg-aim-offline' : 'bg-aim-online'}`} />
-            }
-            label={contextAgent.status === 'online' ? 'Set Offline' : 'Set Online'}
-            onClick={() => {
-              updateAgent(contextAgent.id, {
-                status: contextAgent.status === 'online' ? 'offline' : 'online',
-              });
-              closeContextMenu();
-            }}
-          />
+          {contextAgent.status !== 'online' && (
+            <ContextMenuItem
+              icon={<Circle size={10} className="fill-aim-online text-aim-online" />}
+              label="Set Online"
+              onClick={() => { updateAgent(contextAgent.id, { status: 'online' }); closeContextMenu(); }}
+            />
+          )}
+          {contextAgent.status !== 'away' && (
+            <ContextMenuItem
+              icon={<Clock size={10} className="text-aim-yellow" />}
+              label="Set Away"
+              onClick={() => { updateAgent(contextAgent.id, { status: 'away' }); closeContextMenu(); }}
+            />
+          )}
+          {contextAgent.status !== 'offline' && (
+            <ContextMenuItem
+              icon={<WifiOff size={10} className="text-aim-text-muted" />}
+              label="Set Offline"
+              onClick={() => { updateAgent(contextAgent.id, { status: 'offline' }); closeContextMenu(); }}
+            />
+          )}
           <div className="border-t border-aim-border my-1" />
           <ContextMenuItem
             icon={<Archive size={14} />}
@@ -279,6 +386,7 @@ export const BuddyList: React.FC<Props> = ({
     </div>
   );
 };
+
 
 /* Context Menu Item */
 const ContextMenuItem: React.FC<{

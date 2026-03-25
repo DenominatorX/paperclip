@@ -348,6 +348,19 @@ export const Chat: React.FC = () => {
     setActiveThread(null);
   };
 
+  // Double-click on buddy: create a fresh thread for that agent and open it
+  const handleDoubleClickAgent = useCallback(async (agentId: string) => {
+    const agent = agents.find((a) => a.id === agentId);
+    if (!agent) return;
+    setActiveAgent(agentId);
+    const threadId = await addThread({
+      agentId,
+      messages: [],
+      title: `Chat with ${agent.name}`,
+    });
+    setActiveThread(threadId);
+  }, [agents, setActiveAgent, addThread, setActiveThread]);
+
   const handleCompact = async () => {
     if (!activeThread || !activeAgent || isCompacting || activeThread.messages.length < 2) return;
     setIsCompacting(true);
@@ -388,6 +401,7 @@ export const Chat: React.FC = () => {
       {/* Buddy List Sidebar */}
       <BuddyList
         onSelectAgent={setActiveAgent}
+        onDoubleClickAgent={handleDoubleClickAgent}
         onEditAgent={openEditAgent}
         onNewAgent={openNewAgent}
         onOpenSettings={() => setIsSettingsOpen(true)}
