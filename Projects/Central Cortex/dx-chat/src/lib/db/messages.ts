@@ -28,9 +28,9 @@ export async function createThread(
   thread: Pick<DbThread, 'id' | 'agentId' | 'title'>,
 ): Promise<void> {
   const db = await getDb();
-  db.run(
+  db.exec(
     'INSERT OR IGNORE INTO threads (id, agent_id, title, created_at) VALUES (?, ?, ?, ?)',
-    [thread.id, thread.agentId, thread.title, Date.now()],
+    { bind: [thread.id, thread.agentId, thread.title, Date.now()] },
   );
   await persistDb();
 }
@@ -42,7 +42,7 @@ export async function getAllThreads(): Promise<DbThread[]> {
   );
   const threads: DbThread[] = [];
   while (stmt.step()) {
-    const r = stmt.getAsObject() as Record<string, unknown>;
+    const r = stmt.get({}) as Record<string, unknown>;
     threads.push({
       id: r.id as string,
       agentId: r.agent_id as string,
@@ -51,20 +51,20 @@ export async function getAllThreads(): Promise<DbThread[]> {
       archived: false,
     });
   }
-  stmt.free();
+  stmt.finalize();
   return threads;
 }
 
 export async function archiveThread(threadId: string): Promise<void> {
   const db = await getDb();
-  db.run('UPDATE threads SET archived = 1 WHERE id = ?', [threadId]);
-  db.run('UPDATE messages SET archived = 1 WHERE thread_id = ?', [threadId]);
+  db.exec('UPDATE threads SET archived = 1 WHERE id = ?', { bind: [threadId] });
+  db.exec('UPDATE messages SET archived = 1 WHERE thread_id = ?', { bind: [threadId] });
   await persistDb();
 }
 
 export async function clearThreadMessages(threadId: string): Promise<void> {
   const db = await getDb();
-  db.run('DELETE FROM messages WHERE thread_id = ?', [threadId]);
+  db.exec('DELETE FROM messages WHERE thread_id = ?', { bind: [threadId] });
   await persistDb();
 }
 
@@ -74,13 +74,13 @@ export async function replaceThreadMessages(
   messages: Array<{ id: string; role: string; content: string }>,
 ): Promise<void> {
   const db = await getDb();
-  db.run('DELETE FROM messages WHERE thread_id = ?', [threadId]);
+  db.exec('DELETE FROM messages WHERE thread_id = ?', { bind: [threadId] });
   for (const msg of messages) {
     const enc = await encrypt(msg.content);
-    db.run(
+    db.exec(
       `INSERT INTO messages (id, thread_id, role, content_enc, content_plain, created_at)
        VALUES (?, ?, ?, ?, ?, ?)`,
-      [msg.id, threadId, msg.role, enc, msg.content, Date.now()],
+      { bind: [msg.id, threadId, msg.role, enc, msg.content, Date.now()] },
     );
   }
   await persistDb();
@@ -97,20 +97,22 @@ export async function addMessage(
     typeof message.content === 'string' ? message.content : JSON.stringify(message.content);
   const enc = await encrypt(plain);
 
-  db.run(
+  db.exec(
     `INSERT OR IGNORE INTO messages
        (id, thread_id, role, content_enc, content_plain, tool_calls, tool_call_id, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      message.id,
-      threadId,
-      message.role,
-      enc,
-      plain,
-      message.tool_calls ? JSON.stringify(message.tool_calls) : null,
-      message.tool_call_id ?? null,
-      Date.now(),
-    ],
+    {
+      bind: [
+        message.id,
+        threadId,
+        message.role,
+        enc,
+        plain,
+        message.tool_calls ? JSON.stringify(message.tool_calls) : null,
+        message.tool_call_id ?? null,
+        Date.now(),
+      ],
+    },
   );
   scheduleDbSave();
 }
@@ -122,7 +124,7 @@ export async function persistLastAssistantMessage(
 ): Promise<void> {
   const db = await getDb();
   const enc = await encrypt(content);
-  db.run(
+  db.exec(
     `UPDATE messages
      SET content_enc = ?, content_plain = ?
      WHERE rowid = (
@@ -130,7 +132,7 @@ export async function persistLastAssistantMessage(
        WHERE thread_id = ? AND role = 'assistant' AND archived = 0
        ORDER BY created_at DESC LIMIT 1
      )`,
-    [enc, content, threadId],
+    { bind: [enc, content, threadId] },
   );
   await persistDb();
 }
@@ -146,7 +148,7 @@ export async function persistLastAssistantMessageWithTools(
 ): Promise<void> {
   const db = await getDb();
   const enc = await encrypt(content);
-  db.run(
+  db.exec(
     `UPDATE messages
      SET content_enc = ?, content_plain = ?, tool_calls = ?
      WHERE rowid = (
@@ -154,7 +156,7 @@ export async function persistLastAssistantMessageWithTools(
        WHERE thread_id = ? AND role = 'assistant' AND archived = 0
        ORDER BY created_at DESC LIMIT 1
      )`,
-    [enc, content, toolCalls ? JSON.stringify(toolCalls) : null, threadId],
+    { bind: [enc, content, toolCalls ? JSON.stringify(toolCalls) : null, threadId] },
   );
   await persistDb();
 }
@@ -175,7 +177,7 @@ export async function getThreadMessages(
 
   const msgs: DbMessage[] = [];
   while (stmt.step()) {
-    const r = stmt.getAsObject() as Record<string, unknown>;
+    const r = stmt.get({}) as Record<string, unknown>;
     const content = await decrypt(r.content_enc as string);
     msgs.push({
       id: r.id as string,
@@ -187,7 +189,7 @@ export async function getThreadMessages(
       createdAt: r.created_at as number,
     });
   }
-  stmt.free();
+  stmt.finalize();
   return msgs;
 }
 
@@ -202,9 +204,10 @@ export async function searchMessages(query: string): Promise<SearchResult[]> {
   const stmt = db.prepare(
     `SELECT m.id, m.thread_id, m.role, m.content_enc, m.created_at,
             t.title AS thread_title, t.agent_id
-     FROM messages m
+     FROM messages_fts
+     JOIN messages m ON m.rowid = messages_fts.rowid
      JOIN threads t ON t.id = m.thread_id
-     WHERE m.content_plain LIKE '%' || ? || '%'
+     WHERE messages_fts MATCH ?
        AND m.archived = 0
      ORDER BY m.created_at DESC
      LIMIT 100`,
@@ -213,7 +216,7 @@ export async function searchMessages(query: string): Promise<SearchResult[]> {
 
   const results: SearchResult[] = [];
   while (stmt.step()) {
-    const r = stmt.getAsObject() as Record<string, unknown>;
+    const r = stmt.get({}) as Record<string, unknown>;
     const content = await decrypt(r.content_enc as string);
     results.push({
       id: r.id as string,
@@ -225,7 +228,7 @@ export async function searchMessages(query: string): Promise<SearchResult[]> {
       agentId: r.agent_id as string,
     });
   }
-  stmt.free();
+  stmt.finalize();
   return results;
 }
 
@@ -242,11 +245,11 @@ export async function exportThread(
   );
   tStmt.bind([threadId]);
   if (!tStmt.step()) {
-    tStmt.free();
+    tStmt.finalize();
     throw new Error('Thread not found');
   }
-  const t = tStmt.getAsObject() as Record<string, unknown>;
-  tStmt.free();
+  const t = tStmt.get({}) as Record<string, unknown>;
+  tStmt.finalize();
 
   const mStmt = db.prepare(
     `SELECT role, content_enc, created_at
@@ -257,14 +260,14 @@ export async function exportThread(
 
   const messages: Array<{ role: string; content: string; createdAt: number }> = [];
   while (mStmt.step()) {
-    const r = mStmt.getAsObject() as Record<string, unknown>;
+    const r = mStmt.get({}) as Record<string, unknown>;
     messages.push({
       role: r.role as string,
       content: await decrypt(r.content_enc as string),
       createdAt: r.created_at as number,
     });
   }
-  mStmt.free();
+  mStmt.finalize();
 
   if (format === 'json') {
     return JSON.stringify(

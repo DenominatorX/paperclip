@@ -20,10 +20,10 @@ export async function saveMemory(
   const db = await getDb();
   const id = crypto.randomUUID();
   const now = Date.now();
-  db.run(
+  db.exec(
     `INSERT INTO agent_memories (id, agent_id, content, embedding, importance, created_at)
      VALUES (?, ?, ?, ?, ?, ?)`,
-    [id, agentId, content, JSON.stringify(embedding), importance, now],
+    { bind: [id, agentId, content, JSON.stringify(embedding), importance, now] },
   );
   scheduleDbSave();
 }
@@ -35,18 +35,16 @@ export async function searchMemories(
   topK = 5,
 ): Promise<AgentMemory[]> {
   const db = await getDb();
-  const result = db.exec(
+  const rows = db.selectArrays(
     `SELECT id, agent_id, content, embedding, importance, created_at
      FROM agent_memories
      WHERE agent_id = ?
      ORDER BY created_at DESC
      LIMIT 200`,
     [agentId],
-  );
+  ) as Array<[string, string, string, string, number, number]>;
 
-  if (!result.length || !result[0].values.length) return [];
-
-  const rows = result[0].values as Array<[string, string, string, string, number, number]>;
+  if (!rows.length) return [];
 
   const scored = rows.map(([id, agentId, content, embeddingJson, importance, createdAt]) => {
     const embedding: EmbeddingVector = JSON.parse(embeddingJson as string);
@@ -63,18 +61,18 @@ export async function searchMemories(
 /** Get all memories for an agent (for UI display), newest first. */
 export async function listMemories(agentId: string, limit = 50): Promise<AgentMemory[]> {
   const db = await getDb();
-  const result = db.exec(
+  const rows = db.selectArrays(
     `SELECT id, agent_id, content, embedding, importance, created_at
      FROM agent_memories
      WHERE agent_id = ?
      ORDER BY created_at DESC
      LIMIT ?`,
     [agentId, limit],
-  );
+  ) as Array<[string, string, string, string, number, number]>;
 
-  if (!result.length || !result[0].values.length) return [];
+  if (!rows.length) return [];
 
-  return (result[0].values as Array<[string, string, string, string, number, number]>).map(
+  return rows.map(
     ([id, agentId, content, embeddingJson, importance, createdAt]) => ({
       id,
       agentId,
@@ -89,24 +87,24 @@ export async function listMemories(agentId: string, limit = 50): Promise<AgentMe
 /** Count memories for an agent. */
 export async function getMemoryCount(agentId: string): Promise<number> {
   const db = await getDb();
-  const result = db.exec(
+  const rows = db.selectArrays(
     `SELECT COUNT(*) FROM agent_memories WHERE agent_id = ?`,
     [agentId],
   );
-  if (!result.length || !result[0].values.length) return 0;
-  return result[0].values[0][0] as number;
+  if (!rows.length) return 0;
+  return rows[0][0] as number;
 }
 
 /** Delete a single memory by id. */
 export async function deleteMemory(id: string): Promise<void> {
   const db = await getDb();
-  db.run(`DELETE FROM agent_memories WHERE id = ?`, [id]);
+  db.exec(`DELETE FROM agent_memories WHERE id = ?`, { bind: [id] });
   scheduleDbSave();
 }
 
 /** Delete all memories for an agent. */
 export async function clearAgentMemories(agentId: string): Promise<void> {
   const db = await getDb();
-  db.run(`DELETE FROM agent_memories WHERE agent_id = ?`, [agentId]);
+  db.exec(`DELETE FROM agent_memories WHERE agent_id = ?`, { bind: [agentId] });
   scheduleDbSave();
 }

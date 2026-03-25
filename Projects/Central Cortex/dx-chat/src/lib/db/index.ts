@@ -1,9 +1,10 @@
-import type { Database, SqlJsStatic } from 'sql.js';
+import type { Database, Sqlite3Static } from '@sqlite.org/sqlite-wasm';
 import { get, set } from 'idb-keyval';
 
 const DB_STORE_KEY = 'dx-chat-db';
 
 let db: Database | null = null;
+let sqlite3: Sqlite3Static | null = null;
 let pendingSave: ReturnType<typeof setTimeout> | null = null;
 
 const SCHEMA = `
@@ -54,24 +55,69 @@ const SCHEMA = `
 
   CREATE INDEX IF NOT EXISTS idx_usage_agent ON usage_logs(agent_id, created_at);
   CREATE INDEX IF NOT EXISTS idx_usage_created ON usage_logs(created_at);
+
+  CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(
+    content_plain,
+    content='messages',
+    content_rowid='rowid'
+  );
+
+  CREATE TRIGGER IF NOT EXISTS messages_fts_ai AFTER INSERT ON messages BEGIN
+    INSERT INTO messages_fts(rowid, content_plain) VALUES (new.rowid, new.content_plain);
+  END;
+
+  CREATE TRIGGER IF NOT EXISTS messages_fts_ad AFTER DELETE ON messages BEGIN
+    INSERT INTO messages_fts(messages_fts, rowid, content_plain) VALUES ('delete', old.rowid, old.content_plain);
+  END;
+
+  CREATE TRIGGER IF NOT EXISTS messages_fts_au AFTER UPDATE ON messages BEGIN
+    INSERT INTO messages_fts(messages_fts, rowid, content_plain) VALUES ('delete', old.rowid, old.content_plain);
+    INSERT INTO messages_fts(rowid, content_plain) VALUES (new.rowid, new.content_plain);
+  END;
 `;
 
 export async function getDb(): Promise<Database> {
   if (db) return db;
 
-  const initSqlJs = (await import('sql.js')).default;
-  // Use CDN-hosted WASM to avoid bundler complexity
-  const SQL: SqlJsStatic = await initSqlJs({
-    locateFile: (file: string) => `/${file}`,
-  });
+  const initSqlite3 = (await import('@sqlite.org/sqlite-wasm')).default;
+  // Suppress Emscripten startup logs; locateFile falls back to public/sqlite3.wasm via import.meta.url.
+  sqlite3 = await initSqlite3();
 
   const stored = await get<ArrayBuffer>(DB_STORE_KEY);
-  db = stored ? new SQL.Database(new Uint8Array(stored)) : new SQL.Database();
+  db = new sqlite3.oo1.DB(':memory:', 'c');
+
+  if (stored) {
+    try {
+      const bytes = new Uint8Array(stored);
+      const p = sqlite3.wasm.allocFromTypedArray(bytes);
+      const rc = sqlite3.capi.sqlite3_deserialize(
+        db,
+        'main',
+        p,
+        bytes.byteLength,
+        bytes.byteLength,
+        sqlite3.capi.SQLITE_DESERIALIZE_FREEONCLOSE | sqlite3.capi.SQLITE_DESERIALIZE_RESIZEABLE,
+      );
+      if (rc !== 0) {
+        console.warn('[db] sqlite3_deserialize failed (rc=%d), starting fresh', rc);
+        db.close();
+        db = new sqlite3.oo1.DB(':memory:', 'c');
+      }
+    } catch (err) {
+      console.warn('[db] Failed to restore stored database, starting fresh:', err);
+      db.close();
+      db = new sqlite3.oo1.DB(':memory:', 'c');
+    }
+  }
+
   try {
-    db.run(SCHEMA);
+    db.exec(SCHEMA);
+    // Rebuild FTS5 index to cover messages that existed before triggers were active.
+    db.exec("INSERT INTO messages_fts(messages_fts) VALUES('rebuild')");
   } catch (err) {
     console.error('[db] Schema init failed:', err);
     db = null;
+    sqlite3 = null;
     throw new Error(`Database schema initialization failed: ${err instanceof Error ? err.message : String(err)}`);
   }
   return db;
@@ -81,8 +127,8 @@ export async function getDb(): Promise<Database> {
 export function scheduleDbSave(): void {
   if (pendingSave) clearTimeout(pendingSave);
   pendingSave = setTimeout(async () => {
-    if (!db) return;
-    const data = db.export();
+    if (!db || !sqlite3) return;
+    const data = sqlite3.capi.sqlite3_js_db_export(db.pointer!);
     await set(DB_STORE_KEY, data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
   }, 200);
 }
@@ -93,7 +139,7 @@ export async function persistDb(): Promise<void> {
     clearTimeout(pendingSave);
     pendingSave = null;
   }
-  if (!db) return;
-  const data = db.export();
+  if (!db || !sqlite3) return;
+  const data = sqlite3.capi.sqlite3_js_db_export(db.pointer!);
   await set(DB_STORE_KEY, data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
 }
