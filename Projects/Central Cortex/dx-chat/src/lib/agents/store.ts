@@ -36,15 +36,15 @@ export const useAgentStore = create<AgentState>()(
       agents: [
         {
           id: 'gemini-pro',
-          name: 'Gemini Pro',
+          name: 'Claude Haiku',
           role: 'AI Assistant',
-          soul: 'A helpful and knowledgeable AI assistant powered by Google Gemini.',
+          soul: 'A helpful and knowledgeable AI assistant powered by Claude Haiku — fast, accurate, and always ready.',
           personality: ['helpful', 'concise', 'accurate'],
           defaultModel: 'claude-haiku-4-5-20251001',
           fallbackModel: 'claude-haiku-4-5-20251001',
           systemPrompt: 'You are a helpful AI assistant.',
           status: 'online',
-          avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=gemini',
+          avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=haiku',
         },
         {
           id: 'claude-sonnet',
@@ -52,7 +52,7 @@ export const useAgentStore = create<AgentState>()(
           role: 'Creative Engineer',
           soul: 'A highly capable creative engineer known for elegant solutions and thoughtful analysis.',
           personality: ['creative', 'analytical', 'thoughtful'],
-          defaultModel: 'claude-3-5-sonnet-20240620',
+          defaultModel: 'claude-sonnet-4-6',
           systemPrompt: 'You are a senior creative engineer. Focus on clean code and architectural elegance.',
           status: 'online',
           avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=claude',
@@ -70,15 +70,15 @@ export const useAgentStore = create<AgentState>()(
         },
         {
           id: 'gemini-flash',
-          name: 'Gemini Flash',
+          name: 'Claude Haiku (Fast)',
           role: 'Speedy Assistant',
-          soul: 'A fast and efficient AI assistant optimized for speed.',
+          soul: 'A fast and efficient AI assistant powered by Claude Haiku — optimized for speed and low latency.',
           personality: ['fast', 'efficient', 'direct'],
           defaultModel: 'claude-haiku-4-5-20251001',
           fallbackModel: 'claude-haiku-4-5-20251001',
           systemPrompt: 'You are a fast and efficient AI assistant.',
           status: 'online',
-          avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=flash',
+          avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=haiku-fast',
         },
         // — Dilblitzen Swarm —
         {

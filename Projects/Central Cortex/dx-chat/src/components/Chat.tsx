@@ -9,10 +9,13 @@ import type { ToolCall } from '../lib/ai/types';
 import { embed } from '../lib/memory/embedding';
 import { saveMemory, searchMemories } from '../lib/memory/store';
 import { useUsageStore } from '../lib/usage/store';
+import { calculateCost } from '../lib/usage/costs';
+import { useConfigStore } from '../lib/ai/config';
+import { useProviderStatusStore } from '../lib/ai/ping';
 import { getSkills } from '../lib/skills/registry';
 import { executeParallel } from '../lib/skills/executor';
 import type { ToolCallProgress } from '../lib/skills/types';
-import { Send, Bot, Edit2 } from 'lucide-react';
+import { Send, Bot, Edit2, Scissors, History, Loader2 } from 'lucide-react';
 import { Avatar } from '../lib/design-system';
 import { BuddyList } from './BuddyList';
 import { ChatWindow } from './ChatWindow';
@@ -22,6 +25,7 @@ import { AgentEditorModal } from './AgentEditorModal';
 import { NotificationSettingsModal } from './NotificationSettingsModal';
 import { SkinModal } from './SkinModal';
 import { UsageDashboard } from './UsageDashboard';
+import { HistoryPanel } from './HistoryPanel';
 import { useThemeStore } from '../lib/themes/store';
 
 const MAX_TOOL_ROUNDS = 8;
@@ -36,9 +40,12 @@ export const Chat: React.FC = () => {
     updateLastMessage,
     persistLastMessage,
     finalizeAssistantMessage,
+    replaceThreadMessages,
     setActiveThread,
   } = useMessageStore();
   const { reapply } = useThemeStore();
+  const { config: aiConfig } = useConfigStore();
+  const { statuses: providerStatuses, pingAll } = useProviderStatusStore();
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [toolCallProgress, setToolCallProgress] = useState<ToolCallProgress[]>([]);
@@ -49,9 +56,16 @@ export const Chat: React.FC = () => {
   const [editingAgentId, setEditingAgentId] = useState<string | null>(null);
   const [isAgentEditorOpen, setIsAgentEditorOpen] = useState(false);
   const [openTabIds, setOpenTabIds] = useState<string[]>([]);
+  const [isCompacting, setIsCompacting] = useState(false);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  // Per-thread usage for current session (input/output tokens, cost)
+  const [threadUsage, setThreadUsage] = useState<Record<string, { inputTokens: number; outputTokens: number; cost: number }>>({});
 
   // Load usage stats from DB once on mount
   React.useEffect(() => { useUsageStore.getState().loadStats(); }, []);
+
+  // Ping provider connectivity on mount and whenever API keys change
+  React.useEffect(() => { pingAll(); }, [pingAll, aiConfig.anthropicKey, aiConfig.googleKey, aiConfig.openaiKey, aiConfig.xaiKey, aiConfig.openRouterKey]);
 
   // Reapply persisted theme on mount
   React.useEffect(() => { reapply(); }, [reapply]);
@@ -139,7 +153,20 @@ export const Chat: React.FC = () => {
     }
 
     try {
+      // Build user identity prefix so agents know who they're speaking with
+      const userIdentityLines: string[] = [];
+      if (aiConfig.userName) {
+        userIdentityLines.push(`You are speaking with: ${aiConfig.userName}`);
+      }
+      if (aiConfig.userContext) {
+        userIdentityLines.push(aiConfig.userContext);
+      }
+      const userIdentityBlock = userIdentityLines.length > 0
+        ? `[User Identity]\n${userIdentityLines.join('\n')}`
+        : '';
+
       const systemPrompt = [
+        userIdentityBlock,
         activeAgent.systemPrompt,
         activeAgent.customInstructions ? `Custom Instructions:\n${activeAgent.customInstructions}` : '',
         activeAgent.knowledgeBase ? `Knowledge Base:\n${activeAgent.knowledgeBase}` : '',
@@ -254,9 +281,21 @@ export const Chat: React.FC = () => {
       }
       // ── End agentic loop ──────────────────────────────────────────────────
 
-      // Record usage
+      // Record usage (global + per-thread)
       if (capturedInputTokens > 0 || capturedOutputTokens > 0) {
         useUsageStore.getState().recordUsage(activeAgent.id, activeAgent.defaultModel, capturedInputTokens, capturedOutputTokens).catch(console.warn);
+        const sessionCost = calculateCost(activeAgent.defaultModel, capturedInputTokens, capturedOutputTokens);
+        setThreadUsage((prev) => {
+          const existing = prev[threadId!] ?? { inputTokens: 0, outputTokens: 0, cost: 0 };
+          return {
+            ...prev,
+            [threadId!]: {
+              inputTokens: existing.inputTokens + capturedInputTokens,
+              outputTokens: existing.outputTokens + capturedOutputTokens,
+              cost: existing.cost + sessionCost,
+            },
+          };
+        });
       }
 
       // Save exchange as memory (non-blocking)
@@ -298,6 +337,39 @@ export const Chat: React.FC = () => {
     setActiveThread(null);
   };
 
+  const handleCompact = async () => {
+    if (!activeThread || !activeAgent || isCompacting || activeThread.messages.length < 2) return;
+    setIsCompacting(true);
+    try {
+      const response = await aiRouter.chat({
+        model: activeAgent.defaultModel,
+        messages: activeThread.messages,
+        systemPrompt:
+          'Summarize this conversation concisely, preserving all key context, decisions, code, and information needed to continue the conversation. Be thorough but compact. Use markdown formatting.',
+        maxTokens: 1500,
+      });
+      const summary = response.content;
+      if (!summary) return;
+
+      const summaryMessage = {
+        role: 'assistant' as const,
+        content: `📋 **Conversation Summary** *(compacted to save context)*\n\n${summary}\n\n---\n*Previous messages were summarized. Continue the conversation below.*`,
+      };
+      await replaceThreadMessages(activeThread.id, [summaryMessage]);
+
+      // Record compact usage
+      if (response.usage) {
+        useUsageStore.getState().recordUsage(activeAgent.id, activeAgent.defaultModel, response.usage.prompt_tokens, response.usage.completion_tokens).catch(console.warn);
+      }
+      // Reset per-thread usage after compact
+      setThreadUsage((prev) => ({ ...prev, [activeThread.id]: { inputTokens: 0, outputTokens: 0, cost: 0 } }));
+    } catch (error) {
+      console.error('Compact failed:', error);
+    } finally {
+      setIsCompacting(false);
+    }
+  };
+
   return (
     <div className="flex h-screen bg-aim-bg-primary text-aim-text-primary font-sans overflow-hidden">
       {/* Top accent line */}
@@ -315,7 +387,7 @@ export const Chat: React.FC = () => {
       />
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col relative">
         {/* Multi-chat tabs */}
         <ChatTabs
           threads={threads}
@@ -326,6 +398,21 @@ export const Chat: React.FC = () => {
           onCloseTab={handleCloseTab}
           onNewTab={handleNewTab}
         />
+
+        {/* Provider connectivity warning banner */}
+        {Object.entries(providerStatuses).some(([, s]) => s === 'error') && (
+          <div className="px-3 py-1.5 bg-yellow-900/40 border-b border-yellow-700/50 flex items-center gap-2 text-xs text-yellow-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 flex-shrink-0" />
+            <span>
+              Provider unreachable:{' '}
+              {Object.entries(providerStatuses)
+                .filter(([, s]) => s === 'error')
+                .map(([k]) => k)
+                .join(', ')}
+              . Check API keys in Settings.
+            </span>
+          </div>
+        )}
 
         {activeThread ? (
           <>
@@ -351,13 +438,22 @@ export const Chat: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <button
-                className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
-                onClick={() => openEditAgent(activeAgent.id)}
-                title="Edit agent"
-              >
-                <Edit2 size={15} />
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
+                  onClick={() => setIsHistoryOpen((v) => !v)}
+                  title="Conversation history"
+                >
+                  <History size={15} />
+                </button>
+                <button
+                  className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
+                  onClick={() => openEditAgent(activeAgent.id)}
+                  title="Edit agent"
+                >
+                  <Edit2 size={15} />
+                </button>
+              </div>
             </div>
 
             {/* Chat Window */}
@@ -411,6 +507,38 @@ export const Chat: React.FC = () => {
         {/* Input — always visible when an agent is selected */}
         {activeAgent && (
           <div className="px-4 py-3 border-t border-aim-border bg-aim-bg-secondary">
+            {/* Context bar — shown when a thread is active */}
+            {activeThread && (() => {
+              const msgs = activeThread.messages;
+              const totalChars = msgs.reduce((sum, m) => sum + (typeof m.content === 'string' ? m.content.length : JSON.stringify(m.content).length), 0);
+              const estTokens = Math.round(totalChars / 4);
+              const usage = threadUsage[activeThread.id];
+              const fmtTokens = estTokens >= 1000 ? `~${(estTokens / 1000).toFixed(1)}K` : `~${estTokens}`;
+              return (
+                <div className="flex items-center justify-between mb-2 px-0.5">
+                  <div className="flex items-center gap-2 text-[10px] text-aim-text-muted/60">
+                    <span title="Estimated context tokens">{fmtTokens} ctx tokens</span>
+                    {usage && usage.cost > 0 && (
+                      <>
+                        <span className="text-aim-text-muted/30">·</span>
+                        <span title="API cost this session">${usage.cost < 0.01 ? usage.cost.toFixed(5) : usage.cost.toFixed(4)} this session</span>
+                        <span className="text-aim-text-muted/30">·</span>
+                        <span title="Tokens this session">{usage.inputTokens.toLocaleString()} in / {usage.outputTokens.toLocaleString()} out</span>
+                      </>
+                    )}
+                  </div>
+                  <button
+                    onClick={handleCompact}
+                    disabled={isCompacting || msgs.length < 2}
+                    className="flex items-center gap-1 text-[10px] text-aim-text-muted/60 hover:text-aim-accent disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    title="Compact conversation to free context"
+                  >
+                    {isCompacting ? <Loader2 size={11} className="animate-spin" /> : <Scissors size={11} />}
+                    {isCompacting ? 'Compacting…' : 'Compact'}
+                  </button>
+                </div>
+              );
+            })()}
             <div className="relative">
               <textarea
                 className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-lg] p-3 pr-12 text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:ring-1 focus:ring-aim-border-focus focus:border-aim-border-focus resize-none text-[length:--font-size-sm] transition-[border-color,box-shadow] leading-relaxed"
@@ -439,12 +567,35 @@ export const Chat: React.FC = () => {
             </div>
             <div className="flex items-center justify-between mt-1.5 px-0.5">
               <span className="text-[10px] text-aim-text-muted/50">Enter to send · Shift+Enter for new line</span>
-              {isTyping && (
-                <span className="text-[10px] text-aim-accent animate-pulse">{activeAgent.name} is thinking…</span>
-              )}
+              <div className="flex items-center gap-3">
+                {isTyping && (
+                  <span className="text-[10px] text-aim-accent animate-pulse">{activeAgent.name} is thinking…</span>
+                )}
+                <button
+                  onClick={() => setIsHistoryOpen((v) => !v)}
+                  className="flex items-center gap-1 text-[10px] text-aim-text-muted/50 hover:text-aim-accent transition-colors"
+                  title="Browse conversation history"
+                >
+                  <History size={11} />
+                  History
+                </button>
+              </div>
             </div>
           </div>
         )}
+
+        {/* History panel */}
+        <HistoryPanel
+          isOpen={isHistoryOpen}
+          onClose={() => setIsHistoryOpen(false)}
+          threads={threads}
+          activeAgent={activeAgent}
+          activeThreadId={activeThreadId}
+          onSelectThread={(id) => {
+            setActiveThread(id);
+            if (!openTabIds.includes(id)) setOpenTabIds((prev) => [...prev, id]);
+          }}
+        />
       </div>
 
       <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />

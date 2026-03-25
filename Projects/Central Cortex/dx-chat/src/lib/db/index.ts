@@ -67,7 +67,13 @@ export async function getDb(): Promise<Database> {
 
   const stored = await get<ArrayBuffer>(DB_STORE_KEY);
   db = stored ? new SQL.Database(new Uint8Array(stored)) : new SQL.Database();
-  db.run(SCHEMA);
+  try {
+    db.run(SCHEMA);
+  } catch (err) {
+    console.error('[db] Schema init failed:', err);
+    db = null;
+    throw new Error(`Database schema initialization failed: ${err instanceof Error ? err.message : String(err)}`);
+  }
   return db;
 }
 
