@@ -459,7 +459,7 @@ export const Chat: React.FC = () => {
                       activeAgent.status === 'away' ? 'bg-aim-yellow' : 'bg-aim-offline'
                     }`} />
                     {activeAgent.status === 'online' ? 'Online' : activeAgent.status === 'away' ? 'Away' : 'Offline'}
-                    {activeAgent.soul && <span className="ml-2 text-aim-text-muted/70">— {activeAgent.soul}</span>}
+                    {activeAgent.soul && <span className="ml-2 text-aim-text-muted">— {activeAgent.soul}</span>}
                   </div>
                 </div>
               </div>
@@ -541,13 +541,13 @@ export const Chat: React.FC = () => {
               const fmtTokens = estTokens >= 1000 ? `~${(estTokens / 1000).toFixed(1)}K` : `~${estTokens}`;
               return (
                 <div className="flex items-center justify-between mb-2 px-0.5">
-                  <div className="flex items-center gap-2 text-[10px] text-aim-text-muted/60">
+                  <div className="flex items-center gap-2 text-xs text-aim-text-dim">
                     <span title="Estimated context tokens">{fmtTokens} ctx tokens</span>
                     {usage && usage.cost > 0 && (
                       <>
-                        <span className="text-aim-text-muted/30">·</span>
+                        <span className="text-aim-text-muted">·</span>
                         <span title="API cost this session">${usage.cost < 0.01 ? usage.cost.toFixed(5) : usage.cost.toFixed(4)} this session</span>
-                        <span className="text-aim-text-muted/30">·</span>
+                        <span className="text-aim-text-muted">·</span>
                         <span title="Tokens this session">{usage.inputTokens.toLocaleString()} in / {usage.outputTokens.toLocaleString()} out</span>
                       </>
                     )}
@@ -555,10 +555,10 @@ export const Chat: React.FC = () => {
                   <button
                     onClick={handleCompact}
                     disabled={isCompacting || msgs.length < 2}
-                    className="flex items-center gap-1 text-[10px] text-aim-text-muted/60 hover:text-aim-accent disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="flex items-center gap-1 text-xs font-medium text-aim-text-dim hover:text-aim-accent border border-aim-border hover:border-aim-accent/50 px-2 py-0.5 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     title="Compact conversation to free context"
                   >
-                    {isCompacting ? <Loader2 size={11} className="animate-spin" /> : <Scissors size={11} />}
+                    {isCompacting ? <Loader2 size={12} className="animate-spin" /> : <Scissors size={12} />}
                     {isCompacting ? 'Compacting…' : 'Compact'}
                   </button>
                 </div>
@@ -591,17 +591,17 @@ export const Chat: React.FC = () => {
               </button>
             </div>
             <div className="flex items-center justify-between mt-1.5 px-0.5">
-              <span className="text-[10px] text-aim-text-muted/50">Enter to send · Shift+Enter for new line</span>
+              <span className="text-xs text-aim-text-muted">Enter to send · Shift+Enter for new line</span>
               <div className="flex items-center gap-3">
                 {isTyping && (
-                  <span className="text-[10px] text-aim-accent animate-pulse">{activeAgent.name} is thinking…</span>
+                  <span className="text-xs text-aim-accent animate-pulse">{activeAgent.name} is thinking…</span>
                 )}
                 <button
                   onClick={() => setIsHistoryOpen((v) => !v)}
-                  className="flex items-center gap-1 text-[10px] text-aim-text-muted/50 hover:text-aim-accent transition-colors"
+                  className="flex items-center gap-1 text-xs font-medium text-aim-text-dim hover:text-aim-accent border border-aim-border hover:border-aim-accent/50 px-2 py-0.5 rounded transition-colors"
                   title="Browse conversation history"
                 >
-                  <History size={11} />
+                  <History size={12} />
                   History
                 </button>
               </div>
