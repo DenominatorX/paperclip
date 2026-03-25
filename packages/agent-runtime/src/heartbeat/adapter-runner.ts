@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import type { Agent } from "@agentic/core";
+import { AdapterError } from "@agentic/core";
 
 export interface AdapterConfig {
   cwd?: string;
@@ -7,6 +8,8 @@ export interface AdapterConfig {
   timeoutSec?: number;
   env?: Record<string, string>;
 }
+
+const MAX_STDERR_LINES = 50;
 
 /**
  * Spawns an adapter subprocess (e.g. claude CLI, codex CLI) with the
@@ -27,16 +30,19 @@ export class AdapterRunner {
     const command = this.resolveCommand(agent.adapterType, config);
 
     return new Promise((resolve, reject) => {
+      const stderrLines: string[] = [];
+
       const child = spawn(command.cmd, command.args, {
         cwd: config.cwd ?? process.cwd(),
         env: { ...process.env, ...env },
         stdio: "pipe",
       });
 
+      let timedOut = false;
       const timer = timeout > 0
         ? setTimeout(() => {
+            timedOut = true;
             child.kill("SIGTERM");
-            reject(new Error(`Adapter timed out after ${timeout}ms`));
           }, timeout)
         : null;
 
@@ -45,20 +51,52 @@ export class AdapterRunner {
       });
 
       child.stderr?.on("data", (data: Buffer) => {
-        process.stderr.write(`[agent:${agent.name}] ${data.toString()}`);
+        const text = data.toString();
+        process.stderr.write(`[agent:${agent.name}] ${text}`);
+        // Keep last N lines of stderr for error context
+        const lines = text.split("\n").filter((l) => l.length > 0);
+        stderrLines.push(...lines);
+        if (stderrLines.length > MAX_STDERR_LINES) {
+          stderrLines.splice(0, stderrLines.length - MAX_STDERR_LINES);
+        }
       });
 
       child.on("error", (err) => {
         if (timer) clearTimeout(timer);
-        reject(err);
+        reject(
+          new AdapterError({
+            message: `Failed to spawn adapter: ${err.message}`,
+            errorCode: "spawn_error",
+            stderr: stderrLines.join("\n"),
+          }),
+        );
       });
 
-      child.on("close", (code) => {
+      child.on("close", (code, signal) => {
         if (timer) clearTimeout(timer);
-        if (code === 0 || code === null) {
+        if (timedOut) {
+          reject(
+            new AdapterError({
+              message: `Adapter timed out after ${timeout}ms`,
+              errorCode: "adapter_timeout",
+              exitCode: code,
+              signal: signal ?? "SIGTERM",
+              stderr: stderrLines.join("\n"),
+              timedOut: true,
+            }),
+          );
+        } else if (code === 0 || code === null) {
           resolve();
         } else {
-          reject(new Error(`Adapter exited with code ${code}`));
+          reject(
+            new AdapterError({
+              message: `Adapter exited with code ${code}${signal ? ` (signal: ${signal})` : ""}`,
+              errorCode: "adapter_crash",
+              exitCode: code,
+              signal,
+              stderr: stderrLines.join("\n"),
+            }),
+          );
         }
       });
     });
@@ -99,6 +137,19 @@ export class AdapterRunner {
         return {
           cmd: "codex",
           args: ["--quiet", "Continue your Paperclip work."],
+        };
+
+      case "gemini_local":
+        return {
+          cmd: "gemini",
+          args: [
+            "--model",
+            config.model ?? "gemini-2.5-pro",
+            "--approval-mode",
+            "yolo",
+            "--prompt",
+            "Continue your Paperclip work.",
+          ],
         };
 
       default:
