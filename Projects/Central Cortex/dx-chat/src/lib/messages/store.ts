@@ -36,6 +36,8 @@ interface MessageState {
   loadMoreMessages: (threadId: string) => Promise<void>;
   searchMessages: (query: string) => Promise<db.SearchResult[]>;
   exportThread: (threadId: string, format: 'json' | 'markdown') => Promise<string>;
+  /** Replace all messages in a thread (compact-and-continue). */
+  replaceThreadMessages: (threadId: string, messages: Message[]) => Promise<void>;
 }
 
 function randomId(): string {
@@ -170,4 +172,20 @@ export const useMessageStore = create<MessageState>((set, get) => ({
   searchMessages: (query) => db.searchMessages(query),
 
   exportThread: (threadId, format) => db.exportThread(threadId, format),
+
+  replaceThreadMessages: async (threadId, messages) => {
+    const withIds = messages.map((m, i) => ({
+      id: `compact_${Date.now()}_${i}`,
+      role: m.role,
+      content: typeof m.content === 'string' ? m.content : JSON.stringify(m.content),
+    }));
+    await db.replaceThreadMessages(threadId, withIds);
+    set((state) => ({
+      threads: state.threads.map((t) =>
+        t.id === threadId
+          ? { ...t, messages, hasMore: false, currentPage: 0 }
+          : t,
+      ),
+    }));
+  },
 }));

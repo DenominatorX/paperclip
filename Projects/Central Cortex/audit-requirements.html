@@ -51,7 +51,65 @@
   --badge-complete: #3d5a3d;
   --badge-complete-text: #b0d8b0;
   --sidebar-width: 240px;
+  --top-nav-height: 40px;
 }
+
+/* =====================================================
+   ECOSYSTEM TOP NAV
+   ===================================================== */
+.ecosystem-nav {
+  height: var(--top-nav-height);
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 0;
+}
+.eco-brand {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--nav-active);
+  white-space: nowrap;
+  margin-right: 28px;
+  flex-shrink: 0;
+}
+.eco-brand span {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: var(--nav-text);
+  margin-left: 6px;
+}
+.eco-divider {
+  width: 1px; height: 20px;
+  background: var(--border);
+  flex-shrink: 0;
+  margin-right: 28px;
+}
+.eco-links { display: flex; align-items: center; gap: 4px; flex: 1; }
+.eco-link {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nav-text);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.eco-link:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+.eco-link.active { color: var(--nav-active); background: var(--accent-glow); border-bottom: 1px solid var(--accent); }
+.eco-link.disabled { color: var(--text-muted); cursor: not-allowed; opacity: 0.5; }
+.eco-link.disabled:hover { background: none; color: var(--text-muted); }
 
 body {
   background: var(--bg-primary);
@@ -414,7 +472,7 @@ body.theme-midnight {
   display: flex;
   flex-direction: column;
   position: fixed;
-  top: 0; left: 0; bottom: 0;
+  top: var(--top-nav-height); left: 0; bottom: 0;
   z-index: 100;
   transition: transform 0.3s ease, background 0.4s ease;
 }
@@ -517,6 +575,7 @@ body.theme-midnight {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  padding-top: var(--top-nav-height);
   transition: margin 0.3s ease;
 }
 
@@ -530,7 +589,7 @@ body.theme-midnight {
   align-items: center;
   gap: 16px;
   position: sticky;
-  top: 0;
+  top: var(--top-nav-height);
   z-index: 50;
   flex-shrink: 0;
 }
@@ -2095,6 +2154,21 @@ body.theme-midnight {
 </style>
 </head>
 <body class="theme-obsidian">
+
+<!-- ECOSYSTEM TOP NAV -->
+<nav class="ecosystem-nav">
+  <div class="eco-brand">DX-1<span>Ecosystem</span></div>
+  <div class="eco-divider"></div>
+  <div class="eco-links">
+    <span class="eco-link active">Requirements Audit</span>
+    <a href="requirements-refinement.html" class="eco-link">Requirements Refinement</a>
+    <a href="design-framework.html" class="eco-link">Design &amp; Framework</a>
+    <a href="user-guide.html" class="eco-link">User Guide</a>
+    <a href="requirements-v2.html" class="eco-link">Requirements v2</a>
+    <a href="design-v2.html" class="eco-link">Design v2</a>
+    <a href="user-guide-v2.html" class="eco-link">User Guide v2</a>
+  </div>
+</nav>
 
 <!-- SIDEBAR -->
 <nav class="sidebar" id="sidebar">
@@ -35508,15 +35582,17 @@ function loadLogo() {
 
 function loadState() {
   try {
-    const saved = localStorage.getItem('dx1-audit-state-v2');
+    const saved = localStorage.getItem('dx1-audit-state-v3');
     if (saved) {
       const parsed = JSON.parse(saved);
-      state.requirements = parsed.requirements || SAMPLE_DATA.requirements;
-      state.projects = parsed.projects || SAMPLE_DATA.projects;
+      // If embedded SAMPLE_DATA has more requirements, it's a newer dataset — prefer it
+      const savedReqs = parsed.requirements || [];
+      const useEmbedded = SAMPLE_DATA.requirements.length > savedReqs.length;
+      state.requirements = useEmbedded ? SAMPLE_DATA.requirements : savedReqs;
+      state.projects = useEmbedded ? SAMPLE_DATA.projects : (parsed.projects || SAMPLE_DATA.projects);
       state.deletedIds = new Set(parsed.deletedIds || []);
       state.currentTheme = parsed.currentTheme || 'obsidian';
     } else {
-      // Try loading audit-data.json
       state.requirements = SAMPLE_DATA.requirements;
       state.projects = SAMPLE_DATA.projects;
     }
@@ -35534,7 +35610,7 @@ function loadState() {
 
 function saveState() {
   try {
-    localStorage.setItem('dx1-audit-state-v2', JSON.stringify({
+    localStorage.setItem('dx1-audit-state-v3', JSON.stringify({
       requirements: state.requirements,
       projects: state.projects,
       deletedIds: [...state.deletedIds],

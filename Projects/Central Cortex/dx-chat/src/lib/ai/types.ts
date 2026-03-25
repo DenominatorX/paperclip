@@ -11,9 +11,29 @@ export interface MessageContent {
   };
 }
 
+export interface ToolCall {
+  id: string;
+  type: 'function';
+  function: {
+    name: string;
+    arguments: string;
+  };
+}
+
+export interface Tool {
+  type: 'function';
+  function: {
+    name: string;
+    description?: string;
+    parameters?: Record<string, any>;
+  };
+}
+
 export interface Message {
   role: MessageRole;
   content: string | MessageContent[];
+  tool_calls?: ToolCall[];
+  tool_call_id?: string;
 }
 
 export interface ChatCompletionOptions {
@@ -25,7 +45,7 @@ export interface ChatCompletionOptions {
   temperature?: number;
   topP?: number;
   maxTokens?: number;
-  tools?: any[];
+  tools?: Tool[];
 }
 
 export interface ChatCompletionChunk {
@@ -33,17 +53,27 @@ export interface ChatCompletionChunk {
   choices: {
     delta: {
       content?: string;
-      tool_calls?: any[];
+      tool_calls?: ToolCall[];
     };
     finish_reason: string | null;
   }[];
+  usage?: {
+    prompt_tokens: number;
+    completion_tokens: number;
+    total_tokens: number;
+  };
 }
 
 export interface ChatCompletionResponse {
   id: string;
   content: string;
   finish_reason: string;
-  tool_calls?: any[];
+  tool_calls?: ToolCall[];
+  usage?: {
+    prompt_tokens: number;
+    completion_tokens: number;
+    total_tokens: number;
+  };
 }
 
 export interface AIProvider {

@@ -59,3 +59,34 @@ export class BudgetExceededError extends PlatformError {
     this.name = "BudgetExceededError";
   }
 }
+
+export type AdapterErrorCode =
+  | "adapter_timeout"
+  | "adapter_crash"
+  | "spawn_error"
+  | "unknown";
+
+export class AdapterError extends Error {
+  public readonly errorCode: AdapterErrorCode;
+  public readonly exitCode: number | null;
+  public readonly signal: string | null;
+  public readonly stderr: string;
+  public readonly timedOut: boolean;
+
+  constructor(opts: {
+    message: string;
+    errorCode: AdapterErrorCode;
+    exitCode?: number | null;
+    signal?: string | null;
+    stderr?: string;
+    timedOut?: boolean;
+  }) {
+    super(opts.message);
+    this.name = "AdapterError";
+    this.errorCode = opts.errorCode;
+    this.exitCode = opts.exitCode ?? null;
+    this.signal = opts.signal ?? null;
+    this.stderr = opts.stderr ?? "";
+    this.timedOut = opts.timedOut ?? false;
+  }
+}

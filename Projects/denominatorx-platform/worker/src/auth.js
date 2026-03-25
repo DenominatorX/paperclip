@@ -118,3 +118,41 @@ export async function handleLogout(request, env) {
 
   return json({ ok: true })
 }
+
+export async function handleChangePassword(request, env) {
+  const token = await getBearerToken(request)
+  if (!token) return err('missing token', 401)
+
+  const blocked = await env.SESSIONS.get(`blocklist:${token}`)
+  if (blocked) return err('token revoked', 401)
+
+  let payload
+  try {
+    payload = await verifyJWT(token, env.JWT_SECRET)
+  } catch (e) {
+    return err(e.message, 401)
+  }
+
+  let body
+  try { body = await request.json() } catch { return err('invalid JSON') }
+
+  const { currentPassword, newPassword } = body || {}
+  if (!currentPassword || !newPassword) return err('currentPassword and newPassword required')
+  if (newPassword.length < 8) return err('new password must be at least 8 characters')
+
+  const user = await env.DB.prepare(
+    'SELECT id, password_hash FROM users WHERE id = ?'
+  ).bind(payload.sub).first()
+  if (!user) return err('user not found', 404)
+
+  const valid = await verifyPassword(currentPassword, user.password_hash)
+  if (!valid) return err('current password is incorrect', 401)
+
+  const newHash = await hashPassword(newPassword)
+  await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(newHash, user.id).run()
+
+  // Revoke current token so user re-auths with new password
+  await env.SESSIONS.put(`blocklist:${token}`, '1', { expirationTtl: TOKEN_BLOCKLIST_TTL })
+
+  return json({ ok: true })
+}

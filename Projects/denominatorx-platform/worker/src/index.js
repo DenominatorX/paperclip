@@ -1,4 +1,4 @@
-import { handleRegister, handleLogin, handleMe, handleLogout } from './auth.js'
+import { handleRegister, handleLogin, handleMe, handleLogout, handleChangePassword } from './auth.js'
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -33,6 +33,8 @@ export default {
         response = await handleMe(request, env)
       } else if (path === '/api/auth/logout' && request.method === 'POST') {
         response = await handleLogout(request, env)
+      } else if (path === '/api/auth/change-password' && request.method === 'POST') {
+        response = await handleChangePassword(request, env)
       } else if (path === '/api/health') {
         response = new Response(JSON.stringify({ ok: true }), {
           headers: { 'Content-Type': 'application/json' },

@@ -3,7 +3,7 @@ import Dashboard from './components/Dashboard'
 import { useAuth } from './hooks/useAuth'
 
 export default function App() {
-  const { user, loading, signIn, signOut } = useAuth()
+  const { user, token, loading, signIn, signOut } = useAuth()
 
   if (loading) {
     return (
@@ -21,5 +21,5 @@ export default function App() {
     return <LoginPage onAuth={signIn} />
   }
 
-  return <Dashboard user={user} onSignOut={signOut} />
+  return <Dashboard user={user} token={token} onSignOut={signOut} />
 }

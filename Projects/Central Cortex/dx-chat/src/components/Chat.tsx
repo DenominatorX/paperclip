@@ -35,6 +35,8 @@ export const Chat: React.FC = () => {
   const {
     threads,
     activeThreadId,
+    isLoaded,
+    loadThreads,
     addThread,
     addMessage,
     updateLastMessage,
@@ -61,8 +63,17 @@ export const Chat: React.FC = () => {
   // Per-thread usage for current session (input/output tokens, cost)
   const [threadUsage, setThreadUsage] = useState<Record<string, { inputTokens: number; outputTokens: number; cost: number }>>({});
 
-  // Load usage stats from DB once on mount
+  // Load threads and usage stats from DB once on mount
+  React.useEffect(() => { loadThreads(); }, [loadThreads]);
   React.useEffect(() => { useUsageStore.getState().loadStats(); }, []);
+
+  // After threads load, restore the most recent thread so refresh doesn't wipe the view
+  React.useEffect(() => {
+    if (isLoaded && !activeThreadId && threads.length > 0) {
+      const latest = [...threads].sort((a, b) => b.createdAt - a.createdAt)[0];
+      if (latest) setActiveThread(latest.id);
+    }
+  }, [isLoaded, activeThreadId, threads, setActiveThread]);
 
   // Ping provider connectivity on mount and whenever API keys change
   React.useEffect(() => { pingAll(); }, [pingAll, aiConfig.anthropicKey, aiConfig.googleKey, aiConfig.openaiKey, aiConfig.xaiKey, aiConfig.openRouterKey]);

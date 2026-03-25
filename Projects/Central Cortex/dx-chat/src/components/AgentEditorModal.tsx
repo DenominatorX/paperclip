@@ -25,6 +25,9 @@ export const AgentEditorModal: React.FC<Props> = ({ isOpen, onClose, agentId }) 
   const [selectedProvider, setSelectedProvider] = useState<ProviderKey>('anthropic');
   const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [modelsLoading, setModelsLoading] = useState(false);
+  const [selectedFallbackProvider, setSelectedFallbackProvider] = useState<ProviderKey>('anthropic');
+  const [availableFallbackModels, setAvailableFallbackModels] = useState<string[]>([]);
+  const [fallbackModelsLoading, setFallbackModelsLoading] = useState(false);
   const [formData, setFormData] = useState<FormState>({
     name: '',
     role: '',
@@ -50,6 +53,16 @@ export const AgentEditorModal: React.FC<Props> = ({ isOpen, onClose, agentId }) 
       : provider.defaultModels;
     setAvailableModels(models);
     setModelsLoading(false);
+  }, [config]);
+
+  const loadFallbackModels = useCallback(async (provider: ProviderInfo) => {
+    const apiKey = config[provider.configKey as keyof typeof config] as string | undefined;
+    setFallbackModelsLoading(true);
+    const models = apiKey
+      ? await fetchProviderModels(provider, apiKey)
+      : provider.defaultModels;
+    setAvailableFallbackModels(models);
+    setFallbackModelsLoading(false);
   }, [config]);
 
   useEffect(() => {
@@ -95,7 +108,14 @@ export const AgentEditorModal: React.FC<Props> = ({ isOpen, onClose, agentId }) 
     setSelectedProvider(pKey);
     const providerInfo = PROVIDERS.find(p => p.id === pKey) ?? PROVIDERS[0];
     loadModels(providerInfo);
-  }, [agentId, agents, isOpen, loadModels]);
+
+    // Initialize fallback model picker
+    const fallbackModel = agentId ? (agents.find(a => a.id === agentId)?.fallbackModel ?? '') : '';
+    const fbKey = fallbackModel ? providerForModel(fallbackModel) : 'anthropic';
+    setSelectedFallbackProvider(fbKey);
+    const fbProviderInfo = PROVIDERS.find(p => p.id === fbKey) ?? PROVIDERS[0];
+    loadFallbackModels(fbProviderInfo);
+  }, [agentId, agents, isOpen, loadModels, loadFallbackModels]);
 
   if (!isOpen) return null;
 
@@ -339,14 +359,68 @@ export const AgentEditorModal: React.FC<Props> = ({ isOpen, onClose, agentId }) 
                 placeholder="or type a custom model ID"
               />
             </div>
-            <div>
-              <label className="block text-xs text-[#888] mb-1">Fallback Model (if primary fails)</label>
-              <input
-                className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#007acc]"
-                value={formData.fallbackModel || ''}
-                onChange={e => setFormData({ ...formData, fallbackModel: e.target.value })}
-                placeholder="claude-haiku-4-5-20251001"
-              />
+            <div className="border-t border-[#444] pt-3 space-y-2">
+              <label className="block text-xs text-[#888] font-medium">Fallback Model <span className="font-normal">(if primary fails)</span></label>
+              <div>
+                <label className="block text-xs text-[#666] mb-1">Fallback Provider</label>
+                <select
+                  className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#007acc]"
+                  value={selectedFallbackProvider}
+                  onChange={e => {
+                    const pKey = e.target.value as ProviderKey;
+                    setSelectedFallbackProvider(pKey);
+                    const providerInfo = PROVIDERS.find(p => p.id === pKey) ?? PROVIDERS[0];
+                    loadFallbackModels(providerInfo);
+                    const firstModel = providerInfo.defaultModels[0] ?? '';
+                    setFormData(f => ({ ...f, fallbackModel: firstModel }));
+                  }}
+                >
+                  {PROVIDERS.map(p => {
+                    const hasKey = !!config[p.configKey as keyof typeof config];
+                    return (
+                      <option key={p.id} value={p.id}>
+                        {p.name}{hasKey ? '' : ' (no key)'}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs text-[#666]">Fallback Model</label>
+                  <button
+                    type="button"
+                    className="flex items-center gap-1 text-[10px] text-[#666] hover:text-[#aaa] transition-colors"
+                    onClick={() => {
+                      const providerInfo = PROVIDERS.find(p => p.id === selectedFallbackProvider) ?? PROVIDERS[0];
+                      loadFallbackModels(providerInfo);
+                    }}
+                    title="Refresh fallback model list"
+                  >
+                    <RefreshCw size={10} className={fallbackModelsLoading ? 'animate-spin' : ''} />
+                    {fallbackModelsLoading ? 'Loading…' : 'Refresh'}
+                  </button>
+                </div>
+                <select
+                  className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#007acc]"
+                  value={formData.fallbackModel || ''}
+                  onChange={e => setFormData({ ...formData, fallbackModel: e.target.value })}
+                >
+                  <option value="">(none)</option>
+                  {availableFallbackModels.map(m => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                  {formData.fallbackModel && !availableFallbackModels.includes(formData.fallbackModel) && (
+                    <option value={formData.fallbackModel}>{formData.fallbackModel} (current)</option>
+                  )}
+                </select>
+                <input
+                  className="w-full bg-[#3c3c3c] border border-[#444] rounded px-3 py-1.5 text-xs text-[#aaa] focus:outline-none focus:border-[#007acc] mt-1"
+                  value={formData.fallbackModel || ''}
+                  onChange={e => setFormData({ ...formData, fallbackModel: e.target.value })}
+                  placeholder="or type a custom fallback model ID"
+                />
+              </div>
             </div>
           </div>
 

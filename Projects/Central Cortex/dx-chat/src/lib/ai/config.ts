@@ -4,6 +4,10 @@ export interface AIConfig {
   openaiKey?: string;
   openRouterKey?: string;
   xaiKey?: string;
+  /** Display name of the human user shown to all agents */
+  userName?: string;
+  /** Additional context about the user injected into every agent's system prompt */
+  userContext?: string;
 }
 
 interface ConfigState {

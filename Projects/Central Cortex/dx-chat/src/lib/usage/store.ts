@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { logUsage, getUsageSince, getAllUsageSince, type UsageLogEntry } from '../db/usage';
+import { logUsage, getAllUsageSince, type UsageLogEntry } from '../db/usage';
 import { calculateCost } from './costs';
 
 export interface AgentUsageSummary {

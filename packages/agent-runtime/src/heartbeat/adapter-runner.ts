@@ -142,14 +142,7 @@ export class AdapterRunner {
       case "gemini_local":
         return {
           cmd: "gemini",
-          args: [
-            "--model",
-            config.model ?? "gemini-2.5-pro",
-            "--approval-mode",
-            "yolo",
-            "--prompt",
-            "Continue your Paperclip work.",
-          ],
+          args: ["--model", config.model ?? "gemini-1.5-flash"],
         };
 
       default:

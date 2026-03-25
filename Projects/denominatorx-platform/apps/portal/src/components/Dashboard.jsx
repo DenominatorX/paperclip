@@ -1,5 +1,7 @@
-import { BookOpen, GitBranch, Bell, User, LogOut, ChevronRight, Home } from 'lucide-react'
+import { useState } from 'react'
+import { BookOpen, GitBranch, Bell, User, LogOut, ChevronRight, Home, KeyRound, X } from 'lucide-react'
 import AppCard from './AppCard'
+import { changePassword } from '../api/auth'
 
 const APPS = [
   {
@@ -31,9 +33,26 @@ const APPS = [
   },
 ]
 
-export default function Dashboard({ user, onSignOut }) {
+export default function Dashboard({ user, onSignOut, token }) {
+  const [showPwModal, setShowPwModal] = useState(false)
+  const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' })
+  const [pwStatus, setPwStatus] = useState(null) // null | 'loading' | 'success' | string(error)
+
   function handleLaunch(app) {
     window.location.href = app.path
+  }
+
+  async function handleChangePassword(e) {
+    e.preventDefault()
+    if (pwForm.next !== pwForm.confirm) { setPwStatus('Passwords do not match'); return }
+    setPwStatus('loading')
+    try {
+      await changePassword(token, pwForm.current, pwForm.next)
+      setPwStatus('success')
+      setTimeout(() => { setShowPwModal(false); onSignOut() }, 1500)
+    } catch (err) {
+      setPwStatus(err.message)
+    }
   }
 
   const displayName = user?.email?.split('@')[0] || 'User'
@@ -99,14 +118,26 @@ export default function Dashboard({ user, onSignOut }) {
               </p>
             </div>
           </div>
-          <span className="text-xs px-2.5 py-1 rounded-full font-semibold capitalize"
-            style={{
-              background: tier === 'pro' ? 'var(--gold-dim)' : 'rgba(255,255,255,0.05)',
-              color: tier === 'pro' ? 'var(--gold)' : 'var(--text-muted)',
-              border: tier === 'pro' ? '1px solid var(--gold-border)' : '1px solid var(--border)',
-            }}>
-            {tier}
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => { setPwForm({ current: '', next: '', confirm: '' }); setPwStatus(null); setShowPwModal(true) }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+              style={{ color: 'var(--text-muted)', border: '1px solid var(--border)', background: 'transparent' }}
+              onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-elevated)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+            >
+              <KeyRound size={12} />
+              <span className="hidden sm:inline">Change Password</span>
+            </button>
+            <span className="text-xs px-2.5 py-1 rounded-full font-semibold capitalize"
+              style={{
+                background: tier === 'pro' ? 'var(--gold-dim)' : 'rgba(255,255,255,0.05)',
+                color: tier === 'pro' ? 'var(--gold)' : 'var(--text-muted)',
+                border: tier === 'pro' ? '1px solid var(--gold-border)' : '1px solid var(--border)',
+              }}>
+              {tier}
+            </span>
+          </div>
         </div>
 
         {/* Announcements */}
@@ -149,6 +180,66 @@ export default function Dashboard({ user, onSignOut }) {
           <span className="text-xs">Sign out</span>
         </button>
       </nav>
+
+      {/* Change Password Modal */}
+      {showPwModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: 'rgba(0,0,0,0.7)' }}
+          onClick={e => { if (e.target === e.currentTarget) setShowPwModal(false) }}>
+          <div className="w-full max-w-sm rounded-2xl p-6"
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="font-bold text-sm" style={{ color: 'var(--text)' }}>Change Password</h3>
+              <button onClick={() => setShowPwModal(false)} style={{ color: 'var(--text-muted)' }}>
+                <X size={16} />
+              </button>
+            </div>
+            <form onSubmit={handleChangePassword} className="flex flex-col gap-3">
+              <input
+                type="password"
+                placeholder="Current password"
+                value={pwForm.current}
+                onChange={e => setPwForm(f => ({ ...f, current: e.target.value }))}
+                required
+                className="w-full px-3 py-2 rounded-lg text-sm"
+                style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text)' }}
+              />
+              <input
+                type="password"
+                placeholder="New password (min 8 chars)"
+                value={pwForm.next}
+                onChange={e => setPwForm(f => ({ ...f, next: e.target.value }))}
+                required
+                className="w-full px-3 py-2 rounded-lg text-sm"
+                style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text)' }}
+              />
+              <input
+                type="password"
+                placeholder="Confirm new password"
+                value={pwForm.confirm}
+                onChange={e => setPwForm(f => ({ ...f, confirm: e.target.value }))}
+                required
+                className="w-full px-3 py-2 rounded-lg text-sm"
+                style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text)' }}
+              />
+              {pwStatus && pwStatus !== 'loading' && pwStatus !== 'success' && (
+                <p className="text-xs" style={{ color: '#f87171' }}>{pwStatus}</p>
+              )}
+              {pwStatus === 'success' && (
+                <p className="text-xs" style={{ color: '#4ade80' }}>Password changed! Signing you out…</p>
+              )}
+              <button
+                type="submit"
+                disabled={pwStatus === 'loading' || pwStatus === 'success'}
+                className="w-full py-2 rounded-lg text-sm font-semibold mt-1"
+                style={{ background: 'var(--gold)', color: '#000', opacity: pwStatus === 'loading' ? 0.6 : 1 }}
+              >
+                {pwStatus === 'loading' ? 'Saving…' : 'Update Password'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -36,3 +36,11 @@ export function logout(token) {
     headers: { Authorization: `Bearer ${token}` },
   })
 }
+
+export function changePassword(token, currentPassword, newPassword) {
+  return request('/change-password', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  })
+}

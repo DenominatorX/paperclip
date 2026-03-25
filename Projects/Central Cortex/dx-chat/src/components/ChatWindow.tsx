@@ -209,7 +209,7 @@ export const ChatWindow: React.FC<Props> = ({ messages, agent, isTyping, toolCal
     .filter(({ m }) => m.role !== 'tool' && m.role !== 'system');
 
   return (
-    <div className="relative flex-1 flex flex-col">
+    <div className="relative flex-1 flex flex-col min-h-0">
       {/* Messages */}
       <div
         className="flex-1 overflow-y-auto p-4 flex flex-col gap-3"

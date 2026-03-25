@@ -359,6 +359,58 @@ export class IssueService {
     return updated;
   }
 
+  /**
+   * Release all issues checked out by a specific run ID.
+   * Used for recovery when a run fails (e.g. process_lost, adapter crash).
+   * Resets issues back to "todo" and clears the checkout lock so they
+   * can be retried on the next heartbeat cycle.
+   */
+  async releaseStaleCheckouts(runId: string) {
+    const now = new Date();
+
+    // Find all issues locked by this run
+    const staleIssues = await this.db
+      .select()
+      .from(issues)
+      .where(eq(issues.checkoutRunId, runId));
+
+    if (staleIssues.length === 0) return [];
+
+    const released = [];
+
+    for (const issue of staleIssues) {
+      const [updated] = await this.db
+        .update(issues)
+        .set({
+          status: "todo",
+          checkoutRunId: null,
+          updatedAt: now,
+        })
+        .where(eq(issues.id, issue.id))
+        .returning();
+
+      if (updated) {
+        released.push(updated);
+
+        // Audit log the auto-release
+        await this.db.insert(auditLog).values({
+          id: randomUUID(),
+          companyId: issue.companyId,
+          entityType: "issue",
+          entityId: issue.id,
+          action: "auto_release",
+          agentId: null,
+          userId: null,
+          runId,
+          before: { status: issue.status, checkoutRunId: issue.checkoutRunId } as Record<string, unknown>,
+          after: { status: "todo", checkoutRunId: null } as Record<string, unknown>,
+        });
+      }
+    }
+
+    return released;
+  }
+
   async addComment(opts: AddCommentOptions) {
     const id = randomUUID();
 

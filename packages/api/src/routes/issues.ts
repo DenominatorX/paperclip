@@ -230,6 +230,21 @@ router.post(
   },
 );
 
+// ─── Release by run (recovery endpoint) ──────────────────────────────────────
+
+router.post(
+  "/issues/release-by-run/:runId",
+  requireAuth,
+  async (req, res) => {
+    const runId = String(req.params["runId"]);
+
+    const svc = new IssueService(getDb());
+    const released = await svc.releaseStaleCheckouts(runId);
+
+    res.json({ released: released.length, issues: released });
+  },
+);
+
 // ─── Comments ─────────────────────────────────────────────────────────────────
 
 router.get("/issues/:issueId/comments", requireAuth, async (req, res) => {

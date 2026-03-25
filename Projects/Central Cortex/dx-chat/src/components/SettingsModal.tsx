@@ -17,6 +17,34 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
           </button>
         </div>
         <div className="p-4 space-y-4">
+
+          {/* User Profile */}
+          <div className="pb-3 border-b border-[#444]">
+            <p className="text-xs font-semibold text-[#aaa] mb-3 uppercase tracking-wide">Your Profile</p>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs text-[#888] mb-1">Your Name <span className="text-[#555]">(shown to all agents)</span></label>
+                <input
+                  type="text"
+                  className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#007acc]"
+                  value={config.userName || ''}
+                  onChange={(e) => setConfig({ userName: e.target.value })}
+                  placeholder="e.g. Max"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#888] mb-1">About You <span className="text-[#555]">(optional context for agents)</span></label>
+                <textarea
+                  className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#007acc] resize-none h-16"
+                  value={config.userContext || ''}
+                  onChange={(e) => setConfig({ userContext: e.target.value })}
+                  placeholder="e.g. I am the founder and CEO. I have final say on all decisions."
+                />
+              </div>
+            </div>
+          </div>
+
+          <p className="text-xs font-semibold text-[#aaa] uppercase tracking-wide">API Keys</p>
           <div>
             <label className="block text-xs text-[#888] mb-1">Google AI API Key</label>
             <input

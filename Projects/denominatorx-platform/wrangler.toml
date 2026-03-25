@@ -11,13 +11,13 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding  = "DB"
 database_name = "denominatorx-db"
-database_id   = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id   = "23734005-d06b-483b-90c2-47c6d9e2c0e6"
 
 # ── KV Namespace (session blocklist / cache) ────────────────────────────────
 [[kv_namespaces]]
 binding    = "SESSIONS"
-id         = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
-preview_id = "REPLACE_WITH_YOUR_KV_PREVIEW_NAMESPACE_ID"
+id         = "f607fa5a9ac44716a984626f4612d8ea"
+preview_id = "f607fa5a9ac44716a984626f4612d8ea"
 
 # ── Cloudflare Pages (static frontend) ─────────────────────────────────────
 # Pages is configured separately in the Cloudflare dashboard or via:
@@ -28,8 +28,20 @@ preview_id = "REPLACE_WITH_YOUR_KV_PREVIEW_NAMESPACE_ID"
 # Root path:                 /
 #
 # Routes for sub-apps (add _routes.json or configure Functions):
-#   /lumina/* → lumina-app
-#   /nexus/*  → lumina-nexus
+#
+# URL structure standard (established 2026-03-24):
+#   /apps/<app-name>/*  → all apps live under /apps/
+#   /games/<game-name>/* → games live under /games/
+#   Other top-level folders created as needed
+#
+# Current app routes:
+#   /apps/lumina/*  → lumina-app
+#   /apps/nexus/*   → lumina-nexus
+#   /apps/beach/*   → florida-beach-house-finder
+#
+# Legacy routes (redirect to /apps/ equivalents):
+#   /lumina/* → /apps/lumina/*
+#   /nexus/*  → /apps/nexus/*
 
 # ── Production environment overrides ────────────────────────────────────────
 [env.production]
