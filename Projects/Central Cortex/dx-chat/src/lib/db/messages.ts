@@ -62,6 +62,30 @@ export async function archiveThread(threadId: string): Promise<void> {
   await persistDb();
 }
 
+export async function clearThreadMessages(threadId: string): Promise<void> {
+  const db = await getDb();
+  db.run('DELETE FROM messages WHERE thread_id = ?', [threadId]);
+  await persistDb();
+}
+
+/** Replace all messages in a thread with a new set (used for compact-and-continue). */
+export async function replaceThreadMessages(
+  threadId: string,
+  messages: Array<{ id: string; role: string; content: string }>,
+): Promise<void> {
+  const db = await getDb();
+  db.run('DELETE FROM messages WHERE thread_id = ?', [threadId]);
+  for (const msg of messages) {
+    const enc = await encrypt(msg.content);
+    db.run(
+      `INSERT INTO messages (id, thread_id, role, content_enc, content_plain, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [msg.id, threadId, msg.role, enc, msg.content, Date.now()],
+    );
+  }
+  await persistDb();
+}
+
 // ─── Messages ───────────────────────────────────────────────────────────────
 
 export async function addMessage(
@@ -178,12 +202,11 @@ export async function searchMessages(query: string): Promise<SearchResult[]> {
   const stmt = db.prepare(
     `SELECT m.id, m.thread_id, m.role, m.content_enc, m.created_at,
             t.title AS thread_title, t.agent_id
-     FROM messages_fts f
-     JOIN messages m ON m.rowid = f.rowid
-     JOIN threads  t ON t.id    = m.thread_id
-     WHERE messages_fts MATCH ?
+     FROM messages m
+     JOIN threads t ON t.id = m.thread_id
+     WHERE m.content_plain LIKE '%' || ? || '%'
        AND m.archived = 0
-     ORDER BY rank
+     ORDER BY m.created_at DESC
      LIMIT 100`,
   );
   stmt.bind([query]);

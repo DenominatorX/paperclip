@@ -42,30 +42,6 @@ const SCHEMA = `
 
   CREATE INDEX IF NOT EXISTS idx_messages_thread ON messages(thread_id, created_at);
 
-  CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(
-    thread_id UNINDEXED,
-    content,
-    content='messages',
-    content_rowid='rowid'
-  );
-
-  CREATE TRIGGER IF NOT EXISTS messages_ai AFTER INSERT ON messages BEGIN
-    INSERT INTO messages_fts(rowid, thread_id, content)
-      VALUES (new.rowid, new.thread_id, new.content_plain);
-  END;
-
-  CREATE TRIGGER IF NOT EXISTS messages_ad AFTER DELETE ON messages BEGIN
-    INSERT INTO messages_fts(messages_fts, rowid, thread_id, content)
-      VALUES ('delete', old.rowid, old.thread_id, old.content_plain);
-  END;
-
-  CREATE TRIGGER IF NOT EXISTS messages_au AFTER UPDATE OF content_plain ON messages BEGIN
-    INSERT INTO messages_fts(messages_fts, rowid, thread_id, content)
-      VALUES ('delete', old.rowid, old.thread_id, old.content_plain);
-    INSERT INTO messages_fts(rowid, thread_id, content)
-      VALUES (new.rowid, new.thread_id, new.content_plain);
-  END;
-
   CREATE TABLE IF NOT EXISTS usage_logs (
     id            TEXT    PRIMARY KEY,
     agent_id      TEXT    NOT NULL,
