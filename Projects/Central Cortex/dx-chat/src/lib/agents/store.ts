@@ -40,7 +40,7 @@ export const useAgentStore = create<AgentState>()(
           role: 'AI Assistant',
           soul: 'A helpful and knowledgeable AI assistant powered by Google Gemini.',
           personality: ['helpful', 'concise', 'accurate'],
-          defaultModel: 'gemini-2.5-pro',
+          defaultModel: 'claude-haiku-4-5-20251001',
           fallbackModel: 'claude-haiku-4-5-20251001',
           systemPrompt: 'You are a helpful AI assistant.',
           status: 'online',
@@ -176,6 +176,20 @@ Be creative. Be precise. Make every word count.`,
     }),
     {
       name: 'agent-storage',
+      version: 2,
+      migrate: (persistedState: unknown, version: number) => {
+        const state = persistedState as AgentState;
+        if (version < 2) {
+          // Migrate: replace any Gemini models with Haiku (Gemini credits exhausted)
+          state.agents = state.agents.map((agent) => ({
+            ...agent,
+            defaultModel: agent.defaultModel.startsWith('gemini-')
+              ? 'claude-haiku-4-5-20251001'
+              : agent.defaultModel,
+          }));
+        }
+        return state;
+      },
     }
   )
 );
