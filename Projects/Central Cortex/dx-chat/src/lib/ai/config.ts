@@ -3,6 +3,7 @@ export interface AIConfig {
   anthropicKey?: string;
   openaiKey?: string;
   openRouterKey?: string;
+  xaiKey?: string;
 }
 
 interface ConfigState {

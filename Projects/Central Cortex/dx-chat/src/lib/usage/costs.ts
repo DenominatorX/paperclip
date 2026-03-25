@@ -29,6 +29,13 @@ const MODEL_COSTS: Record<string, { input: number; output: number }> = {
   'o4-mini': { input: 1.10, output: 4.40 },
   // OpenAI Codex
   'codex-mini-latest': { input: 1.50, output: 6.0 },
+  // xAI Grok
+  'grok-3': { input: 3.0, output: 15.0 },
+  'grok-3-fast': { input: 5.0, output: 25.0 },
+  'grok-3-mini': { input: 0.30, output: 0.50 },
+  'grok-3-mini-fast': { input: 0.60, output: 4.0 },
+  'grok-2-1212': { input: 2.0, output: 10.0 },
+  'grok-2-vision-1212': { input: 2.0, output: 10.0 },
 };
 
 export function calculateCost(model: string, inputTokens: number, outputTokens: number): number {

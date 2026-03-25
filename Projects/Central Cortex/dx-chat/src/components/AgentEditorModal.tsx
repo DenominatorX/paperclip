@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { type AgentProfile, useAgentStore } from '../lib/agents/store';
-import { X, Save, Trash2, Bot, Brain } from 'lucide-react';
+import { X, Save, Trash2, Bot, Brain, RefreshCw } from 'lucide-react';
 import { listMemories, clearAgentMemories, deleteMemory, type AgentMemory } from '../lib/memory/store';
+import { PROVIDERS, providerForModel, fetchProviderModels, type ProviderKey, type ProviderInfo } from '../lib/ai/providers';
+import { useConfigStore } from '../lib/ai/config';
 
 interface Props {
   isOpen: boolean;
@@ -17,8 +19,12 @@ type Tab = 'profile' | 'memory';
 
 export const AgentEditorModal: React.FC<Props> = ({ isOpen, onClose, agentId }) => {
   const { agents, updateAgent, addAgent, deleteAgent } = useAgentStore();
+  const { config } = useConfigStore();
   const [activeTab, setActiveTab] = useState<Tab>('profile');
   const [memories, setMemories] = useState<AgentMemory[]>([]);
+  const [selectedProvider, setSelectedProvider] = useState<ProviderKey>('anthropic');
+  const [availableModels, setAvailableModels] = useState<string[]>([]);
+  const [modelsLoading, setModelsLoading] = useState(false);
   const [formData, setFormData] = useState<FormState>({
     name: '',
     role: '',
@@ -36,12 +42,24 @@ export const AgentEditorModal: React.FC<Props> = ({ isOpen, onClose, agentId }) 
     },
   });
 
+  const loadModels = useCallback(async (provider: ProviderInfo) => {
+    const apiKey = config[provider.configKey as keyof typeof config] as string | undefined;
+    setModelsLoading(true);
+    const models = apiKey
+      ? await fetchProviderModels(provider, apiKey)
+      : provider.defaultModels;
+    setAvailableModels(models);
+    setModelsLoading(false);
+  }, [config]);
+
   useEffect(() => {
     if (!isOpen) return;
     setActiveTab('profile');
+    let initialModel = 'claude-haiku-4-5-20251001';
     if (agentId) {
       const agent = agents.find(a => a.id === agentId);
       if (agent) {
+        initialModel = agent.defaultModel;
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setFormData({
           ...agent,
@@ -60,7 +78,7 @@ export const AgentEditorModal: React.FC<Props> = ({ isOpen, onClose, agentId }) 
         role: 'Assistant',
         soul: '',
         personality: [],
-        defaultModel: 'gemini-1.5-pro',
+        defaultModel: initialModel,
         systemPrompt: 'You are a helpful AI assistant.',
         status: 'online',
         personalityString: 'helpful, concise',
@@ -73,7 +91,11 @@ export const AgentEditorModal: React.FC<Props> = ({ isOpen, onClose, agentId }) 
       });
       setMemories([]);
     }
-  }, [agentId, agents, isOpen]);
+    const pKey = providerForModel(initialModel);
+    setSelectedProvider(pKey);
+    const providerInfo = PROVIDERS.find(p => p.id === pKey) ?? PROVIDERS[0];
+    loadModels(providerInfo);
+  }, [agentId, agents, isOpen, loadModels]);
 
   if (!isOpen) return null;
 
@@ -255,23 +277,75 @@ export const AgentEditorModal: React.FC<Props> = ({ isOpen, onClose, agentId }) 
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          {/* Provider + Model selection */}
+          <div className="space-y-2">
             <div>
-              <label className="block text-xs text-[#888] mb-1">Primary Model</label>
-              <input
+              <label className="block text-xs text-[#888] mb-1">AI Provider</label>
+              <select
+                className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#007acc]"
+                value={selectedProvider}
+                onChange={e => {
+                  const pKey = e.target.value as ProviderKey;
+                  setSelectedProvider(pKey);
+                  const providerInfo = PROVIDERS.find(p => p.id === pKey) ?? PROVIDERS[0];
+                  loadModels(providerInfo);
+                  // Set model to first default for new provider
+                  const firstModel = providerInfo.defaultModels[0] ?? '';
+                  setFormData(f => ({ ...f, defaultModel: firstModel }));
+                }}
+              >
+                {PROVIDERS.map(p => {
+                  const hasKey = !!config[p.configKey as keyof typeof config];
+                  return (
+                    <option key={p.id} value={p.id}>
+                      {p.name}{hasKey ? '' : ' (no key)'}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs text-[#888]">Primary Model</label>
+                <button
+                  type="button"
+                  className="flex items-center gap-1 text-[10px] text-[#666] hover:text-[#aaa] transition-colors"
+                  onClick={() => {
+                    const providerInfo = PROVIDERS.find(p => p.id === selectedProvider) ?? PROVIDERS[0];
+                    loadModels(providerInfo);
+                  }}
+                  title="Refresh model list from API"
+                >
+                  <RefreshCw size={10} className={modelsLoading ? 'animate-spin' : ''} />
+                  {modelsLoading ? 'Loading…' : 'Refresh'}
+                </button>
+              </div>
+              <select
                 className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#007acc]"
                 value={formData.defaultModel}
                 onChange={e => setFormData({ ...formData, defaultModel: e.target.value })}
-                placeholder="gemini-1.5-pro"
+              >
+                {availableModels.map(m => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
+                {!availableModels.includes(formData.defaultModel) && formData.defaultModel && (
+                  <option value={formData.defaultModel}>{formData.defaultModel} (current)</option>
+                )}
+              </select>
+              <input
+                className="w-full bg-[#3c3c3c] border border-[#444] rounded px-3 py-1.5 text-xs text-[#aaa] focus:outline-none focus:border-[#007acc] mt-1"
+                value={formData.defaultModel}
+                onChange={e => setFormData({ ...formData, defaultModel: e.target.value })}
+                placeholder="or type a custom model ID"
               />
             </div>
             <div>
-              <label className="block text-xs text-[#888] mb-1">Fallback Model</label>
+              <label className="block text-xs text-[#888] mb-1">Fallback Model (if primary fails)</label>
               <input
                 className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#007acc]"
                 value={formData.fallbackModel || ''}
                 onChange={e => setFormData({ ...formData, fallbackModel: e.target.value })}
-                placeholder="gemini-1.5-flash"
+                placeholder="claude-haiku-4-5-20251001"
               />
             </div>
           </div>

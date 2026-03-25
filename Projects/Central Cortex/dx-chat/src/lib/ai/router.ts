@@ -32,6 +32,13 @@ class ModelRouter implements AIProvider {
       return new ClaudeProvider(config.anthropicKey);
     }
 
+    if (model.startsWith('grok-')) {
+      if (!config.xaiKey) {
+        throw new Error('xAI API key not configured');
+      }
+      return new OpenAIProvider(config.xaiKey, 'https://api.x.ai/v1');
+    }
+
     if (
       model.startsWith('gpt-') ||
       model.startsWith('codex-') ||
