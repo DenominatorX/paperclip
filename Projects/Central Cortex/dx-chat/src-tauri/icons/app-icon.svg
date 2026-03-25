@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="110" fill="#0f172a"/>
+  <rect x="48" y="48" width="416" height="416" rx="80" fill="#1e293b"/>
+  <!-- Chat bubble -->
+  <path d="M160 180 C160 163 174 150 190 150 L322 150 C338 150 352 163 352 180 L352 270 C352 287 338 300 322 300 L230 300 L200 340 L200 300 L190 300 C174 300 160 287 160 270 Z" fill="#38bdf8"/>
+  <!-- Dots in bubble -->
+  <circle cx="210" cy="225" r="14" fill="#0f172a"/>
+  <circle cx="256" cy="225" r="14" fill="#0f172a"/>
+  <circle cx="302" cy="225" r="14" fill="#0f172a"/>
+</svg>

@@ -25,7 +25,7 @@ vi.mock('./providers/gemini', () => ({
 
 vi.mock('./providers/openai', () => ({
   OpenAIProvider: class {
-    constructor(public _apiKey: string, public _baseUrl?: string) {}
+    constructor(_apiKey: string, _baseUrl?: string) {}
     chat = vi.fn().mockResolvedValue(MOCK_RESPONSE);
     async *streamChat() {
       yield { choices: [{ delta: { content: 'OpenAI' }, finish_reason: 'stop' }] };
