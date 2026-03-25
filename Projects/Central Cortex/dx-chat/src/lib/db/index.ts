@@ -7,6 +7,17 @@ let db: Database | null = null;
 let pendingSave: ReturnType<typeof setTimeout> | null = null;
 
 const SCHEMA = `
+  CREATE TABLE IF NOT EXISTS agent_memories (
+    id         TEXT    PRIMARY KEY,
+    agent_id   TEXT    NOT NULL,
+    content    TEXT    NOT NULL,
+    embedding  TEXT    NOT NULL,
+    importance REAL    NOT NULL DEFAULT 1.0,
+    created_at INTEGER NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_memories_agent ON agent_memories(agent_id, created_at);
+
   CREATE TABLE IF NOT EXISTS threads (
     id         TEXT    PRIMARY KEY,
     agent_id   TEXT    NOT NULL,

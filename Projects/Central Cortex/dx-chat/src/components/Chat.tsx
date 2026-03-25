@@ -5,6 +5,8 @@ import { useSoundStore } from '../lib/sounds/store';
 import { playSound, type SoundName } from '../lib/sounds/engine';
 import { showNotification, isWindowFocused } from '../lib/notifications/engine';
 import { aiRouter } from '../lib/ai/router';
+import { embed } from '../lib/memory/embedding';
+import { saveMemory, searchMemories } from '../lib/memory/store';
 import { Send, Bot, Edit2 } from 'lucide-react';
 import { Avatar } from '../lib/design-system';
 import { BuddyList } from './BuddyList';
@@ -70,6 +72,8 @@ export const Chat: React.FC = () => {
   const handleSend = async () => {
     if (!input.trim() || !activeAgent) return;
 
+    const userInput = input;
+
     let threadId = activeThreadId;
     if (!threadId) {
       threadId = await addThread({
@@ -80,7 +84,7 @@ export const Chat: React.FC = () => {
       setActiveThread(threadId);
     }
 
-    const userMessage = { role: 'user' as const, content: input };
+    const userMessage = { role: 'user' as const, content: userInput };
     await addMessage(threadId, userMessage);
     setInput('');
     setIsTyping(true);
@@ -88,6 +92,21 @@ export const Chat: React.FC = () => {
 
     const updatedThread = useMessageStore.getState().threads.find(t => t.id === threadId);
     if (!updatedThread) return;
+
+    // Retrieve relevant memories in the background while we set up the stream
+    let memoryContext = '';
+    try {
+      const queryVec = await embed(userInput);
+      if (queryVec) {
+        const memories = await searchMemories(activeAgent.id, queryVec, 5);
+        if (memories.length > 0) {
+          memoryContext = '\n\n[Relevant memories from past conversations with this agent]\n' +
+            memories.map(m => `- ${m.content}`).join('\n');
+        }
+      }
+    } catch (err) {
+      console.warn('[memory] Context retrieval failed:', err);
+    }
 
     try {
       const assistantMessage = { role: 'assistant' as const, content: '' };
@@ -97,14 +116,17 @@ export const Chat: React.FC = () => {
         activeAgent.systemPrompt,
         activeAgent.customInstructions ? `Custom Instructions:\n${activeAgent.customInstructions}` : '',
         activeAgent.knowledgeBase ? `Knowledge Base:\n${activeAgent.knowledgeBase}` : '',
+        memoryContext,
       ].filter(Boolean).join('\n\n');
 
       let fullContent = '';
       let notified = false;
+      const history = updatedThread.messages; // This already contains userMessage
+
       for await (const chunk of aiRouter.streamChat({
         model: activeAgent.defaultModel,
         fallbackModel: activeAgent.fallbackModel,
-        messages: updatedThread.messages.concat(userMessage),
+        messages: history,
         systemPrompt,
         temperature: activeAgent.modelParams?.temperature,
         topP: activeAgent.modelParams?.topP,
@@ -121,6 +143,13 @@ export const Chat: React.FC = () => {
           }
         }
       }
+      await useMessageStore.getState().persistLastMessage(threadId);
+
+      // Save the exchange as a memory (non-blocking — runs after stream completes)
+      const exchange = `User: ${userInput.slice(0, 300)}\nAssistant: ${fullContent.slice(0, 400)}`;
+      embed(exchange).then((vec) => {
+        if (vec) saveMemory(activeAgent.id, exchange, vec).catch(console.warn);
+      }).catch(console.warn);
     } catch (error) {
       console.error(error);
       updateLastMessage(threadId, 'Error: ' + (error as Error).message);

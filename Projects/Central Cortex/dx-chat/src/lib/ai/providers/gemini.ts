@@ -23,9 +23,39 @@ export class GeminiProvider implements AIProvider {
   }
 
   private mapMessagesToGemini(messages: Message[]): Content[] {
-    return messages.map((m) => {
+    const filteredMessages = messages.filter((m) => m.role !== 'system');
+    const result: Content[] = [];
+
+    for (const m of filteredMessages) {
+      const role = m.role === 'assistant' ? 'model' : 'user';
       let parts: Part[] = [];
-      if (typeof m.content === 'string') {
+
+      if (m.role === 'tool') {
+        parts.push({
+          functionResponse: {
+            name: m.tool_call_id || 'unknown',
+            response: { result: m.content },
+          },
+        });
+      } else if (m.tool_calls && m.tool_calls.length > 0) {
+        parts = m.tool_calls.map((tc) => {
+          let parsedArgs: Record<string, unknown> = {};
+          try {
+            parsedArgs = JSON.parse(tc.function.arguments) as Record<string, unknown>;
+          } catch {
+            parsedArgs = {};
+          }
+          return {
+            functionCall: {
+              name: tc.function.name,
+              args: parsedArgs,
+            },
+          };
+        });
+        if (typeof m.content === 'string' && m.content) {
+          parts.unshift({ text: m.content });
+        }
+      } else if (typeof m.content === 'string') {
         parts.push({ text: m.content });
       } else {
         parts = m.content.map((c) => {
@@ -43,18 +73,23 @@ export class GeminiProvider implements AIProvider {
         });
       }
 
-      return {
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts,
-      };
-    });
+      const lastContent = result[result.length - 1];
+      if (lastContent && lastContent.role === role) {
+        lastContent.parts.push(...parts);
+      } else {
+        result.push({ role, parts });
+      }
+    }
+
+    return result;
   }
 
   async chat(options: ChatCompletionOptions): Promise<ChatCompletionResponse> {
     const model = this.genAI.getGenerativeModel({
       model: options.model,
       systemInstruction: options.systemPrompt,
-      tools: options.tools ? [{ functionDeclarations: options.tools }] : undefined,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      tools: options.tools ? [{ functionDeclarations: options.tools.map(t => t.function) }] as any : undefined,
     });
 
     const geminiMessages = this.mapMessagesToGemini(options.messages);
@@ -79,11 +114,29 @@ export class GeminiProvider implements AIProvider {
     const text = response.text();
     const functionCalls = response.functionCalls();
 
+    const usage = response.usageMetadata ? {
+      prompt_tokens: response.usageMetadata.promptTokenCount,
+      completion_tokens: response.usageMetadata.candidatesTokenCount,
+      total_tokens: response.usageMetadata.totalTokenCount,
+    } : undefined;
+
+    const tool_calls = functionCalls && functionCalls.length > 0 
+      ? functionCalls.map(fc => ({
+          id: `call_${Math.random().toString(36).substring(7)}`,
+          type: 'function' as const,
+          function: {
+            name: fc.name,
+            arguments: JSON.stringify(fc.args),
+          },
+        }))
+      : undefined;
+
     return {
-      id: Math.random().toString(36).substring(7),
+      id: `gemini-${Date.now()}-${Math.random().toString(36).substring(7)}`,
       content: text,
-      finish_reason: functionCalls && functionCalls.length > 0 ? 'tool_calls' : 'stop',
-      tool_calls: functionCalls,
+      finish_reason: tool_calls ? 'tool_calls' : 'stop',
+      tool_calls,
+      usage,
     };
   }
 
@@ -93,7 +146,8 @@ export class GeminiProvider implements AIProvider {
     const model = this.genAI.getGenerativeModel({
       model: options.model,
       systemInstruction: options.systemPrompt,
-      tools: options.tools ? [{ functionDeclarations: options.tools }] : undefined,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      tools: options.tools ? [{ functionDeclarations: options.tools.map(t => t.function) }] as any : undefined,
     });
 
     const geminiMessages = this.mapMessagesToGemini(options.messages);
@@ -114,36 +168,60 @@ export class GeminiProvider implements AIProvider {
     }
 
     const result = await chatSession.sendMessageStream(lastMessage.parts);
-    const id = Math.random().toString(36).substring(7);
+    const id = `gemini-${Date.now()}-${Math.random().toString(36).substring(7)}`;
 
     for await (const chunk of result.stream) {
-      const chunkText = chunk.text();
-      yield {
-        id,
-        choices: [
-          {
-            delta: {
-              content: chunkText,
-            },
-            finish_reason: null,
-          },
-        ],
-      };
+      try {
+        const chunkText = chunk.text();
+        if (chunkText) {
+          yield {
+            id,
+            choices: [
+              {
+                delta: {
+                  content: chunkText,
+                },
+                finish_reason: null,
+              },
+            ],
+          };
+        }
+      } catch {
+        // Skip chunks without text (e.g. tool calls)
+      }
     }
 
     const response = await result.response;
     const functionCalls = response.functionCalls();
+
+    const usage = response.usageMetadata ? {
+      prompt_tokens: response.usageMetadata.promptTokenCount,
+      completion_tokens: response.usageMetadata.candidatesTokenCount,
+      total_tokens: response.usageMetadata.totalTokenCount,
+    } : undefined;
+
+    const tool_calls = functionCalls && functionCalls.length > 0 
+      ? functionCalls.map(fc => ({
+          id: `call_${Math.random().toString(36).substring(7)}`,
+          type: 'function' as const,
+          function: {
+            name: fc.name,
+            arguments: JSON.stringify(fc.args),
+          },
+        }))
+      : undefined;
 
     yield {
       id,
       choices: [
         {
           delta: {
-            tool_calls: functionCalls && functionCalls.length > 0 ? functionCalls : undefined,
+            tool_calls,
           },
-          finish_reason: functionCalls && functionCalls.length > 0 ? 'tool_calls' : 'stop',
+          finish_reason: tool_calls ? 'tool_calls' : 'stop',
         },
       ],
+      usage,
     };
   }
 }
