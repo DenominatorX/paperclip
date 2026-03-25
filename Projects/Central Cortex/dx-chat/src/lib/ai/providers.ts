@@ -51,7 +51,7 @@ export const PROVIDERS: ProviderInfo[] = [
     name: 'Google (Gemini)',
     configKey: 'googleKey',
     modelPrefix: 'gemini-',
-    defaultModels: ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-pro'],
+    defaultModels: ['gemini-3.1-pro', 'gemini-3.1-flash-lite', 'gemini-3-deep-think', 'gemini-3-flash', 'gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash-image', 'gemini-2.0-flash', 'gemini-1.5-pro'],
   },
   {
     id: 'openrouter',
