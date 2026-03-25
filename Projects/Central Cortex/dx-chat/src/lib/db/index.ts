@@ -86,7 +86,7 @@ export async function getDb(): Promise<Database> {
   const initSqlJs = (await import('sql.js')).default;
   // Use CDN-hosted WASM to avoid bundler complexity
   const SQL: SqlJsStatic = await initSqlJs({
-    locateFile: (file: string) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.14.0/${file}`,
+    locateFile: (file: string) => `/${file}`,
   });
 
   const stored = await get<ArrayBuffer>(DB_STORE_KEY);

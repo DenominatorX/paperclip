@@ -299,7 +299,9 @@ export const Chat: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen bg-aim-bg-primary text-aim-text-primary font-sans">
+    <div className="flex h-screen bg-aim-bg-primary text-aim-text-primary font-sans overflow-hidden">
+      {/* Top accent line */}
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-aim-accent/60 to-transparent z-50" />
       {/* Buddy List Sidebar */}
       <BuddyList
         onSelectAgent={setActiveAgent}
@@ -328,7 +330,7 @@ export const Chat: React.FC = () => {
         {activeThread ? (
           <>
             {/* Header */}
-            <div className="p-4 border-b border-aim-border flex items-center justify-between bg-aim-bg-secondary">
+            <div className="px-4 py-3 border-b border-aim-border flex items-center justify-between bg-aim-bg-secondary">
               <div className="flex items-center gap-3">
                 <Avatar
                   src={activeAgent.avatar}
@@ -338,15 +340,23 @@ export const Chat: React.FC = () => {
                   fallback={<Bot size={20} className="text-aim-text-muted" />}
                 />
                 <div>
-                  <div className="font-bold text-[length:--font-size-base]">{activeAgent.name}</div>
-                  <div className="text-[length:--font-size-xs] text-aim-text-muted">{activeAgent.soul}</div>
+                  <div className="font-bold text-[length:--font-size-sm] text-aim-text-primary leading-tight">{activeAgent.name}</div>
+                  <div className="text-[length:--font-size-xs] text-aim-text-muted leading-tight mt-0.5">
+                    <span className={`inline-block w-1.5 h-1.5 rounded-full mr-1 ${
+                      activeAgent.status === 'online' ? 'bg-aim-online' :
+                      activeAgent.status === 'away' ? 'bg-aim-yellow' : 'bg-aim-offline'
+                    }`} />
+                    {activeAgent.status === 'online' ? 'Online' : activeAgent.status === 'away' ? 'Away' : 'Offline'}
+                    {activeAgent.soul && <span className="ml-2 text-aim-text-muted/70">— {activeAgent.soul}</span>}
+                  </div>
                 </div>
               </div>
               <button
-                className="p-2 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
+                className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
                 onClick={() => openEditAgent(activeAgent.id)}
+                title="Edit agent"
               >
-                <Edit2 size={18} />
+                <Edit2 size={15} />
               </button>
             </div>
 
@@ -359,10 +369,10 @@ export const Chat: React.FC = () => {
             />
 
             {/* Input */}
-            <div className="p-4 border-t border-aim-border bg-aim-bg-secondary">
+            <div className="px-4 py-3 border-t border-aim-border bg-aim-bg-secondary">
               <div className="relative">
                 <textarea
-                  className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-md] p-3 pr-12 text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:ring-2 focus:ring-aim-border-focus focus:border-aim-border-focus resize-none text-[length:--font-size-sm] transition-[border-color,box-shadow]"
+                  className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-lg] p-3 pr-12 text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:ring-1 focus:ring-aim-border-focus focus:border-aim-border-focus resize-none text-[length:--font-size-sm] transition-[border-color,box-shadow] leading-relaxed"
                   placeholder={`Message ${activeAgent.name}...`}
                   rows={2}
                   value={input}
@@ -375,24 +385,62 @@ export const Chat: React.FC = () => {
                   }}
                 />
                 <button
-                  className="absolute right-3 bottom-3 p-2 text-aim-text-muted hover:text-aim-accent transition-colors"
+                  className={`absolute right-3 bottom-3 p-1.5 rounded-[--radius-sm] transition-all ${
+                    input.trim()
+                      ? 'text-aim-accent hover:bg-aim-accent-subtle'
+                      : 'text-aim-text-muted'
+                  }`}
                   onClick={handleSend}
+                  title="Send (Enter)"
                 >
-                  <Send size={20} />
+                  <Send size={18} />
                 </button>
+              </div>
+              <div className="flex items-center justify-between mt-1.5 px-0.5">
+                <span className="text-[10px] text-aim-text-muted/50">Enter to send · Shift+Enter for new line</span>
+                {isTyping && (
+                  <span className="text-[10px] text-aim-accent animate-pulse">{activeAgent.name} is thinking…</span>
+                )}
               </div>
             </div>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-aim-text-muted flex-col gap-4">
-            <Bot size={48} className="opacity-20" />
-            <span className="text-[length:--font-size-base]">Select an agent to start chatting</span>
-            <button
-              onClick={openNewAgent}
-              className="bg-aim-accent hover:bg-aim-accent-hover text-aim-text-inverse px-4 py-2 rounded-[--radius-md] text-[length:--font-size-sm] font-medium transition-colors"
-            >
-              Create New Agent
-            </button>
+          <div className="flex-1 flex items-center justify-center flex-col gap-5 relative overflow-hidden">
+            {/* Ambient background glow */}
+            <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-aim-accent/5 rounded-full blur-3xl" />
+              <div className="absolute top-1/3 left-1/3 w-64 h-64 bg-aim-bg-tertiary/30 rounded-full blur-3xl" />
+            </div>
+
+            {/* Card */}
+            <div className="relative flex flex-col items-center gap-4">
+              <div className="relative">
+                <div className="absolute inset-0 rounded-2xl bg-aim-accent/15 blur-xl" />
+                <div className="relative w-16 h-16 rounded-2xl bg-aim-bg-surface border border-aim-border/80 flex items-center justify-center shadow-lg">
+                  {activeAgent?.avatar ? (
+                    <img src={activeAgent.avatar} alt={activeAgent.name} className="w-full h-full object-cover rounded-2xl" />
+                  ) : (
+                    <Bot size={28} className="text-aim-text-muted" />
+                  )}
+                </div>
+              </div>
+              <div className="text-center">
+                <p className="text-aim-text-primary text-[length:--font-size-base] font-semibold mb-1">
+                  {activeAgent ? `Chat with ${activeAgent.name}` : 'Select an agent'}
+                </p>
+                <p className="text-aim-text-muted text-[length:--font-size-xs]">
+                  {activeAgent ? 'Send a message to start the conversation' : 'Choose an agent from the Buddy List to begin'}
+                </p>
+              </div>
+              {!activeAgent && (
+                <button
+                  onClick={openNewAgent}
+                  className="bg-aim-accent hover:bg-aim-accent-hover text-aim-text-inverse px-4 py-2 rounded-[--radius-md] text-[length:--font-size-sm] font-medium transition-colors shadow-sm mt-1"
+                >
+                  Create New Agent
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>

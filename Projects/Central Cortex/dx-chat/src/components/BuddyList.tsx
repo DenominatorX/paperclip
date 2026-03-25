@@ -99,43 +99,43 @@ export const BuddyList: React.FC<Props> = ({
   return (
     <div className="w-64 border-r border-aim-border flex flex-col bg-aim-bg-secondary h-full">
       {/* Header */}
-      <div className="p-3 border-b border-aim-border flex justify-between items-center">
-        <span className="font-bold text-aim-text-primary text-[length:--font-size-sm]">Buddy List</span>
-        <div className="flex gap-1">
+      <div className="px-3 py-2.5 border-b border-aim-border flex justify-between items-center gap-2 bg-aim-bg-tertiary/30">
+        <span className="font-bold text-aim-text-primary text-[length:--font-size-sm] whitespace-nowrap tracking-wide">Buddy List</span>
+        <div className="flex gap-0.5 shrink-0">
           <button
-            className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
+            className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-accent transition-colors"
             onClick={onNewAgent}
             title="Add Agent"
           >
-            <Plus size={15} />
+            <Plus size={14} />
           </button>
           <button
-            className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
+            className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-accent transition-colors"
             onClick={onOpenNotifSettings}
             title="Sounds & Notifications"
           >
-            <Bell size={15} />
+            <Bell size={14} />
           </button>
           <button
-            className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
+            className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-accent transition-colors"
             onClick={onOpenSkins}
             title="Skins & Themes"
           >
-            <Palette size={15} />
+            <Palette size={14} />
           </button>
           <button
-            className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
+            className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-accent transition-colors"
             onClick={onOpenUsage}
             title="Usage Dashboard"
           >
-            <BarChart2 size={15} />
+            <BarChart2 size={14} />
           </button>
           <button
-            className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
+            className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-accent transition-colors"
             onClick={onOpenSettings}
             title="Settings"
           >
-            <Settings size={15} />
+            <Settings size={14} />
           </button>
         </div>
       </div>
@@ -162,12 +162,12 @@ export const BuddyList: React.FC<Props> = ({
             <div key={group.name}>
               {/* Group Header */}
               <button
-                className="w-full flex items-center gap-1.5 px-3 py-1.5 text-[length:--font-size-xs] text-aim-text-muted hover:text-aim-text-secondary font-semibold uppercase tracking-wider"
+                className="w-full flex items-center gap-1.5 px-3 py-1 text-[length:--font-size-xs] text-aim-text-muted hover:text-aim-text-secondary font-semibold uppercase tracking-widest mt-1"
                 onClick={() => toggleGroup(group.name)}
               >
-                {isCollapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
+                {isCollapsed ? <ChevronRight size={10} /> : <ChevronDown size={10} />}
                 <span>{group.name}</span>
-                <span className="ml-auto text-aim-text-muted font-normal">({group.agents.length})</span>
+                <span className="ml-auto bg-aim-bg-surface text-aim-text-muted font-normal px-1.5 py-0.5 rounded-full text-[10px]">{group.agents.length}</span>
               </button>
 
               {/* Agent Items */}
@@ -218,6 +218,15 @@ export const BuddyList: React.FC<Props> = ({
             {searchQuery ? 'No agents match your search' : 'No agents yet'}
           </div>
         )}
+      </div>
+
+      {/* Bottom status bar */}
+      <div className="px-3 py-2 border-t border-aim-border bg-aim-bg-tertiary/20 flex items-center gap-2">
+        <div className="w-2 h-2 rounded-full bg-aim-online shrink-0" />
+        <span className="text-[length:--font-size-xs] text-aim-text-muted truncate">
+          {agents.filter(a => a.status === 'online').length} online
+          {agents.filter(a => a.status === 'away').length > 0 && ` · ${agents.filter(a => a.status === 'away').length} away`}
+        </span>
       </div>
 
       {/* Right-Click Context Menu */}
