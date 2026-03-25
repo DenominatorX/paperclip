@@ -9,6 +9,7 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
   const { syncAgentsFromPaperclip } = useAgentStore();
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
+  const [syncReplaceAll, setSyncReplaceAll] = useState(false);
 
   const handleSync = async () => {
     const url = config.paperclipUrl || 'http://127.0.0.1:3100';
@@ -16,7 +17,7 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
     if (!companyId) { setSyncResult({ added: 0, updated: 0, skipped: 0, error: 'Company ID required' }); return; }
     setIsSyncing(true);
     setSyncResult(null);
-    const result = await syncAgentsFromPaperclip(url, companyId);
+    const result = await syncAgentsFromPaperclip(url, companyId, syncReplaceAll);
     setSyncResult(result);
     setIsSyncing(false);
   };
@@ -84,6 +85,15 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
                   placeholder="3b28e38d-dd9e-..."
                 />
               </div>
+              <label className="flex items-center gap-2 text-xs text-[#888] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={syncReplaceAll}
+                  onChange={(e) => setSyncReplaceAll(e.target.checked)}
+                  className="accent-[#007acc]"
+                />
+                <span>Replace all existing agents <span className="text-[#555]">(removes defaults)</span></span>
+              </label>
               <button
                 onClick={handleSync}
                 disabled={isSyncing}
