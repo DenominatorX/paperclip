@@ -21,6 +21,14 @@ export interface AgentProfile {
   status: 'online' | 'offline' | 'away';
 }
 
+/** Result returned by syncAgentsFromPaperclip */
+export interface SyncResult {
+  added: number;
+  updated: number;
+  skipped: number;
+  error?: string;
+}
+
 interface AgentState {
   agents: AgentProfile[];
   activeAgentId: string | null;
@@ -28,6 +36,8 @@ interface AgentState {
   updateAgent: (id: string, agent: Partial<AgentProfile>) => void;
   deleteAgent: (id: string) => void;
   setActiveAgent: (id: string | null) => void;
+  /** Pull agents from Paperclip/OpenClaw and upsert into the buddy list. */
+  syncAgentsFromPaperclip: (paperclipUrl: string, companyId: string) => Promise<SyncResult>;
 }
 
 export const useAgentStore = create<AgentState>()(
@@ -173,6 +183,83 @@ Be creative. Be precise. Make every word count.`,
           agents: state.agents.filter((a) => a.id !== id),
         })),
       setActiveAgent: (id) => set({ activeAgentId: id }),
+
+      syncAgentsFromPaperclip: async (paperclipUrl, companyId) => {
+        const result: SyncResult = { added: 0, updated: 0, skipped: 0 };
+        try {
+          const url = `${paperclipUrl.replace(/\/$/, '')}/api/companies/${companyId}/agents`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`Paperclip returned ${res.status}`);
+          const remoteAgents: Array<{
+            id: string;
+            name: string;
+            role: string;
+            capabilities?: string;
+            adapterType: string;
+            adapterConfig?: Record<string, unknown>;
+            status?: string;
+            urlKey?: string;
+          }> = await res.json();
+
+          // Skip infrastructure / gateway agents
+          const SKIP_ROLES = new Set(['ceo']);
+          const SKIP_ADAPTERS = new Set(['openclaw_gateway']);
+
+          set((state) => {
+            const existingIds = new Set(state.agents.map((a) => a.id));
+            const updates: AgentProfile[] = [];
+            const additions: AgentProfile[] = [];
+
+            for (const ra of remoteAgents) {
+              if (SKIP_ADAPTERS.has(ra.adapterType)) { result.skipped++; continue; }
+              if (SKIP_ROLES.has(ra.role)) { result.skipped++; continue; }
+
+              // Infer model
+              let defaultModel = 'claude-haiku-4-5-20251001';
+              const cfgModel = ra.adapterConfig?.model as string | undefined;
+              if (cfgModel) {
+                defaultModel = cfgModel;
+              } else if (ra.adapterType === 'codex_local') {
+                defaultModel = 'gpt-4o';
+              }
+
+              const profile: AgentProfile = {
+                id: ra.id,
+                name: ra.name,
+                role: ra.role || 'AI Agent',
+                soul: ra.capabilities || `${ra.name} — AI agent from your OpenClaw workspace.`,
+                personality: [],
+                defaultModel,
+                fallbackModel: 'claude-haiku-4-5-20251001',
+                systemPrompt: ra.capabilities || `You are ${ra.name}, an AI agent.`,
+                status: ra.status === 'running' ? 'online' : 'away',
+                avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${ra.urlKey || ra.id}`,
+              };
+
+              if (existingIds.has(ra.id)) {
+                // Preserve manual customizations — only update name/role/soul/model
+                updates.push(profile);
+                result.updated++;
+              } else {
+                additions.push(profile);
+                result.added++;
+              }
+            }
+
+            const agents = state.agents
+              .map((a) => {
+                const upd = updates.find((u) => u.id === a.id);
+                return upd ? { ...a, name: upd.name, role: upd.role, soul: upd.soul, defaultModel: upd.defaultModel, status: upd.status } : a;
+              })
+              .concat(additions);
+
+            return { agents };
+          });
+        } catch (err) {
+          result.error = err instanceof Error ? err.message : String(err);
+        }
+        return result;
+      },
     }),
     {
       name: 'agent-storage',

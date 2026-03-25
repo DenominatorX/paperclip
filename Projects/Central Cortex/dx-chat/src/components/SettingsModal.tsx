@@ -1,9 +1,25 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useConfigStore } from '../lib/ai/config';
-import { X } from 'lucide-react';
+import { useAgentStore } from '../lib/agents/store';
+import type { SyncResult } from '../lib/agents/store';
+import { X, RefreshCw } from 'lucide-react';
 
 export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
   const { config, setConfig } = useConfigStore();
+  const { syncAgentsFromPaperclip } = useAgentStore();
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
+
+  const handleSync = async () => {
+    const url = config.paperclipUrl || 'http://127.0.0.1:3100';
+    const companyId = config.paperclipCompanyId || '';
+    if (!companyId) { setSyncResult({ added: 0, updated: 0, skipped: 0, error: 'Company ID required' }); return; }
+    setIsSyncing(true);
+    setSyncResult(null);
+    const result = await syncAgentsFromPaperclip(url, companyId);
+    setSyncResult(result);
+    setIsSyncing(false);
+  };
 
   if (!isOpen) return null;
 
@@ -41,6 +57,48 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
                   placeholder="e.g. I am the founder and CEO. I have final say on all decisions."
                 />
               </div>
+            </div>
+          </div>
+
+          {/* OpenClaw / Paperclip Sync */}
+          <div className="pb-3 border-b border-[#444]">
+            <p className="text-xs font-semibold text-[#aaa] mb-3 uppercase tracking-wide">OpenClaw Agent Sync</p>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs text-[#888] mb-1">Paperclip URL <span className="text-[#555]">(default: http://127.0.0.1:3100)</span></label>
+                <input
+                  type="text"
+                  className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#007acc]"
+                  value={config.paperclipUrl || ''}
+                  onChange={(e) => setConfig({ paperclipUrl: e.target.value })}
+                  placeholder="http://127.0.0.1:3100"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#888] mb-1">Company ID</label>
+                <input
+                  type="text"
+                  className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#007acc]"
+                  value={config.paperclipCompanyId || ''}
+                  onChange={(e) => setConfig({ paperclipCompanyId: e.target.value })}
+                  placeholder="3b28e38d-dd9e-..."
+                />
+              </div>
+              <button
+                onClick={handleSync}
+                disabled={isSyncing}
+                className="w-full flex items-center justify-center gap-2 bg-[#1a3a1a] hover:bg-[#1e4a1e] border border-[#2a5a2a] text-[#4ade80] px-3 py-2 rounded text-sm font-medium transition-colors disabled:opacity-50"
+              >
+                <RefreshCw size={14} className={isSyncing ? 'animate-spin' : ''} />
+                {isSyncing ? 'Syncing agents…' : 'Sync Agents from OpenClaw'}
+              </button>
+              {syncResult && (
+                <p className={`text-xs ${syncResult.error ? 'text-red-400' : 'text-green-400'}`}>
+                  {syncResult.error
+                    ? `Error: ${syncResult.error}`
+                    : `Done — ${syncResult.added} added, ${syncResult.updated} updated, ${syncResult.skipped} skipped`}
+                </p>
+              )}
             </div>
           </div>
 

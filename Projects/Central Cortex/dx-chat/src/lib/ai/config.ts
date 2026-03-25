@@ -8,6 +8,10 @@ export interface AIConfig {
   userName?: string;
   /** Additional context about the user injected into every agent's system prompt */
   userContext?: string;
+  /** Paperclip/OpenClaw API base URL (default: http://127.0.0.1:3100) */
+  paperclipUrl?: string;
+  /** Paperclip company ID to sync agents from */
+  paperclipCompanyId?: string;
 }
 
 interface ConfigState {
