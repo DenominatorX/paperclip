@@ -75,6 +75,15 @@ export const useThemeStore = create<ThemeStore>()(
     }),
     {
       name: 'dx-chat-theme',
+      version: 1,
+      migrate: (persistedState: unknown) => {
+        // v0→v1: reset aim-classic (set during initial testing) back to dark-pro
+        const state = persistedState as { activeSkinId?: string; communitySkins?: DXSkin[] };
+        if (state.activeSkinId === 'aim-classic') {
+          state.activeSkinId = DARK_PRO.id;
+        }
+        return state;
+      },
       partialize: (state) => ({
         activeSkinId: state.activeSkinId,
         communitySkins: state.communitySkins,

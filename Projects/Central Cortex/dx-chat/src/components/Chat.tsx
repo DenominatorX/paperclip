@@ -367,42 +367,6 @@ export const Chat: React.FC = () => {
               isTyping={isTyping}
               toolCallProgress={toolCallProgress}
             />
-
-            {/* Input */}
-            <div className="px-4 py-3 border-t border-aim-border bg-aim-bg-secondary">
-              <div className="relative">
-                <textarea
-                  className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-lg] p-3 pr-12 text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:ring-1 focus:ring-aim-border-focus focus:border-aim-border-focus resize-none text-[length:--font-size-sm] transition-[border-color,box-shadow] leading-relaxed"
-                  placeholder={`Message ${activeAgent.name}...`}
-                  rows={2}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      handleSend();
-                    }
-                  }}
-                />
-                <button
-                  className={`absolute right-3 bottom-3 p-1.5 rounded-[--radius-sm] transition-all ${
-                    input.trim()
-                      ? 'text-aim-accent hover:bg-aim-accent-subtle'
-                      : 'text-aim-text-muted'
-                  }`}
-                  onClick={handleSend}
-                  title="Send (Enter)"
-                >
-                  <Send size={18} />
-                </button>
-              </div>
-              <div className="flex items-center justify-between mt-1.5 px-0.5">
-                <span className="text-[10px] text-aim-text-muted/50">Enter to send · Shift+Enter for new line</span>
-                {isTyping && (
-                  <span className="text-[10px] text-aim-accent animate-pulse">{activeAgent.name} is thinking…</span>
-                )}
-              </div>
-            </div>
           </>
         ) : (
           <div className="flex-1 flex items-center justify-center flex-col gap-5 relative overflow-hidden">
@@ -429,7 +393,7 @@ export const Chat: React.FC = () => {
                   {activeAgent ? `Chat with ${activeAgent.name}` : 'Select an agent'}
                 </p>
                 <p className="text-aim-text-muted text-[length:--font-size-xs]">
-                  {activeAgent ? 'Send a message to start the conversation' : 'Choose an agent from the Buddy List to begin'}
+                  {activeAgent ? 'Type a message below to start chatting' : 'Choose an agent from the Buddy List to begin'}
                 </p>
               </div>
               {!activeAgent && (
@@ -439,6 +403,44 @@ export const Chat: React.FC = () => {
                 >
                   Create New Agent
                 </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Input — always visible when an agent is selected */}
+        {activeAgent && (
+          <div className="px-4 py-3 border-t border-aim-border bg-aim-bg-secondary">
+            <div className="relative">
+              <textarea
+                className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-lg] p-3 pr-12 text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:ring-1 focus:ring-aim-border-focus focus:border-aim-border-focus resize-none text-[length:--font-size-sm] transition-[border-color,box-shadow] leading-relaxed"
+                placeholder={`Message ${activeAgent.name}...`}
+                rows={2}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
+              />
+              <button
+                className={`absolute right-3 bottom-3 p-1.5 rounded-[--radius-sm] transition-all ${
+                  input.trim()
+                    ? 'text-aim-accent hover:bg-aim-accent-subtle'
+                    : 'text-aim-text-muted'
+                }`}
+                onClick={handleSend}
+                title="Send (Enter)"
+              >
+                <Send size={18} />
+              </button>
+            </div>
+            <div className="flex items-center justify-between mt-1.5 px-0.5">
+              <span className="text-[10px] text-aim-text-muted/50">Enter to send · Shift+Enter for new line</span>
+              {isTyping && (
+                <span className="text-[10px] text-aim-accent animate-pulse">{activeAgent.name} is thinking…</span>
               )}
             </div>
           </div>
