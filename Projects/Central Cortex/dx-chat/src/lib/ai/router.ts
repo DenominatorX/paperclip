@@ -1,4 +1,6 @@
 import { GeminiProvider } from './providers/gemini';
+import { ClaudeProvider } from './providers/claude';
+import { OpenAIProvider } from './providers/openai';
 import type { AIProvider, ChatCompletionOptions, ChatCompletionChunk, ChatCompletionResponse } from './types';
 import { useConfigStore } from './config';
 
@@ -9,6 +11,13 @@ class ModelRouter implements AIProvider {
   private getProvider(model: string): AIProvider {
     const config = useConfigStore.getState().config;
 
+    if (model.startsWith('openrouter/')) {
+      if (!config.openRouterKey) {
+        throw new Error('OpenRouter API key not configured');
+      }
+      return new OpenAIProvider(config.openRouterKey, 'https://openrouter.ai/api/v1');
+    }
+
     if (model.startsWith('gemini-')) {
       if (!config.googleKey) {
         throw new Error('Google API key not configured');
@@ -16,8 +25,32 @@ class ModelRouter implements AIProvider {
       return new GeminiProvider(config.googleKey);
     }
 
-    // Default or Fallback
-    throw new Error(`No provider found for model: ${model}`);
+    if (model.startsWith('claude-')) {
+      if (!config.anthropicKey) {
+        throw new Error('Anthropic API key not configured');
+      }
+      return new ClaudeProvider(config.anthropicKey);
+    }
+
+    if (
+      model.startsWith('gpt-') ||
+      model.startsWith('codex-') ||
+      model.startsWith('o1') ||
+      model.startsWith('o3') ||
+      model.startsWith('o4')
+    ) {
+      if (!config.openaiKey) {
+        throw new Error('OpenAI API key not configured');
+      }
+      return new OpenAIProvider(config.openaiKey);
+    }
+
+    // Default to OpenRouter if no other match and key exists
+    if (config.openRouterKey) {
+      return new OpenAIProvider(config.openRouterKey, 'https://openrouter.ai/api/v1');
+    }
+
+    throw new Error(`No provider found for model: ${model}. Please configure API keys.`);
   }
 
   async chat(options: ChatCompletionOptions): Promise<ChatCompletionResponse> {
