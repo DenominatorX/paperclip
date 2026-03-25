@@ -65,6 +65,19 @@ const SCHEMA = `
     INSERT INTO messages_fts(rowid, thread_id, content)
       VALUES (new.rowid, new.thread_id, new.content_plain);
   END;
+
+  CREATE TABLE IF NOT EXISTS usage_logs (
+    id            TEXT    PRIMARY KEY,
+    agent_id      TEXT    NOT NULL,
+    model         TEXT    NOT NULL,
+    input_tokens  INTEGER NOT NULL DEFAULT 0,
+    output_tokens INTEGER NOT NULL DEFAULT 0,
+    cost_usd      REAL    NOT NULL DEFAULT 0,
+    created_at    INTEGER NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_usage_agent ON usage_logs(agent_id, created_at);
+  CREATE INDEX IF NOT EXISTS idx_usage_created ON usage_logs(created_at);
 `;
 
 export async function getDb(): Promise<Database> {

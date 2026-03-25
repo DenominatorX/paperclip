@@ -3,7 +3,7 @@ import { useAgentStore, type AgentProfile } from '../lib/agents/store';
 import { Avatar } from '../lib/design-system';
 import {
   Search, Plus, Settings, Bell, ChevronRight, ChevronDown,
-  MessageSquare, UserCircle, Edit2, Archive, Bot, MoreHorizontal, Palette,
+  MessageSquare, UserCircle, Edit2, Archive, Bot, MoreHorizontal, Palette, BarChart2,
 } from 'lucide-react';
 
 interface BuddyGroup {
@@ -25,6 +25,7 @@ interface Props {
   onOpenSettings: () => void;
   onOpenNotifSettings: () => void;
   onOpenSkins: () => void;
+  onOpenUsage: () => void;
   activeAgentId: string | null;
 }
 
@@ -35,6 +36,7 @@ export const BuddyList: React.FC<Props> = ({
   onOpenSettings,
   onOpenNotifSettings,
   onOpenSkins,
+  onOpenUsage,
   activeAgentId,
 }) => {
   const { agents, updateAgent } = useAgentStore();
@@ -120,6 +122,13 @@ export const BuddyList: React.FC<Props> = ({
             title="Skins & Themes"
           >
             <Palette size={15} />
+          </button>
+          <button
+            className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
+            onClick={onOpenUsage}
+            title="Usage Dashboard"
+          >
+            <BarChart2 size={15} />
           </button>
           <button
             className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"

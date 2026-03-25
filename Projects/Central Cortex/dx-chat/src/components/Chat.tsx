@@ -7,6 +7,7 @@ import { showNotification, isWindowFocused } from '../lib/notifications/engine';
 import { aiRouter } from '../lib/ai/router';
 import { embed } from '../lib/memory/embedding';
 import { saveMemory, searchMemories } from '../lib/memory/store';
+import { useUsageStore } from '../lib/usage/store';
 import { Send, Bot, Edit2 } from 'lucide-react';
 import { Avatar } from '../lib/design-system';
 import { BuddyList } from './BuddyList';
@@ -16,6 +17,7 @@ import { SettingsModal } from './SettingsModal';
 import { AgentEditorModal } from './AgentEditorModal';
 import { NotificationSettingsModal } from './NotificationSettingsModal';
 import { SkinModal } from './SkinModal';
+import { UsageDashboard } from './UsageDashboard';
 import { useThemeStore } from '../lib/themes/store';
 
 export const Chat: React.FC = () => {
@@ -27,9 +29,13 @@ export const Chat: React.FC = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isNotifSettingsOpen, setIsNotifSettingsOpen] = useState(false);
   const [isSkinsOpen, setIsSkinsOpen] = useState(false);
+  const [isUsageDashboardOpen, setIsUsageDashboardOpen] = useState(false);
   const [editingAgentId, setEditingAgentId] = useState<string | null>(null);
   const [isAgentEditorOpen, setIsAgentEditorOpen] = useState(false);
   const [openTabIds, setOpenTabIds] = useState<string[]>([]);
+
+  // Load usage stats from DB once on mount
+  React.useEffect(() => { useUsageStore.getState().loadStats(); }, []);
 
   // Reapply persisted theme on mount
   React.useEffect(() => { reapply(); }, [reapply]);
@@ -71,6 +77,14 @@ export const Chat: React.FC = () => {
 
   const handleSend = async () => {
     if (!input.trim() || !activeAgent) return;
+
+    // Budget throttle check
+    if (useUsageStore.getState().isThrottled(activeAgent.id)) {
+      const threadId = activeThreadId ?? await addThread({ agentId: activeAgent.id, messages: [], title: `Chat with ${activeAgent.name}` });
+      setActiveThread(threadId);
+      await addMessage(threadId, { role: 'assistant', content: '⚠️ Monthly budget limit reached for this agent. Update your budget in the Usage Dashboard (Ctrl+U).' });
+      return;
+    }
 
     const userInput = input;
 
@@ -121,6 +135,8 @@ export const Chat: React.FC = () => {
 
       let fullContent = '';
       let notified = false;
+      let capturedInputTokens = 0;
+      let capturedOutputTokens = 0;
       const history = updatedThread.messages; // This already contains userMessage
 
       for await (const chunk of aiRouter.streamChat({
@@ -142,8 +158,17 @@ export const Chat: React.FC = () => {
             triggerNotification(activeAgent.name, fullContent);
           }
         }
+        if (chunk.usage) {
+          capturedInputTokens = chunk.usage.prompt_tokens;
+          capturedOutputTokens = chunk.usage.completion_tokens;
+        }
       }
       await useMessageStore.getState().persistLastMessage(threadId);
+
+      // Record usage (best-effort — don't block on failure)
+      if (capturedInputTokens > 0 || capturedOutputTokens > 0) {
+        useUsageStore.getState().recordUsage(activeAgent.id, activeAgent.defaultModel, capturedInputTokens, capturedOutputTokens).catch(console.warn);
+      }
 
       // Save the exchange as a memory (non-blocking — runs after stream completes)
       const exchange = `User: ${userInput.slice(0, 300)}\nAssistant: ${fullContent.slice(0, 400)}`;
@@ -191,6 +216,7 @@ export const Chat: React.FC = () => {
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenNotifSettings={() => setIsNotifSettingsOpen(true)}
         onOpenSkins={() => setIsSkinsOpen(true)}
+        onOpenUsage={() => setIsUsageDashboardOpen(true)}
         activeAgentId={activeAgentId}
       />
 
@@ -282,6 +308,7 @@ export const Chat: React.FC = () => {
       <AgentEditorModal isOpen={isAgentEditorOpen} onClose={() => setIsAgentEditorOpen(false)} agentId={editingAgentId} />
       <NotificationSettingsModal isOpen={isNotifSettingsOpen} onClose={() => setIsNotifSettingsOpen(false)} />
       <SkinModal isOpen={isSkinsOpen} onClose={() => setIsSkinsOpen(false)} />
+      <UsageDashboard isOpen={isUsageDashboardOpen} onClose={() => setIsUsageDashboardOpen(false)} />
     </div>
   );
 };
