@@ -26,7 +26,7 @@ export const PROVIDERS: ProviderInfo[] = [
       'claude-3-5-haiku-20241022',
     ],
     modelsEndpoint: 'https://api.anthropic.com/v1/models',
-    modelsAuthHeader: (key) => ({ 'x-api-key': key, 'anthropic-version': '2023-06-01' }),
+    modelsAuthHeader: (key) => ({ 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }),
   },
   {
     id: 'openai',
