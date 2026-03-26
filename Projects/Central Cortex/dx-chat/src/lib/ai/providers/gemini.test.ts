@@ -127,15 +127,15 @@ describe('GeminiProvider', () => {
   it('should handle tool messages in role mapping', () => {
     const messages = [
       { role: 'user' as const, content: 'Call tool' },
-      { 
-        role: 'assistant' as const, 
-        content: '', 
-        tool_calls: [{ name: 'get_weather', args: { location: 'London' } }] 
+      {
+        role: 'assistant' as const,
+        content: '',
+        tool_calls: [{ function: { name: 'get_weather', arguments: '{"location": "London"}' } }]
       },
-      { 
-        role: 'tool' as const, 
-        content: 'Sunny, 20°C', 
-        tool_call_id: 'get_weather' 
+      {
+        role: 'tool' as const,
+        content: 'Sunny, 20°C',
+        tool_call_id: 'get_weather'
       }
     ];
 
