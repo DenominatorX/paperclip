@@ -73,6 +73,41 @@ export async function archiveThread(threadId: string): Promise<void> {
   await persistDb();
 }
 
+export async function deleteThread(threadId: string): Promise<void> {
+  const db = await getDb();
+  db.exec('DELETE FROM messages WHERE thread_id = ?', { bind: [threadId] });
+  db.exec('DELETE FROM threads WHERE id = ?', { bind: [threadId] });
+  await persistDb();
+}
+
+export async function getArchivedThreads(): Promise<DbThread[]> {
+  const db = await getDb();
+  const stmt = db.prepare(
+    'SELECT id, agent_id, agent_ids, title, created_at FROM threads WHERE archived = 1 ORDER BY created_at DESC',
+  );
+  const threads: DbThread[] = [];
+  while (stmt.step()) {
+    const r = stmt.get({}) as Record<string, unknown>;
+    threads.push({
+      id: r.id as string,
+      agentId: r.agent_id as string,
+      agentIds: r.agent_ids ? JSON.parse(r.agent_ids as string) : undefined,
+      title: r.title as string,
+      createdAt: r.created_at as number,
+      archived: true,
+    });
+  }
+  stmt.finalize();
+  return threads;
+}
+
+export async function unarchiveThread(threadId: string): Promise<void> {
+  const db = await getDb();
+  db.exec('UPDATE threads SET archived = 0 WHERE id = ?', { bind: [threadId] });
+  db.exec('UPDATE messages SET archived = 0 WHERE thread_id = ?', { bind: [threadId] });
+  await persistDb();
+}
+
 export async function clearThreadMessages(threadId: string): Promise<void> {
   const db = await getDb();
   db.exec('DELETE FROM messages WHERE thread_id = ?', { bind: [threadId] });

@@ -15,7 +15,7 @@ import { useProviderStatusStore } from '../lib/ai/ping';
 import { getSkills } from '../lib/skills/registry';
 import { executeParallel } from '../lib/skills/executor';
 import type { ToolCallProgress } from '../lib/skills/types';
-import { Send, Bot, Edit2, Scissors, History, Loader2, Users, ExternalLink } from 'lucide-react';
+import { Send, Bot, Edit2, Scissors, History, Loader2, Users, ExternalLink, Search } from 'lucide-react';
 import { Avatar } from '../lib/design-system';
 import { BuddyList } from './BuddyList';
 import { ChatWindow } from './ChatWindow';
@@ -27,6 +27,7 @@ import { NotificationSettingsModal } from './NotificationSettingsModal';
 import { SkinModal } from './SkinModal';
 import { UsageDashboard } from './UsageDashboard';
 import { HistoryPanel } from './HistoryPanel';
+import { SearchModal } from './SearchModal';
 import { useThemeStore } from '../lib/themes/store';
 import { reportUnreadCount, onNewChatFromTray } from '../lib/tray';
 
@@ -36,9 +37,11 @@ export const Chat: React.FC = () => {
   const { agents, activeAgentId, setActiveAgent } = useAgentStore();
   const {
     threads,
+    archivedThreads,
     activeThreadId,
     isLoaded,
     loadThreads,
+    loadArchivedThreads,
     addThread,
     addMessage,
     updateLastMessage,
@@ -46,6 +49,8 @@ export const Chat: React.FC = () => {
     finalizeAssistantMessage,
     replaceThreadMessages,
     setActiveThread,
+    archiveThread,
+    deleteThread,
   } = useMessageStore();
   const { reapply } = useThemeStore();
   const { config: aiConfig } = useConfigStore();
@@ -66,6 +71,7 @@ export const Chat: React.FC = () => {
   const [isBuddyListCollapsed, setIsBuddyListCollapsed] = useState(() => {
     try { return localStorage.getItem('dx-chat-buddy-collapsed') === '1'; } catch { return false; }
   });
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   // Per-thread usage for current session (input/output tokens, cost)
   const [threadUsage, setThreadUsage] = useState<Record<string, { inputTokens: number; outputTokens: number; cost: number }>>({});
 
@@ -77,12 +83,15 @@ export const Chat: React.FC = () => {
     });
   }, []);
 
-  // Cmd+B to toggle buddy list
+  // Keyboard shortcuts: Cmd+B (toggle buddy list), Cmd+K (search)
   React.useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'b') {
         e.preventDefault();
         toggleBuddyList();
+      } else if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((v) => !v);
       }
     };
     document.addEventListener('keydown', handler);
@@ -652,6 +661,13 @@ export const Chat: React.FC = () => {
               <div className="flex items-center gap-1">
                 <button
                   className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
+                  onClick={() => setIsSearchOpen(true)}
+                  title="Search all conversations (Cmd+K)"
+                >
+                  <Search size={15} />
+                </button>
+                <button
+                  className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
                   onClick={() => handlePopOut(activeThread.id, activeThread.title)}
                   title="Pop out to new window"
                 >
@@ -814,12 +830,16 @@ export const Chat: React.FC = () => {
           isOpen={isHistoryOpen}
           onClose={() => setIsHistoryOpen(false)}
           threads={threads}
+          archivedThreads={archivedThreads}
           activeAgent={activeAgent}
           activeThreadId={activeThreadId}
           onSelectThread={(id) => {
             setActiveThread(id);
             if (!openTabIds.includes(id)) setOpenTabIds((prev) => [...prev, id]);
           }}
+          onArchiveThread={archiveThread}
+          onDeleteThread={deleteThread}
+          onLoadArchived={loadArchivedThreads}
         />
       </div>
 
@@ -834,6 +854,14 @@ export const Chat: React.FC = () => {
       <NotificationSettingsModal isOpen={isNotifSettingsOpen} onClose={() => setIsNotifSettingsOpen(false)} />
       <SkinModal isOpen={isSkinsOpen} onClose={() => setIsSkinsOpen(false)} />
       <UsageDashboard isOpen={isUsageDashboardOpen} onClose={() => setIsUsageDashboardOpen(false)} />
+      <SearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        onSelectThread={(id) => {
+          setActiveThread(id);
+          if (!openTabIds.includes(id)) setOpenTabIds((prev) => [...prev, id]);
+        }}
+      />
     </div>
   );
 };

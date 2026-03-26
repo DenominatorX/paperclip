@@ -15,12 +15,15 @@ export interface ChatThread {
 
 interface MessageState {
   threads: ChatThread[];
+  archivedThreads: ChatThread[];
   activeThreadId: string | null;
   isLoaded: boolean;
 
   loadThreads: () => Promise<void>;
   addThread: (thread: Omit<ChatThread, 'id' | 'createdAt' | 'hasMore' | 'currentPage'>) => Promise<string>;
   archiveThread: (threadId: string) => Promise<void>;
+  deleteThread: (threadId: string) => Promise<void>;
+  loadArchivedThreads: () => Promise<void>;
   setActiveThread: (id: string | null) => void;
 
   addMessage: (threadId: string, message: Message) => Promise<string>;
@@ -47,6 +50,7 @@ function randomId(): string {
 
 export const useMessageStore = create<MessageState>((set, get) => ({
   threads: [],
+  archivedThreads: [],
   activeThreadId: null,
   isLoaded: false,
 
@@ -96,6 +100,30 @@ export const useMessageStore = create<MessageState>((set, get) => ({
       threads: state.threads.filter((t) => t.id !== threadId),
       activeThreadId: state.activeThreadId === threadId ? null : state.activeThreadId,
     }));
+  },
+
+  deleteThread: async (threadId) => {
+    await db.deleteThread(threadId);
+    set((state) => ({
+      threads: state.threads.filter((t) => t.id !== threadId),
+      archivedThreads: state.archivedThreads.filter((t) => t.id !== threadId),
+      activeThreadId: state.activeThreadId === threadId ? null : state.activeThreadId,
+    }));
+  },
+
+  loadArchivedThreads: async () => {
+    const dbThreads = await db.getArchivedThreads();
+    const archivedThreads: ChatThread[] = dbThreads.map((t) => ({
+      id: t.id,
+      agentId: t.agentId,
+      agentIds: t.agentIds,
+      title: t.title,
+      createdAt: t.createdAt,
+      messages: [],
+      hasMore: false,
+      currentPage: 0,
+    }));
+    set({ archivedThreads });
   },
 
   setActiveThread: (id) => set({ activeThreadId: id }),
