@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Chat } from './components/Chat'
 import { PopupChatWindow } from './components/PopupChatWindow'
+import { useConfigStore } from './lib/ai/config'
+import { pullFromCloud } from './lib/sync/service'
 import './App.css'
 
 class PopupErrorBoundary extends React.Component<
@@ -56,6 +58,18 @@ function UpdateBanner({ version, onInstall, onDismiss }: { version: string; onIn
 function App() {
   const [updateVersion, setUpdateVersion] = useState<string | null>(null);
   const [updateInstaller, setUpdateInstaller] = useState<(() => Promise<void>) | null>(null);
+  const { config } = useConfigStore();
+
+  // Pull cloud sync on startup (if configured)
+  useEffect(() => {
+    const url = config.cloudflareWorkerUrl?.trim();
+    const token = config.cloudflareWorkerToken?.trim();
+    if (!url || !token) return;
+    pullFromCloud(url, token).catch((err) => {
+      console.warn('[sync] startup pull failed:', err);
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Check for updates on startup (Tauri env only)
   useEffect(() => {

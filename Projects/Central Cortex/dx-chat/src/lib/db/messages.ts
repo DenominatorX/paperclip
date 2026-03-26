@@ -1,6 +1,8 @@
 import { getDb, persistDb, scheduleDbSave } from './index';
 import { encrypt, decrypt } from './encryption';
 import type { Message } from '../ai/types';
+import { useConfigStore } from '../ai/config';
+import { pushToCloud } from '../sync/service';
 
 export interface DbThread {
   id: string;
@@ -26,6 +28,16 @@ export const PAGE_SIZE = 50;
 
 // ─── Threads ────────────────────────────────────────────────────────────────
 
+function backgroundSync(): void {
+  const { config } = useConfigStore.getState();
+  const url = config.cloudflareWorkerUrl?.trim();
+  const token = config.cloudflareWorkerToken?.trim();
+  if (!url || !token) return;
+  pushToCloud(url, token).catch((err) => {
+    console.warn('[sync] background push failed:', err);
+  });
+}
+
 export async function createThread(
   thread: Pick<DbThread, 'id' | 'agentId' | 'title'> & { agentIds?: string[] },
 ): Promise<void> {
@@ -43,6 +55,7 @@ export async function createThread(
     },
   );
   await persistDb();
+  backgroundSync();
 }
 
 export async function getAllThreads(): Promise<DbThread[]> {
@@ -162,6 +175,7 @@ export async function addMessage(
     },
   );
   scheduleDbSave();
+  backgroundSync();
 }
 
 /** Update the content of the most recent assistant message in a thread (post-stream). */

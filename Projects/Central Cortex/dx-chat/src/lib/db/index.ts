@@ -56,6 +56,11 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS idx_usage_agent ON usage_logs(agent_id, created_at);
   CREATE INDEX IF NOT EXISTS idx_usage_created ON usage_logs(created_at);
 
+  CREATE TABLE IF NOT EXISTS sync_meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
+
   CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(
     content_plain,
     content='messages',

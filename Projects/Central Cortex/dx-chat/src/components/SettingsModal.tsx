@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useConfigStore } from '../lib/ai/config';
 import { useAgentStore } from '../lib/agents/store';
 import type { SyncResult } from '../lib/agents/store';
-import { X, RefreshCw, Zap } from 'lucide-react';
+import { pushToCloud, pullFromCloud } from '../lib/sync/service';
+import { X, RefreshCw, Zap, Cloud } from 'lucide-react';
 
 export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
   const { config, setConfig } = useConfigStore();
@@ -12,6 +13,8 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
   const [syncReplaceAll, setSyncReplaceAll] = useState(false);
   const [isDetecting, setIsDetecting] = useState(false);
   const [detectedName, setDetectedName] = useState<string | null>(null);
+  const [isSyncingCloud, setIsSyncingCloud] = useState(false);
+  const [cloudSyncResult, setCloudSyncResult] = useState<string | null>(null);
 
   const handleDetectCompany = async () => {
     const url = (config.paperclipUrl || 'http://127.0.0.1:3100').replace(/\/$/, '');
@@ -173,6 +176,88 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
                     : `✓ ${syncResult.added} added · ${syncResult.updated} updated · ${syncResult.skipped} skipped`}
                 </p>
               )}
+            </div>
+          </section>
+
+          <div className="border-t border-aim-border-subtle" />
+
+          {/* ── Cloud Sync ── */}
+          <section>
+            <p className="text-[11px] font-semibold text-aim-text-muted mb-1 uppercase tracking-wider">Cloud Sync</p>
+            <p className="text-[11px] text-aim-text-muted opacity-60 mb-3">Store conversations in Cloudflare D1 for cross-device access.</p>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs text-aim-text-muted mb-1">Worker URL</label>
+                <input
+                  type="text"
+                  className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-md] px-3 py-2 text-sm text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:border-aim-border-focus transition-colors"
+                  value={config.cloudflareWorkerUrl || ''}
+                  onChange={(e) => setConfig({ cloudflareWorkerUrl: e.target.value })}
+                  placeholder="https://dx-chat-sync.your-subdomain.workers.dev"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-aim-text-muted mb-1">Sync Token</label>
+                <input
+                  type="password"
+                  className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-md] px-3 py-2 text-sm text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:border-aim-border-focus transition-colors"
+                  value={config.cloudflareWorkerToken || ''}
+                  onChange={(e) => setConfig({ cloudflareWorkerToken: e.target.value })}
+                  placeholder="your-sync-token"
+                />
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={async () => {
+                    const url = config.cloudflareWorkerUrl?.trim();
+                    const token = config.cloudflareWorkerToken?.trim();
+                    if (!url || !token) { setCloudSyncResult('Error: Worker URL and token required'); return; }
+                    setIsSyncingCloud(true);
+                    setCloudSyncResult(null);
+                    try {
+                      await pushToCloud(url, token);
+                      setCloudSyncResult('✓ Pushed local changes');
+                    } catch (err) {
+                      setCloudSyncResult(`Error: ${err instanceof Error ? err.message : String(err)}`);
+                    }
+                    setIsSyncingCloud(false);
+                  }}
+                  disabled={isSyncingCloud}
+                  className="flex-1 flex items-center justify-center gap-1.5 bg-aim-accent-subtle hover:bg-aim-accent/20 border border-aim-accent/40 text-aim-accent px-3 py-2 rounded-[--radius-md] text-xs font-medium transition-colors disabled:opacity-50"
+                >
+                  <Cloud size={12} className={isSyncingCloud ? 'animate-pulse' : ''} />
+                  Push
+                </button>
+                <button
+                  onClick={async () => {
+                    const url = config.cloudflareWorkerUrl?.trim();
+                    const token = config.cloudflareWorkerToken?.trim();
+                    if (!url || !token) { setCloudSyncResult('Error: Worker URL and token required'); return; }
+                    setIsSyncingCloud(true);
+                    setCloudSyncResult(null);
+                    try {
+                      const result = await pullFromCloud(url, token);
+                      setCloudSyncResult(`✓ Pulled ${result.threads} threads, ${result.messages} messages`);
+                    } catch (err) {
+                      setCloudSyncResult(`Error: ${err instanceof Error ? err.message : String(err)}`);
+                    }
+                    setIsSyncingCloud(false);
+                  }}
+                  disabled={isSyncingCloud}
+                  className="flex-1 flex items-center justify-center gap-1.5 bg-aim-green/10 hover:bg-aim-green/20 border border-aim-green/30 text-aim-green px-3 py-2 rounded-[--radius-md] text-xs font-medium transition-colors disabled:opacity-50"
+                >
+                  <RefreshCw size={12} className={isSyncingCloud ? 'animate-spin' : ''} />
+                  Pull
+                </button>
+              </div>
+              {cloudSyncResult && (
+                <p className={`text-[11px] ${cloudSyncResult.startsWith('Error') ? 'text-aim-red' : 'text-aim-green'}`}>
+                  {cloudSyncResult}
+                </p>
+              )}
+              <p className="text-[11px] text-aim-text-muted opacity-60">
+                Only encrypted content is sent. Deploy the Worker from <code className="font-mono">cloudflare/sync-worker/</code> first.
+              </p>
             </div>
           </section>
 

@@ -14,6 +14,10 @@ export interface AIConfig {
   paperclipCompanyId?: string;
   /** Paperclip API key for tool-call actions from chat agents */
   paperclipApiKey?: string;
+  /** Cloudflare sync Worker URL (e.g. https://dx-chat-sync.your-domain.workers.dev) */
+  cloudflareWorkerUrl?: string;
+  /** Cloudflare sync Worker bearer token (SYNC_TOKEN secret) */
+  cloudflareWorkerToken?: string;
 }
 
 interface ConfigState {

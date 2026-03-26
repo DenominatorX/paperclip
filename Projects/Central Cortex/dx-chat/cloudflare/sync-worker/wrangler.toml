@@ -1,0 +1,11 @@
+name = "dx-chat-sync"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dx-chat-sync"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+# Set SYNC_TOKEN via: wrangler secret put SYNC_TOKEN
