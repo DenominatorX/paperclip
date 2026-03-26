@@ -71,6 +71,43 @@ describe('GeminiProvider', () => {
     expect(chunks[chunks.length - 1].choices[0].finish_reason).toBe('stop');
   });
 
+  it('should handle tool call chunks during streaming', async () => {
+    // Mock chunks where some throw on text() but have functionCalls()
+    const sendMessageStreamMockWithTools = vi.fn().mockResolvedValue({
+      stream: [
+        { text: () => 'Calling', functionCalls: () => null },
+        {
+          text: () => { throw new Error('No text content'); },
+          functionCalls: () => [{ name: 'search', args: { query: 'test' } }]
+        },
+        { text: () => ' tool', functionCalls: () => null },
+      ],
+      response: Promise.resolve({
+        functionCalls: () => [{ name: 'search', args: { query: 'test' } }],
+      }),
+    });
+
+    // Replace the mock for this test
+    const originalMock = (provider as any).genAI.getGenerativeModel().startChat;
+    (provider as any).genAI.getGenerativeModel().startChat = vi.fn().mockReturnValue({
+      sendMessage: vi.fn(),
+      sendMessageStream: sendMessageStreamMockWithTools,
+    });
+
+    const chunks = [];
+    for await (const chunk of provider.streamChat({
+      model: 'gemini-1.5-pro',
+      messages: [{ role: 'user', content: 'Call a tool' }],
+    })) {
+      chunks.push(chunk);
+    }
+
+    // Should have yielded text chunks without throwing on tool call chunks
+    expect(chunks.length).toBeGreaterThan(0);
+    expect(chunks.some(c => c.choices[0].delta.content === 'Calling')).toBe(true);
+    expect(chunks.some(c => c.choices[0].delta.content === ' tool')).toBe(true);
+  });
+
   it('should handle tool messages in role mapping', () => {
     const messages = [
       { role: 'user' as const, content: 'Call tool' },

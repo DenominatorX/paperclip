@@ -171,6 +171,7 @@ export class GeminiProvider implements AIProvider {
     const id = `gemini-${Date.now()}-${Math.random().toString(36).substring(7)}`;
 
     for await (const chunk of result.stream) {
+      // Check for text content first
       try {
         const chunkText = chunk.text();
         if (chunkText) {
@@ -187,7 +188,17 @@ export class GeminiProvider implements AIProvider {
           };
         }
       } catch {
-        // Skip chunks without text (e.g. tool calls)
+        // Not a text chunk — check for function calls or other content types
+        const functionCalls = chunk.functionCalls();
+        if (functionCalls && functionCalls.length > 0) {
+          // Note: Gemini batches tool calls until end of stream (API limitation)
+          // Tool calls will be yielded after streaming completes (see lines 203+)
+          // This is logged for debugging purposes
+          console.warn(`[Gemini] Tool call chunk during stream (will be batched):`, functionCalls.length, 'calls');
+        } else {
+          // Unexpected chunk type with no text or function calls
+          console.warn(`[Gemini] Unexpected chunk type in stream:`, chunk);
+        }
       }
     }
 
