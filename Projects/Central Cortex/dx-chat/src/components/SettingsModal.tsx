@@ -109,6 +109,19 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
               </div>
               <div>
                 <label className="block text-xs text-aim-text-muted mb-1">
+                  Agent API Key
+                  <span className="text-aim-text-muted opacity-60 ml-1 font-normal normal-case tracking-normal">(for Paperclip tool calls from chat)</span>
+                </label>
+                <input
+                  type="password"
+                  className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-md] px-3 py-2 text-sm text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:border-aim-border-focus transition-colors"
+                  value={config.paperclipApiKey || ''}
+                  onChange={(e) => setConfig({ paperclipApiKey: e.target.value })}
+                  placeholder="pk-…"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-aim-text-muted mb-1">
                   Workspace ID
                   <span className="text-aim-text-muted opacity-60 ml-1 font-normal normal-case tracking-normal">(your Paperclip company)</span>
                 </label>

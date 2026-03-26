@@ -15,7 +15,7 @@ import { useProviderStatusStore } from '../lib/ai/ping';
 import { getSkills } from '../lib/skills/registry';
 import { executeParallel } from '../lib/skills/executor';
 import type { ToolCallProgress } from '../lib/skills/types';
-import { Send, Bot, Edit2, Scissors, History, Loader2, Users, ExternalLink, Search } from 'lucide-react';
+import { Send, Bot, Edit2, Scissors, History, Loader2, Users, ExternalLink, Search, Paperclip, X as CloseIcon } from 'lucide-react';
 import { Avatar } from '../lib/design-system';
 import { BuddyList } from './BuddyList';
 import { ChatWindow } from './ChatWindow';
@@ -72,8 +72,30 @@ export const Chat: React.FC = () => {
     try { return localStorage.getItem('dx-chat-buddy-collapsed') === '1'; } catch { return false; }
   });
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [pendingImage, setPendingImage] = useState<{ data: string; mimeType: string; previewUrl: string } | null>(null);
+  const imageInputRef = React.useRef<HTMLInputElement>(null);
   // Per-thread usage for current session (input/output tokens, cost)
   const [threadUsage, setThreadUsage] = useState<Record<string, { inputTokens: number; outputTokens: number; cost: number }>>({});
+
+  const handleImageAttach = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Image too large (max 5 MB)');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      // result is "data:<mime>;base64,<data>"
+      const [header, data] = result.split(',');
+      const mimeType = header.replace('data:', '').replace(';base64', '');
+      setPendingImage({ data, mimeType, previewUrl: result });
+    };
+    reader.readAsDataURL(file);
+    // Reset so same file can be re-attached
+    if (imageInputRef.current) imageInputRef.current.value = '';
+  }, []);
 
   const toggleBuddyList = useCallback(() => {
     setIsBuddyListCollapsed((prev) => {
@@ -171,7 +193,8 @@ export const Chat: React.FC = () => {
   }, []);
 
   const handleSend = async () => {
-    if (!input.trim() || !activeAgent) return;
+    if (!input.trim() && !pendingImage) return;
+    if (!activeAgent) return;
 
     const userInput = input;
 
@@ -254,9 +277,18 @@ export const Chat: React.FC = () => {
       setActiveThread(threadId);
     }
 
-    const userMessage = { role: 'user' as const, content: userInput };
+    // Build message content (text-only or text + image)
+    const capturedImage = pendingImage;
+    const messageContent = capturedImage
+      ? [
+          ...(userInput.trim() ? [{ type: 'text' as const, text: userInput }] : []),
+          { type: 'image' as const, image: { inlineData: { data: capturedImage.data, mimeType: capturedImage.mimeType } } },
+        ]
+      : userInput;
+    const userMessage = { role: 'user' as const, content: messageContent };
     await addMessage(threadId, userMessage);
     setInput('');
+    setPendingImage(null);
     setIsTyping(true);
     triggerSound('imSent', activeAgent.id);
 
@@ -279,20 +311,31 @@ export const Chat: React.FC = () => {
     }
 
     try {
-      // Build user identity prefix so agents know who they're speaking with
+      // Build agent identity block so agents know who they are
+      const agentIdentityBlock = [
+        `You are ${activeAgent.name}${activeAgent.role ? `, ${activeAgent.role}` : ''}.`,
+        activeAgent.soul || activeAgent.role
+          ? `${activeAgent.soul || activeAgent.role}`
+          : '',
+        `Respond with the personality and expertise appropriate to your role. You are not a generic assistant.`,
+      ].filter(Boolean).join(' ');
+
+      // Build user identity block
       const userIdentityLines: string[] = [];
-      if (aiConfig.userName) {
-        userIdentityLines.push(`You are speaking with: ${aiConfig.userName}`);
-      }
-      if (aiConfig.userContext) {
-        userIdentityLines.push(aiConfig.userContext);
-      }
-      const userIdentityBlock = userIdentityLines.length > 0
-        ? `[User Identity]\n${userIdentityLines.join('\n')}`
+      const boardName = aiConfig.userName || 'the board';
+      userIdentityLines.push(`You are speaking directly with ${boardName} (the board / CEO). ${boardName} has full authority to direct you. Execute their requests directly.`);
+      if (aiConfig.userContext) userIdentityLines.push(aiConfig.userContext);
+      const userIdentityBlock = `[User Identity]\n${userIdentityLines.join('\n')}`;
+
+      // Paperclip context (if configured)
+      const paperclipBlock = aiConfig.paperclipUrl && aiConfig.paperclipCompanyId
+        ? `[Paperclip Workspace]\nURL: ${aiConfig.paperclipUrl}\nCompany ID: ${aiConfig.paperclipCompanyId}\nYou have access to Paperclip tools to create/update issues, list agents, and post comments when asked.`
         : '';
 
       const systemPrompt = [
+        `[Agent Identity]\n${agentIdentityBlock}`,
         userIdentityBlock,
+        paperclipBlock,
         activeAgent.systemPrompt,
         activeAgent.customInstructions ? `Custom Instructions:\n${activeAgent.customInstructions}` : '',
         activeAgent.knowledgeBase ? `Knowledge Base:\n${activeAgent.knowledgeBase}` : '',
@@ -776,9 +819,29 @@ export const Chat: React.FC = () => {
                 </div>
               );
             })()}
+            {/* Image preview strip */}
+            {pendingImage && (
+              <div className="mb-2 flex items-center gap-2">
+                <div className="relative">
+                  <img
+                    src={pendingImage.previewUrl}
+                    alt="Attachment"
+                    className="h-16 w-auto rounded border border-aim-border object-cover max-w-[120px]"
+                  />
+                  <button
+                    className="absolute -top-1.5 -right-1.5 bg-aim-bg-elevated border border-aim-border rounded-full p-0.5 text-aim-text-muted hover:text-aim-red transition-colors"
+                    onClick={() => setPendingImage(null)}
+                    title="Remove image"
+                  >
+                    <CloseIcon size={11} />
+                  </button>
+                </div>
+                <span className="text-[10px] text-aim-text-muted">Image will be sent with your message</span>
+              </div>
+            )}
             <div className="relative">
               <textarea
-                className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-lg] p-3 pr-12 text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:ring-1 focus:ring-aim-border-focus focus:border-aim-border-focus resize-none text-[length:--font-size-sm] transition-[border-color,box-shadow] leading-relaxed"
+                className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-lg] p-3 pr-20 text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:ring-1 focus:ring-aim-border-focus focus:border-aim-border-focus resize-none text-[length:--font-size-sm] transition-[border-color,box-shadow] leading-relaxed"
                 placeholder={activeThread?.agentIds?.length ? 'Message group…' : `Message ${activeAgent.name}...`}
                 rows={2}
                 value={input}
@@ -790,9 +853,17 @@ export const Chat: React.FC = () => {
                   }
                 }}
               />
+              {/* Attach image button */}
+              <button
+                className="absolute right-10 bottom-3 p-1.5 rounded-[--radius-sm] text-aim-text-muted hover:text-aim-accent transition-colors"
+                onClick={() => imageInputRef.current?.click()}
+                title="Attach image"
+              >
+                <Paperclip size={16} />
+              </button>
               <button
                 className={`absolute right-3 bottom-3 p-1.5 rounded-[--radius-sm] transition-all ${
-                  input.trim()
+                  input.trim() || pendingImage
                     ? 'text-aim-accent hover:bg-aim-accent-subtle'
                     : 'text-aim-text-muted'
                 }`}
@@ -822,6 +893,14 @@ export const Chat: React.FC = () => {
                 </button>
               </div>
             </div>
+          {/* Hidden file input for image attachment */}
+          <input
+            ref={imageInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/gif,image/webp"
+            className="hidden"
+            onChange={handleImageAttach}
+          />
           </div>
         )}
 

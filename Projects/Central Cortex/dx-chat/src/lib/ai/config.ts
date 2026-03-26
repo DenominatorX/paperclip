@@ -12,6 +12,8 @@ export interface AIConfig {
   paperclipUrl?: string;
   /** Paperclip company ID to sync agents from */
   paperclipCompanyId?: string;
+  /** Paperclip API key for tool-call actions from chat agents */
+  paperclipApiKey?: string;
 }
 
 interface ConfigState {

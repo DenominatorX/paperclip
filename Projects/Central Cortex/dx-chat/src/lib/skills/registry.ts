@@ -5,6 +5,7 @@
 
 import type { Skill, SkillHandler } from './types';
 import { useAgentStore } from '../agents/store';
+import { useConfigStore } from '../ai/config';
 
 const _handlers = new Map<string, SkillHandler>();
 const _skills: Skill[] = [];
@@ -150,6 +151,203 @@ register(
     }
     const result = (value * toBase[from]) / toBase[to];
     return `${value} ${args.from} = ${result.toFixed(6)} ${args.to}`;
+  },
+);
+
+// ─── Paperclip Skills ────────────────────────────────────────────────────────
+
+function getPaperclipConfig() {
+  const { config } = useConfigStore.getState();
+  const url = (config.paperclipUrl || 'http://127.0.0.1:3100').replace(/\/$/, '');
+  const companyId = config.paperclipCompanyId || '';
+  const apiKey = config.paperclipApiKey || '';
+  return { url, companyId, apiKey };
+}
+
+async function paperclipFetch(path: string, options?: RequestInit): Promise<unknown> {
+  const { url, apiKey } = getPaperclipConfig();
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+  const res = await fetch(`${url}${path}`, { ...options, headers: { ...headers, ...(options?.headers as Record<string, string> ?? {}) } });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`Paperclip API error ${res.status}: ${text.slice(0, 200)}`);
+  }
+  return res.json();
+}
+
+register(
+  {
+    type: 'function',
+    function: {
+      name: 'paperclip_list_issues',
+      description: 'List issues from the Paperclip workspace. Optionally filter by status or assignee.',
+      parameters: {
+        type: 'object',
+        properties: {
+          status: { type: 'string', description: 'Filter by status: todo, in_progress, blocked, done, backlog, cancelled' },
+          limit: { type: 'number', description: 'Max results (default 20)' },
+        },
+        required: [],
+      },
+    },
+  },
+  async (args) => {
+    const { companyId } = getPaperclipConfig();
+    if (!companyId) throw new Error('Paperclip workspace ID not configured. Set it in Settings.');
+    const params = new URLSearchParams();
+    if (args.status) params.set('status', String(args.status));
+    params.set('limit', String(args.limit ?? 20));
+    const data = await paperclipFetch(`/api/companies/${companyId}/issues?${params}`) as any[];
+    if (!data.length) return 'No issues found.';
+    return data.map((i: any) => `[${i.identifier}] ${i.title} (${i.status}, ${i.priority})`).join('\n');
+  },
+);
+
+register(
+  {
+    type: 'function',
+    function: {
+      name: 'paperclip_get_issue',
+      description: 'Get full details and comment thread for a specific Paperclip issue.',
+      parameters: {
+        type: 'object',
+        properties: {
+          issue_id: { type: 'string', description: 'Issue ID or identifier (e.g. BAC-109)' },
+        },
+        required: ['issue_id'],
+      },
+    },
+  },
+  async (args) => {
+    const id = String(args.issue_id ?? '');
+    if (!id) throw new Error('issue_id is required');
+    const issue = await paperclipFetch(`/api/issues/${id}`) as any;
+    const comments = await paperclipFetch(`/api/issues/${id}/comments`) as any[];
+    const commentText = comments.length
+      ? '\n\nComments:\n' + comments.map((c: any) => `[${c.authorAgentId ?? c.authorUserId ?? 'system'}]: ${c.body}`).join('\n---\n')
+      : '';
+    return `${issue.identifier}: ${issue.title}\nStatus: ${issue.status} | Priority: ${issue.priority}\n\n${issue.description || '(no description)'}${commentText}`;
+  },
+);
+
+register(
+  {
+    type: 'function',
+    function: {
+      name: 'paperclip_create_issue',
+      description: 'Create a new issue in the Paperclip workspace.',
+      parameters: {
+        type: 'object',
+        properties: {
+          title: { type: 'string', description: 'Issue title' },
+          description: { type: 'string', description: 'Issue description (markdown)' },
+          status: { type: 'string', description: 'Initial status: todo (default), backlog' },
+          priority: { type: 'string', description: 'Priority: low, medium (default), high, critical' },
+          assignee_agent_id: { type: 'string', description: 'Agent ID to assign the issue to' },
+        },
+        required: ['title'],
+      },
+    },
+  },
+  async (args) => {
+    const { companyId } = getPaperclipConfig();
+    if (!companyId) throw new Error('Paperclip workspace ID not configured.');
+    const body: Record<string, unknown> = {
+      title: String(args.title ?? ''),
+      status: String(args.status ?? 'todo'),
+      priority: String(args.priority ?? 'medium'),
+    };
+    if (args.description) body.description = String(args.description);
+    if (args.assignee_agent_id) body.assigneeAgentId = String(args.assignee_agent_id);
+    const issue = await paperclipFetch(`/api/companies/${companyId}/issues`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }) as any;
+    return `Created [${issue.identifier}]: ${issue.title} (status: ${issue.status})`;
+  },
+);
+
+register(
+  {
+    type: 'function',
+    function: {
+      name: 'paperclip_update_issue',
+      description: 'Update a Paperclip issue — status, title, description, priority, or assignee.',
+      parameters: {
+        type: 'object',
+        properties: {
+          issue_id: { type: 'string', description: 'Issue ID or identifier' },
+          status: { type: 'string', description: 'New status' },
+          title: { type: 'string', description: 'New title' },
+          description: { type: 'string', description: 'New description' },
+          priority: { type: 'string', description: 'New priority' },
+          assignee_agent_id: { type: 'string', description: 'Reassign to this agent ID' },
+        },
+        required: ['issue_id'],
+      },
+    },
+  },
+  async (args) => {
+    const id = String(args.issue_id ?? '');
+    if (!id) throw new Error('issue_id is required');
+    const body: Record<string, unknown> = {};
+    if (args.status) body.status = String(args.status);
+    if (args.title) body.title = String(args.title);
+    if (args.description) body.description = String(args.description);
+    if (args.priority) body.priority = String(args.priority);
+    if (args.assignee_agent_id) body.assigneeAgentId = String(args.assignee_agent_id);
+    const issue = await paperclipFetch(`/api/issues/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }) as any;
+    return `Updated [${issue.identifier}]: status=${issue.status}, priority=${issue.priority}`;
+  },
+);
+
+register(
+  {
+    type: 'function',
+    function: {
+      name: 'paperclip_add_comment',
+      description: 'Post a comment on a Paperclip issue.',
+      parameters: {
+        type: 'object',
+        properties: {
+          issue_id: { type: 'string', description: 'Issue ID or identifier' },
+          body: { type: 'string', description: 'Comment body (markdown)' },
+        },
+        required: ['issue_id', 'body'],
+      },
+    },
+  },
+  async (args) => {
+    const id = String(args.issue_id ?? '');
+    const body = String(args.body ?? '');
+    if (!id || !body) throw new Error('issue_id and body are required');
+    await paperclipFetch(`/api/issues/${id}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ body }),
+    });
+    return `Comment posted on ${id}.`;
+  },
+);
+
+register(
+  {
+    type: 'function',
+    function: {
+      name: 'paperclip_list_agents',
+      description: 'List all agents in the Paperclip workspace.',
+      parameters: { type: 'object', properties: {}, required: [] },
+    },
+  },
+  async () => {
+    const { companyId } = getPaperclipConfig();
+    if (!companyId) throw new Error('Paperclip workspace ID not configured.');
+    const agents = await paperclipFetch(`/api/companies/${companyId}/agents`) as any[];
+    if (!agents.length) return 'No agents found.';
+    return agents.map((a: any) => `[${a.urlKey}] ${a.name} (${a.role}) — ${a.title || 'no title'}`).join('\n');
   },
 );
 
