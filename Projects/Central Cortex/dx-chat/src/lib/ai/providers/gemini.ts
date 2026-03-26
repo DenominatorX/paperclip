@@ -169,6 +169,8 @@ export class GeminiProvider implements AIProvider {
 
     const result = await chatSession.sendMessageStream(lastMessage.parts);
     const id = `gemini-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+    const toolCallsMap = new Map<string, { id: string; name: string; arguments: string }>();
+    let hasYieldedToolCalls = false;
 
     for await (const chunk of result.stream) {
       // Check for text content first
@@ -189,12 +191,40 @@ export class GeminiProvider implements AIProvider {
         }
       } catch {
         // Not a text chunk — check for function calls or other content types
-        const functionCalls = chunk.functionCalls();
-        if (functionCalls && functionCalls.length > 0) {
-          // Note: Gemini batches tool calls until end of stream (API limitation)
-          // Tool calls will be yielded after streaming completes (see lines 203+)
-          // This is logged for debugging purposes
-          console.warn(`[Gemini] Tool call chunk during stream (will be batched):`, functionCalls.length, 'calls');
+        const chunkFunctionCalls = chunk.functionCalls();
+        if (chunkFunctionCalls && chunkFunctionCalls.length > 0) {
+          // Yield tool calls as they appear during stream instead of batching at end
+          const tool_calls = chunkFunctionCalls.map(fc => {
+            const callId = `call_${Math.random().toString(36).substring(7)}`;
+            toolCallsMap.set(fc.name, {
+              id: callId,
+              name: fc.name,
+              arguments: JSON.stringify(fc.args),
+            });
+            return {
+              id: callId,
+              type: 'function' as const,
+              function: {
+                name: fc.name,
+                arguments: JSON.stringify(fc.args),
+              },
+            };
+          });
+
+          if (tool_calls.length > 0) {
+            yield {
+              id,
+              choices: [
+                {
+                  delta: {
+                    tool_calls,
+                  },
+                  finish_reason: null,
+                },
+              ],
+            };
+            hasYieldedToolCalls = true;
+          }
         } else {
           // Unexpected chunk type with no text or function calls
           console.warn(`[Gemini] Unexpected chunk type in stream:`, chunk);
@@ -211,7 +241,8 @@ export class GeminiProvider implements AIProvider {
       total_tokens: response.usageMetadata.totalTokenCount,
     } : undefined;
 
-    const tool_calls = functionCalls && functionCalls.length > 0 
+    // Only yield tool calls in final chunk if they weren't already yielded during stream
+    const tool_calls = !hasYieldedToolCalls && functionCalls && functionCalls.length > 0
       ? functionCalls.map(fc => ({
           id: `call_${Math.random().toString(36).substring(7)}`,
           type: 'function' as const,
@@ -222,6 +253,10 @@ export class GeminiProvider implements AIProvider {
         }))
       : undefined;
 
+    // Determine finish reason: if tool calls were present (streamed or final), use 'tool_calls'
+    const hasToolCalls = hasYieldedToolCalls || (functionCalls && functionCalls.length > 0);
+    const finish_reason = hasToolCalls ? 'tool_calls' : 'stop';
+
     yield {
       id,
       choices: [
@@ -229,7 +264,7 @@ export class GeminiProvider implements AIProvider {
           delta: {
             tool_calls,
           },
-          finish_reason: tool_calls ? 'tool_calls' : 'stop',
+          finish_reason,
         },
       ],
       usage,

@@ -71,7 +71,7 @@ describe('GeminiProvider', () => {
     expect(chunks[chunks.length - 1].choices[0].finish_reason).toBe('stop');
   });
 
-  it('should handle tool call chunks during streaming', async () => {
+  it('should yield tool call chunks during streaming (not just at end)', async () => {
     // Mock chunks where some throw on text() but have functionCalls()
     const sendMessageStreamMockWithTools = vi.fn().mockResolvedValue({
       stream: [
@@ -102,10 +102,26 @@ describe('GeminiProvider', () => {
       chunks.push(chunk);
     }
 
-    // Should have yielded text chunks without throwing on tool call chunks
+    // Should have yielded text chunks and tool calls during stream (not waiting until end)
     expect(chunks.length).toBeGreaterThan(0);
+
+    // Text chunks streamed
     expect(chunks.some(c => c.choices[0].delta.content === 'Calling')).toBe(true);
     expect(chunks.some(c => c.choices[0].delta.content === ' tool')).toBe(true);
+
+    // Tool calls should be yielded during stream, not just in final chunk
+    const toolCallChunks = chunks.filter(c => c.choices[0].delta.tool_calls);
+    expect(toolCallChunks.length).toBeGreaterThan(0);
+
+    // Verify tool call content
+    const hasSearchToolCall = toolCallChunks.some(chunk =>
+      chunk.choices[0].delta.tool_calls?.some(tc => tc.function.name === 'search')
+    );
+    expect(hasSearchToolCall).toBe(true);
+
+    // Final chunk should have finish_reason of 'tool_calls'
+    const finalChunk = chunks[chunks.length - 1];
+    expect(finalChunk.choices[0].finish_reason).toBe('tool_calls');
   });
 
   it('should handle tool messages in role mapping', () => {
