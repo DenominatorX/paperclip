@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useAgentStore, type AgentProfile } from '../lib/agents/store';
 import { Avatar } from '../lib/design-system';
 import {
-  Search, Plus, Settings, Bell, ChevronRight, ChevronDown,
+  Search, Plus, Settings, Bell, ChevronRight, ChevronDown, ChevronLeft,
   MessageSquare, UserCircle, Edit2, Archive, Bot, MoreHorizontal, Palette, BarChart2,
   Circle, Clock, WifiOff, Users,
 } from 'lucide-react';
@@ -51,6 +51,8 @@ interface Props {
   onOpenSkins: () => void;
   onOpenUsage: () => void;
   activeAgentId: string | null;
+  isCollapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
 export const BuddyList: React.FC<Props> = ({
@@ -64,6 +66,8 @@ export const BuddyList: React.FC<Props> = ({
   onOpenSkins,
   onOpenUsage,
   activeAgentId,
+  isCollapsed = false,
+  onToggleCollapse,
 }) => {
   const { agents, updateAgent } = useAgentStore();
   const [searchQuery, setSearchQuery] = useState('');
@@ -155,9 +159,43 @@ export const BuddyList: React.FC<Props> = ({
 
   const contextAgent = agents.find((a) => a.id === contextMenu.agentId);
 
+  // Collapsed view: thin strip with just a toggle button
+  if (isCollapsed) {
+    return (
+      <div className="relative border-r border-aim-border flex flex-col bg-aim-bg-secondary h-full shrink-0 transition-all duration-200" style={{ width: 40 }}>
+        <button
+          className="flex items-center justify-center w-full h-10 text-aim-text-muted hover:text-aim-accent hover:bg-aim-bg-surface transition-colors border-b border-aim-border"
+          onClick={onToggleCollapse}
+          title="Expand buddy list"
+        >
+          <ChevronRight size={16} />
+        </button>
+        {/* Agent status dots */}
+        <div className="flex-1 overflow-hidden py-2 flex flex-col items-center gap-1.5">
+          {agents.slice(0, 12).map((agent) => (
+            <button
+              key={agent.id}
+              className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors ${
+                activeAgentId === agent.id ? 'ring-2 ring-aim-accent' : ''
+              }`}
+              style={{ background: 'var(--color-aim-bg-surface)' }}
+              title={agent.name}
+              onClick={() => onSelectAgent(agent.id)}
+            >
+              {agent.avatar
+                ? <img src={agent.avatar} alt={agent.name} className="w-6 h-6 rounded-full object-cover" />
+                : <span className="text-aim-text-muted">{agent.name[0]}</span>
+              }
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
-      className="relative border-r border-aim-border flex flex-col bg-aim-bg-secondary h-full shrink-0"
+      className="relative border-r border-aim-border flex flex-col bg-aim-bg-secondary h-full shrink-0 transition-all duration-200"
       style={{ width: sidebarWidth }}
     >
       {/* Resize handle */}
@@ -211,6 +249,15 @@ export const BuddyList: React.FC<Props> = ({
           >
             <Settings size={14} />
           </button>
+          {onToggleCollapse && (
+            <button
+              className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-accent transition-colors"
+              onClick={onToggleCollapse}
+              title="Collapse sidebar (Cmd+B)"
+            >
+              <ChevronLeft size={14} />
+            </button>
+          )}
         </div>
       </div>
 

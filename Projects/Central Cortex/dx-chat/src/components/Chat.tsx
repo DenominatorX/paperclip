@@ -63,8 +63,31 @@ export const Chat: React.FC = () => {
   const [isCompacting, setIsCompacting] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
+  const [isBuddyListCollapsed, setIsBuddyListCollapsed] = useState(() => {
+    try { return localStorage.getItem('dx-chat-buddy-collapsed') === '1'; } catch { return false; }
+  });
   // Per-thread usage for current session (input/output tokens, cost)
   const [threadUsage, setThreadUsage] = useState<Record<string, { inputTokens: number; outputTokens: number; cost: number }>>({});
+
+  const toggleBuddyList = useCallback(() => {
+    setIsBuddyListCollapsed((prev) => {
+      const next = !prev;
+      try { localStorage.setItem('dx-chat-buddy-collapsed', next ? '1' : '0'); } catch { /* noop */ }
+      return next;
+    });
+  }, []);
+
+  // Cmd+B to toggle buddy list
+  React.useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'b') {
+        e.preventDefault();
+        toggleBuddyList();
+      }
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [toggleBuddyList]);
 
   // Load threads and usage stats from DB once on mount
   React.useEffect(() => { loadThreads(); }, [loadThreads]);
@@ -463,11 +486,20 @@ export const Chat: React.FC = () => {
 
   // Pop out the active thread into a new Tauri window
   const handlePopOut = useCallback(async (threadId: string, title: string) => {
-    const popupUrl = `/?popup=1&thread=${encodeURIComponent(threadId)}`;
+    // Use absolute URL so Tauri resolves it correctly in both dev and production
+    const popupUrl = `${window.location.origin}/?popup=1&thread=${encodeURIComponent(threadId)}`;
     try {
       // Try Tauri WebviewWindow API (v2)
       const { WebviewWindow } = await import('@tauri-apps/api/webviewWindow');
       const label = `popup-${threadId.replace(/[^a-zA-Z0-9-_]/g, '_')}`;
+
+      // If a popup for this thread already exists, focus it instead of creating a duplicate
+      const existing = await WebviewWindow.getByLabel(label);
+      if (existing) {
+        await existing.setFocus();
+        return;
+      }
+
       const storedBounds = (() => {
         try { return JSON.parse(localStorage.getItem(`popup-bounds-${threadId}`) ?? 'null'); } catch { return null; }
       })();
@@ -536,6 +568,8 @@ export const Chat: React.FC = () => {
         onOpenSkins={() => setIsSkinsOpen(true)}
         onOpenUsage={() => setIsUsageDashboardOpen(true)}
         activeAgentId={activeAgentId}
+        isCollapsed={isBuddyListCollapsed}
+        onToggleCollapse={toggleBuddyList}
       />
 
       {/* Main Chat Area */}
@@ -596,13 +630,20 @@ export const Chat: React.FC = () => {
                     />
                     <div>
                       <div className="font-bold text-[length:--font-size-sm] text-aim-text-primary leading-tight">{activeAgent.name}</div>
-                      <div className="text-[length:--font-size-xs] text-aim-text-muted leading-tight mt-0.5">
-                        <span className={`inline-block w-1.5 h-1.5 rounded-full mr-1 ${
-                          activeAgent.status === 'online' ? 'bg-aim-online' :
-                          activeAgent.status === 'away' ? 'bg-aim-yellow' : 'bg-aim-offline'
-                        }`} />
-                        {activeAgent.status === 'online' ? 'Online' : activeAgent.status === 'away' ? 'Away' : 'Offline'}
-                        {activeAgent.soul && <span className="ml-2 text-aim-text-muted">— {activeAgent.soul}</span>}
+                      <div className="text-[length:--font-size-xs] text-aim-text-muted leading-tight mt-0.5 flex items-center gap-2">
+                        <span className="flex items-center gap-1">
+                          <span className={`inline-block w-1.5 h-1.5 rounded-full ${
+                            activeAgent.status === 'online' ? 'bg-aim-online' :
+                            activeAgent.status === 'away' ? 'bg-aim-yellow' : 'bg-aim-offline'
+                          }`} />
+                          {activeAgent.status === 'online' ? 'Online' : activeAgent.status === 'away' ? 'Away' : 'Offline'}
+                        </span>
+                        {activeAgent.defaultModel && (
+                          <span className="bg-aim-bg-surface border border-aim-border px-1.5 py-px rounded text-[10px] font-mono text-aim-text-muted">
+                            {activeAgent.defaultModel}
+                          </span>
+                        )}
+                        {activeAgent.soul && <span className="text-aim-text-muted">— {activeAgent.soul}</span>}
                       </div>
                     </div>
                   </>

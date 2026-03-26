@@ -1,9 +1,12 @@
+import { useState } from 'react'
+import LandingPage from './components/LandingPage'
 import LoginPage from './components/LoginPage'
 import Dashboard from './components/Dashboard'
 import { useAuth } from './hooks/useAuth'
 
 export default function App() {
   const { user, token, loading, signIn, signOut } = useAuth()
+  const [showLogin, setShowLogin] = useState(false)
 
   if (loading) {
     return (
@@ -17,9 +20,13 @@ export default function App() {
     )
   }
 
-  if (!user) {
-    return <LoginPage onAuth={signIn} />
+  if (user) {
+    return <Dashboard user={user} token={token} onSignOut={signOut} />
   }
 
-  return <Dashboard user={user} token={token} onSignOut={signOut} />
+  if (showLogin) {
+    return <LoginPage onAuth={signIn} onBack={() => setShowLogin(false)} />
+  }
+
+  return <LandingPage onSignIn={() => setShowLogin(true)} />
 }

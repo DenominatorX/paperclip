@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 140" width="480" height="140">
+  <defs>
+    <style>
+      .bg10 { fill: #0a0a0a; }
+      .ring { fill: none; stroke: #d4af37; }
+      .ring-fill { fill: #d4af37; opacity: 0.07; }
+      .ring-dot { fill: #d4af37; }
+      .wordmark10 { fill: #e8e0d0; font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 600; letter-spacing: 0.04em; }
+      .sub10 { fill: #d4af37; font-family: 'Cormorant Garamond', Garamond, Georgia, serif; font-size: 10px; font-weight: 300; letter-spacing: 0.35em; text-transform: uppercase; }
+    </style>
+    <filter id="glow10">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect class="bg10" width="480" height="140"/>
+
+  <!-- ── INTERLOCKING RINGS (SYSTEM INTEGRATION) ── -->
+  <!-- Three interlocking circles arranged in triangle -->
+  <!-- Circle A: top-left -->
+  <circle cx="52" cy="55" r="28" class="ring" stroke-width="1.8" filter="url(#glow10)"/>
+  <circle cx="52" cy="55" r="28" class="ring-fill"/>
+
+  <!-- Circle B: top-right -->
+  <circle cx="88" cy="55" r="28" class="ring" stroke-width="1.8" filter="url(#glow10)"/>
+  <circle cx="88" cy="55" r="28" class="ring-fill"/>
+
+  <!-- Circle C: bottom-center -->
+  <circle cx="70" cy="87" r="28" class="ring" stroke-width="1.8" filter="url(#glow10)"/>
+  <circle cx="70" cy="87" r="28" class="ring-fill"/>
+
+  <!-- Central intersection highlight -->
+  <circle cx="70" cy="66" r="8" fill="#d4af37" opacity="0.12"/>
+  <circle cx="70" cy="66" r="4" class="ring-dot" filter="url(#glow10)"/>
+
+  <!-- Ring intersection dots (where pairs meet) -->
+  <circle class="ring-dot" cx="70" cy="36" r="3" opacity="0.6"/>
+  <circle class="ring-dot" cx="36" cy="77" r="3" opacity="0.5"/>
+  <circle class="ring-dot" cx="104" cy="77" r="3" opacity="0.5"/>
+
+  <!-- Outer boundary hint ring -->
+  <circle cx="70" cy="66" r="48" fill="none" stroke="#d4af37" stroke-width="0.5" opacity="0.1"/>
+
+  <!-- Small center marker -->
+  <circle cx="52" cy="55" r="2.5" fill="#d4af37" opacity="0.5"/>
+  <circle cx="88" cy="55" r="2.5" fill="#d4af37" opacity="0.5"/>
+  <circle cx="70" cy="87" r="2.5" fill="#d4af37" opacity="0.5"/>
+
+  <!-- ── WORDMARK ── -->
+  <text class="wordmark10" x="158" y="80">Central Cortex</text>
+  <text class="sub10" x="159" y="102">Intelligence Platform</text>
+  <line x1="158" y1="90" x2="390" y2="90" stroke="#d4af37" stroke-width="0.5" opacity="0.4"/>
+</svg>

@@ -1,0 +1,5 @@
+{
+  "name": "dx-hub",
+  "private": true,
+  "workspaces": ["apps/dashboard", "worker"]
+}

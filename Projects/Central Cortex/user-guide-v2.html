@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DX-1 Central Cortex — User Guide v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================
+   ROOT & RESET
+   ===================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #111111;
+  --bg-tertiary: #1a1a1a;
+  --bg-card: #141414;
+  --bg-hover: #1e1e1e;
+  --text-primary: #e8e0d0;
+  --text-secondary: #a09880;
+  --text-muted: #6b6358;
+  --accent: #d4af37;
+  --accent-secondary: #b8952a;
+  --accent-glow: rgba(212, 175, 55, 0.15);
+  --accent-glow-strong: rgba(212, 175, 55, 0.25);
+  --border: rgba(212, 175, 55, 0.2);
+  --border-light: rgba(255,255,255,0.06);
+  --nav-bg: #050505;
+  --nav-text: #a09880;
+  --nav-active: #d4af37;
+  --font-heading: 'Playfair Display', 'Georgia', 'Times New Roman', serif;
+  --font-body: 'Cormorant Garamond', 'Garamond', 'Georgia', serif;
+  --font-ui: 'Raleway', 'Gill Sans', 'Optima', sans-serif;
+  --font-mono: 'Courier New', monospace;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 10px;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.6);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.7);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.8);
+  --transition: 0.2s ease;
+  --top-nav-height: 40px;
+  --topbar-height: 52px;
+  --sidebar-width: 280px;
+  --callout-try: rgba(212, 175, 55, 0.08);
+  --callout-tip: rgba(74, 140, 92, 0.1);
+  --callout-warn: rgba(200, 100, 40, 0.1);
+  --callout-note: rgba(60, 100, 160, 0.1);
+  --callout-admin: rgba(140, 80, 180, 0.1);
+}
+
+/* =====================================================
+   THEMES
+   ===================================================== */
+body.theme-ivory {
+  --bg-primary: #f0ebe0; --bg-secondary: #e8e0d0; --bg-tertiary: #ddd5c5;
+  --bg-card: #f5f0e8; --bg-hover: #ece4d4; --text-primary: #2a1f12;
+  --text-secondary: #6b5540; --text-muted: #9e8a70; --accent: #8b6914;
+  --accent-secondary: #704f0a; --accent-glow: rgba(139,105,20,0.12);
+  --accent-glow-strong: rgba(139,105,20,0.22);
+  --border: rgba(139,105,20,0.25); --border-light: rgba(0,0,0,0.08);
+  --nav-bg: #2a1f12; --nav-text: #c8b898; --nav-active: #d4a830;
+}
+body.theme-champagne {
+  --bg-primary: #f5edd8; --bg-secondary: #eee4cc; --bg-tertiary: #e5d8be;
+  --bg-card: #faf6ec; --bg-hover: #ede2ca; --text-primary: #2c2012;
+  --text-secondary: #7a6040; --text-muted: #b09070; --accent: #c9a84c;
+  --accent-secondary: #a88030; --accent-glow: rgba(201,168,76,0.15);
+  --accent-glow-strong: rgba(201,168,76,0.28);
+  --border: rgba(180,148,60,0.3); --border-light: rgba(0,0,0,0.07);
+  --nav-bg: #1a1208; --nav-text: #d4c090; --nav-active: #f0c84a;
+  --radius-sm: 20px; --radius-md: 24px; --radius-lg: 28px; --radius-xl: 32px;
+}
+body.theme-slate {
+  --bg-primary: #141e2a; --bg-secondary: #1a2535; --bg-tertiary: #202e40;
+  --bg-card: #182230; --bg-hover: #22304a; --text-primary: #d8e4f0;
+  --text-secondary: #8a9ab0; --text-muted: #546070; --accent: #7eb8d8;
+  --accent-secondary: #5a98c0; --accent-glow: rgba(126,184,216,0.12);
+  --accent-glow-strong: rgba(126,184,216,0.22);
+  --border: rgba(126,184,216,0.2); --border-light: rgba(255,255,255,0.06);
+  --nav-bg: #0c1520; --nav-text: #788898; --nav-active: #a0c8e0;
+}
+body.theme-onyx {
+  --bg-primary: #111111; --bg-secondary: #191919; --bg-tertiary: #222222;
+  --bg-card: #161616; --bg-hover: #202020; --text-primary: #e8e0e0;
+  --text-secondary: #887878; --text-muted: #554848; --accent: #e05520;
+  --accent-secondary: #c04010; --accent-glow: rgba(224,85,32,0.15);
+  --accent-glow-strong: rgba(224,85,32,0.28);
+  --border: rgba(224,85,32,0.25); --border-light: rgba(255,255,255,0.05);
+  --nav-bg: #080808; --nav-text: #887878; --nav-active: #f06040;
+  --radius-sm: 0px; --radius-md: 1px; --radius-lg: 2px; --radius-xl: 4px;
+}
+body.theme-ember {
+  --bg-primary: #1a0e04; --bg-secondary: #22140a; --bg-tertiary: #2c1c10;
+  --bg-card: #1e1006; --bg-hover: #2a180c; --text-primary: #f0dcc0;
+  --text-secondary: #c09060; --text-muted: #7a5030; --accent: #e88820;
+  --accent-secondary: #c06810; --accent-glow: rgba(232,136,32,0.18);
+  --accent-glow-strong: rgba(232,136,32,0.3);
+  --border: rgba(232,136,32,0.25); --border-light: rgba(255,255,255,0.05);
+  --nav-bg: #100800; --nav-text: #c07840; --nav-active: #f0a030;
+}
+body.theme-arctic {
+  --bg-primary: #f0f6ff; --bg-secondary: #e4efff; --bg-tertiary: #d8e8ff;
+  --bg-card: #f8fbff; --bg-hover: #e8f2ff;
+  --text-primary: #0a1828; --text-secondary: #405878; --text-muted: #7898b8;
+  --accent: #2880c8; --accent-secondary: #1860a8; --accent-glow: rgba(40,128,200,0.1);
+  --border: rgba(40,128,200,0.2); --border-light: rgba(0,0,0,0.06);
+  --nav-bg: #f8fbff; --nav-text: #607888; --nav-active: #1870b8;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px;
+}
+body.theme-bronze {
+  --bg-primary: #140e06; --bg-secondary: #1c1408; --bg-tertiary: #261c0e;
+  --bg-card: #181008; --bg-hover: #201608;
+  --text-primary: #f0d8b0; --text-secondary: #c09868; --text-muted: #7a6038;
+  --accent: #cd7f32; --accent-secondary: #a86020; --accent-glow: rgba(205,127,50,0.18);
+  --border: rgba(205,127,50,0.3); --border-light: rgba(255,180,80,0.08);
+  --nav-bg: #0a0804; --nav-text: #907050; --nav-active: #e09040;
+  --radius-sm: 1px; --radius-md: 2px; --radius-lg: 3px;
+}
+body.theme-cobalt {
+  --bg-primary: #071428; --bg-secondary: #0d1c38; --bg-tertiary: #122448;
+  --bg-card: #0a1830; --bg-hover: #162a50;
+  --text-primary: #e8f0f8; --text-secondary: #88a8c8; --text-muted: #486888;
+  --accent: #4a9cd8; --accent-secondary: #2a78b8; --accent-glow: rgba(74,156,216,0.15);
+  --border: rgba(74,156,216,0.25); --border-light: rgba(255,255,255,0.07);
+  --nav-bg: #040e1c; --nav-text: #608098; --nav-active: #70b8e8;
+  --radius-sm: 3px; --radius-md: 5px; --radius-lg: 8px;
+}
+body.theme-midnight {
+  --bg-primary: #080c18; --bg-secondary: #0e1424; --bg-tertiary: #141c30;
+  --bg-card: #0c1020; --bg-hover: #18203a; --text-primary: #c8d8f0;
+  --text-secondary: #6878a0; --text-muted: #384060; --accent: #8080e0;
+  --accent-secondary: #6060c0; --accent-glow: rgba(128,128,224,0.12);
+  --accent-glow-strong: rgba(128,128,224,0.22);
+  --border: rgba(128,128,224,0.2); --border-light: rgba(255,255,255,0.05);
+  --nav-bg: #040810; --nav-text: #506090; --nav-active: #a0a8f0;
+}
+
+/* =====================================================
+   ECOSYSTEM TOP NAV
+   ===================================================== */
+.ecosystem-nav {
+  height: var(--top-nav-height);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 20px; gap: 0;
+  overflow-x: auto;
+}
+.eco-brand {
+  font-family: var(--font-heading); font-size: 12px;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--nav-active); white-space: nowrap;
+  margin-right: 28px; flex-shrink: 0;
+}
+.eco-brand span { font-family: var(--font-ui); font-size: 9px; letter-spacing: 0.3em; color: var(--nav-text); margin-left: 6px; }
+.eco-divider { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; margin-right: 28px; }
+.eco-links { display: flex; align-items: center; gap: 4px; flex: 1; }
+.eco-link {
+  font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--nav-text); text-decoration: none;
+  padding: 6px 12px; border-radius: var(--radius-sm);
+  transition: all var(--transition); white-space: nowrap; cursor: pointer;
+}
+.eco-link:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+.eco-link.active { color: var(--nav-active); background: var(--accent-glow); border-bottom: 1px solid var(--accent); }
+.eco-link.disabled { color: var(--text-muted); cursor: not-allowed; opacity: 0.5; pointer-events: none; }
+
+/* =====================================================
+   LAYOUT
+   ===================================================== */
+body {
+  background: var(--bg-primary); color: var(--text-primary);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  min-height: 100vh; transition: background 0.4s ease, color 0.4s ease;
+}
+
+.page-layout {
+  display: flex;
+  margin-top: var(--top-nav-height);
+  min-height: calc(100vh - var(--top-nav-height));
+}
+
+/* =====================================================
+   LEFT SIDEBAR
+   ===================================================== */
+.toc-sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  position: fixed;
+  top: var(--top-nav-height);
+  left: 0; bottom: 0;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-light);
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 100;
+  transition: transform 0.3s ease;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.toc-sidebar::-webkit-scrollbar { width: 3px; }
+.toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+.toc-sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.toc-sidebar.collapsed { transform: translateX(calc(-1 * var(--sidebar-width))); }
+
+.toc-header {
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--border-light);
+  position: sticky; top: 0;
+  background: var(--bg-secondary); z-index: 2;
+}
+.toc-title {
+  font-family: var(--font-ui); font-size: 9px; letter-spacing: 0.25em;
+  text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;
+}
+.toc-search {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bg-tertiary); border: 1px solid var(--border-light);
+  border-radius: var(--radius-md); padding: 5px 10px;
+}
+.toc-search-icon { color: var(--text-muted); font-size: 13px; }
+.toc-search-input {
+  background: none; border: none; outline: none; color: var(--text-primary);
+  font-family: var(--font-ui); font-size: 11px; width: 100%;
+}
+.toc-search-input::placeholder { color: var(--text-muted); }
+
+.toc-body { padding: 8px 0 24px; }
+
+.toc-chapter { margin-bottom: 2px; }
+.toc-chapter-toggle {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px; width: 100%; background: none; border: none;
+  color: var(--text-secondary); cursor: pointer;
+  font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.1em;
+  text-transform: uppercase; text-align: left;
+  transition: all var(--transition);
+}
+.toc-chapter-toggle:hover { color: var(--text-primary); background: var(--bg-hover); }
+.toc-chapter-toggle .ch-num {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent-glow); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; color: var(--accent); flex-shrink: 0;
+}
+.toc-chapter-toggle .ch-label { flex: 1; }
+.toc-chapter-toggle .ch-arrow {
+  font-size: 8px; color: var(--text-muted);
+  transition: transform 0.2s ease;
+}
+.toc-chapter-toggle.open .ch-arrow { transform: rotate(90deg); }
+
+.toc-sections { display: none; padding: 0 0 4px 0; }
+.toc-chapter-toggle.open + .toc-sections { display: block; }
+
+.toc-section {
+  display: block; padding: 6px 16px 6px 42px;
+  color: var(--text-muted); text-decoration: none;
+  font-family: var(--font-ui); font-size: 10.5px;
+  letter-spacing: 0.04em; line-height: 1.4;
+  transition: all var(--transition); border-left: 2px solid transparent;
+  cursor: pointer;
+}
+.toc-section:hover { color: var(--text-primary); background: var(--bg-hover); }
+.toc-section.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-glow); }
+
+/* =====================================================
+   MAIN CONTENT
+   ===================================================== */
+.main-content {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  transition: margin-left 0.3s ease;
+  min-width: 0;
+}
+.main-content.expanded { margin-left: 0; }
+
+.topbar {
+  height: var(--topbar-height);
+  position: sticky; top: var(--top-nav-height); z-index: 50;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: center; gap: 12px; padding: 0 24px;
+}
+.sidebar-toggle {
+  background: none; border: 1px solid var(--border-light);
+  color: var(--text-secondary); cursor: pointer;
+  padding: 5px 9px; border-radius: var(--radius-md);
+  font-size: 14px; transition: all var(--transition);
+}
+.sidebar-toggle:hover { border-color: var(--border); color: var(--text-primary); }
+
+.topbar-title {
+  font-family: var(--font-heading); font-size: 15px;
+  color: var(--text-secondary); white-space: nowrap;
+}
+.topbar-title span { color: var(--accent); }
+
+.topbar-search {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bg-secondary); border: 1px solid var(--border-light);
+  border-radius: var(--radius-md); padding: 6px 12px;
+  flex: 1; max-width: 360px;
+}
+.topbar-search-icon { color: var(--text-muted); font-size: 13px; }
+.topbar-search-input {
+  background: none; border: none; outline: none; color: var(--text-primary);
+  font-family: var(--font-ui); font-size: 12px; width: 100%;
+}
+.topbar-search-input::placeholder { color: var(--text-muted); }
+.search-clear { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 11px; padding: 0 2px; display: none; }
+.search-clear.visible { display: block; }
+
+.search-results-bar {
+  font-family: var(--font-ui); font-size: 10px; color: var(--text-muted);
+  padding: 4px 10px; display: none; white-space: nowrap;
+}
+.search-results-bar.visible { display: block; }
+
+.topbar-spacer { flex: 1; }
+.theme-switcher { display: flex; align-items: center; gap: 8px; }
+.theme-label { font-family: var(--font-ui); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); }
+.theme-select {
+  background: var(--bg-secondary); border: 1px solid var(--border-light);
+  color: var(--text-secondary); font-family: var(--font-ui); font-size: 10px;
+  padding: 4px 8px; border-radius: var(--radius-md); cursor: pointer; outline: none;
+  transition: border-color var(--transition);
+}
+.theme-select:hover { border-color: var(--border); }
+
+/* =====================================================
+   CONTENT AREA
+   ===================================================== */
+.content-area {
+  padding: 40px 48px 80px;
+  max-width: 900px;
+}
+
+/* Chapters */
+.chapter {
+  margin-bottom: 72px;
+  scroll-margin-top: calc(var(--top-nav-height) + var(--topbar-height) + 20px);
+}
+.chapter-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 32px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.chapter-num {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--accent-glow); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-heading); font-size: 18px; color: var(--accent);
+  flex-shrink: 0;
+}
+.chapter-label {
+  font-family: var(--font-ui); font-size: 9px; letter-spacing: 0.25em;
+  text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;
+}
+.chapter-title {
+  font-family: var(--font-heading); font-size: 26px; font-weight: 600;
+  color: var(--text-primary); line-height: 1.2;
+}
+.chapter-intro {
+  font-size: 16px; color: var(--text-secondary); line-height: 1.8;
+  margin-bottom: 32px; padding-left: 16px;
+  border-left: 2px solid var(--border);
+}
+
+/* Sections */
+.section {
+  margin-bottom: 48px;
+  scroll-margin-top: calc(var(--top-nav-height) + var(--topbar-height) + 20px);
+}
+.section-title {
+  font-family: var(--font-heading); font-size: 20px; font-weight: 500;
+  color: var(--text-primary); margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-icon { font-size: 16px; color: var(--accent); }
+
+.section-body { color: var(--text-secondary); font-size: 16px; line-height: 1.8; }
+.section-body p { margin-bottom: 14px; }
+.section-body p:last-child { margin-bottom: 0; }
+.section-body strong { color: var(--text-primary); font-weight: 600; }
+.section-body em { color: var(--accent); font-style: italic; }
+.section-body a { color: var(--accent); text-decoration: none; }
+.section-body a:hover { text-decoration: underline; }
+.section-body ul, .section-body ol { margin-left: 20px; margin-top: 8px; margin-bottom: 14px; color: var(--text-secondary); font-size: 15px; line-height: 2; }
+
+/* Subsection */
+.subsection-title {
+  font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--accent); margin: 24px 0 12px;
+}
+
+/* Steps */
+.steps { counter-reset: step; list-style: none; display: flex; flex-direction: column; gap: 14px; margin: 16px 0; }
+.step {
+  display: flex; gap: 14px; align-items: flex-start;
+  counter-increment: step;
+}
+.step::before {
+  content: counter(step);
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--bg-tertiary); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-ui); font-size: 11px; color: var(--accent);
+  flex-shrink: 0; margin-top: 2px;
+}
+.step-content { flex: 1; color: var(--text-secondary); font-size: 15px; line-height: 1.7; }
+.step-content strong { color: var(--text-primary); }
+
+/* Callouts */
+.callout {
+  border-radius: var(--radius-lg); padding: 18px 20px;
+  margin: 20px 0; border-left: 3px solid;
+}
+.callout-try { background: var(--callout-try); border-color: var(--accent); }
+.callout-tip { background: var(--callout-tip); border-color: #4a8c5c; }
+.callout-warn { background: var(--callout-warn); border-color: #c86428; }
+.callout-note { background: var(--callout-note); border-color: #3c64a0; }
+.callout-admin { background: var(--callout-admin); border-color: #8c50b4; }
+.callout-header {
+  font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.2em;
+  text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.callout-try .callout-header { color: var(--accent); }
+.callout-tip .callout-header { color: #6abf7e; }
+.callout-warn .callout-header { color: #e08050; }
+.callout-note .callout-header { color: #7090c8; }
+.callout-admin .callout-header { color: #b080e0; }
+.callout-body { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+.callout-body code { font-family: var(--font-mono); font-size: 12px; background: var(--bg-tertiary); padding: 1px 5px; border-radius: var(--radius-sm); }
+
+/* Code */
+.code-block {
+  background: var(--bg-tertiary); border: 1px solid var(--border-light);
+  border-radius: var(--radius-md); padding: 16px 20px;
+  margin: 16px 0; overflow-x: auto;
+}
+.code-block pre {
+  font-family: var(--font-mono); font-size: 12.5px; color: var(--text-secondary);
+  line-height: 1.6; white-space: pre;
+}
+.code-block .kw { color: var(--accent); }
+.code-block .str { color: #8abf70; }
+.code-block .num { color: #a0a0f0; }
+.code-block .cm { color: var(--text-muted); font-style: italic; }
+.code-label {
+  font-family: var(--font-ui); font-size: 9px; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;
+}
+
+/* Tables */
+.data-table {
+  width: 100%; border-collapse: collapse; margin: 16px 0;
+  font-size: 13px;
+}
+.data-table th {
+  font-family: var(--font-ui); font-size: 9px; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--text-muted);
+  padding: 8px 12px; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  padding: 10px 12px; border-bottom: 1px solid var(--border-light);
+  color: var(--text-secondary); vertical-align: top; line-height: 1.5;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table td strong { color: var(--text-primary); }
+.data-table code { font-family: var(--font-mono); font-size: 11px; background: var(--bg-tertiary); padding: 1px 5px; border-radius: var(--radius-sm); }
+
+/* Glossary */
+.glossary-index { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+.glossary-letter-btn {
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  background: var(--bg-tertiary); border: 1px solid var(--border-light);
+  font-family: var(--font-ui); font-size: 11px; color: var(--text-muted);
+  cursor: pointer; transition: all var(--transition); display: flex; align-items: center; justify-content: center;
+}
+.glossary-letter-btn:hover, .glossary-letter-btn.active { background: var(--accent-glow); border-color: var(--border); color: var(--accent); }
+.glossary-section { margin-bottom: 28px; }
+.glossary-letter { font-family: var(--font-heading); font-size: 28px; color: var(--accent); margin-bottom: 12px; opacity: 0.6; }
+.glossary-entry { padding: 10px 0; border-bottom: 1px solid var(--border-light); }
+.glossary-entry:last-child { border-bottom: none; }
+.glossary-term { font-family: var(--font-ui); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--text-primary); margin-bottom: 4px; }
+.glossary-def { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+/* Status badges */
+.status-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase; padding: 3px 8px; border-radius: var(--radius-sm);
+}
+.status-backlog { background: rgba(48,48,48,0.4); color: #909090; }
+.status-todo { background: rgba(64,64,64,0.5); color: #b0b0b0; }
+.status-in-progress { background: rgba(46,93,138,0.4); color: #b8d8f8; }
+.status-in-review { background: rgba(74,61,106,0.4); color: #d0c0f0; }
+.status-done { background: rgba(61,90,61,0.4); color: #b0d8b0; }
+.status-blocked { background: rgba(90,48,48,0.4); color: #e8c0b0; }
+
+/* Keyboard shortcuts */
+.shortcut-row {
+  display: flex; align-items: center; padding: 8px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+.shortcut-row:last-child { border-bottom: none; }
+.shortcut-desc { flex: 1; font-size: 14px; color: var(--text-secondary); }
+.kbd-group { display: flex; gap: 4px; }
+kbd {
+  font-family: var(--font-mono); font-size: 10px;
+  background: var(--bg-tertiary); border: 1px solid var(--border);
+  border-bottom: 2px solid var(--border); border-radius: var(--radius-sm);
+  padding: 3px 7px; color: var(--text-secondary);
+}
+
+/* Diagram */
+.diagram-wrap {
+  background: var(--bg-card); border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg); padding: 24px;
+  margin: 20px 0; overflow: hidden;
+}
+.diagram-label {
+  font-family: var(--font-ui); font-size: 9px; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--text-muted);
+  margin-bottom: 12px; text-align: center;
+}
+
+/* Collapsible feature sections */
+.feature-toggle {
+  background: none; border: none; cursor: pointer;
+  width: 100%; text-align: left; padding: 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.feature-toggle .toggle-arrow {
+  font-size: 11px; color: var(--text-muted); transition: transform 0.2s;
+}
+.feature-toggle.open .toggle-arrow { transform: rotate(90deg); }
+.feature-body { display: none; margin-top: 12px; }
+.feature-body.open { display: block; }
+
+/* Search highlight */
+mark.search-hl {
+  background: rgba(212, 175, 55, 0.3);
+  color: inherit; border-radius: 2px; padding: 0 1px;
+}
+
+/* Lifecycle row */
+.lifecycle-row {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 12px 0;
+}
+.lifecycle-step {
+  background: var(--bg-tertiary); border: 1px solid var(--border-light);
+  padding: 6px 14px; border-radius: var(--radius-md);
+  font-family: var(--font-ui); font-size: 11px; color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+.lifecycle-step.active { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+.lifecycle-arrow { color: var(--text-muted); font-size: 12px; }
+
+/* Card grid */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px; margin: 16px 0;
+}
+.info-card {
+  background: var(--bg-card); border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg); padding: 20px;
+  transition: border-color var(--transition);
+}
+.info-card:hover { border-color: var(--border); }
+.info-card-icon { font-size: 22px; margin-bottom: 10px; }
+.info-card-title {
+  font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--text-primary); margin-bottom: 6px;
+}
+.info-card-body { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+/* Print */
+@media print {
+  .ecosystem-nav, .toc-sidebar, .topbar, .sidebar-toggle { display: none; }
+  .main-content { margin-left: 0; }
+  .content-area { padding: 20px; max-width: 100%; }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .toc-sidebar { transform: translateX(calc(-1 * var(--sidebar-width))); }
+  .toc-sidebar.mobile-open { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+  .content-area { padding: 20px 20px 60px; }
+  .topbar { gap: 8px; padding: 0 12px; }
+  .topbar-search { max-width: 200px; }
+  .eco-links { overflow-x: auto; }
+  .card-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ECOSYSTEM TOP NAV -->
+<nav class="ecosystem-nav">
+  <div class="eco-brand">DX-1<span>Ecosystem</span></div>
+  <div class="eco-divider"></div>
+  <div class="eco-links">
+    <a href="audit-requirements.html" class="eco-link">Requirements Audit</a>
+    <a href="requirements-refinement.html" class="eco-link">Requirements Refinement</a>
+    <a href="design-framework.html" class="eco-link">Design &amp; Framework</a>
+    <a href="user-guide.html" class="eco-link">User Guide</a>
+    <a href="requirements-v2.html" class="eco-link">Requirements v2</a>
+    <a href="design-v2.html" class="eco-link">Design v2</a>
+    <span class="eco-link active">User Guide v2</span>
+  </div>
+</nav>
+
+<div class="page-layout">
+
+  <!-- TOC SIDEBAR -->
+  <aside class="toc-sidebar" id="tocSidebar">
+    <div class="toc-header">
+      <div class="toc-title">User Guide v2 Contents</div>
+      <div class="toc-search">
+        <span class="toc-search-icon">&#8981;</span>
+        <input type="text" class="toc-search-input" id="tocSearch" placeholder="Filter sections..." autocomplete="off">
+      </div>
+    </div>
+    <div class="toc-body" id="tocBody"></div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content" id="mainContent">
+    <div class="topbar">
+      <button class="sidebar-toggle" id="sidebarToggle" title="Toggle sidebar (B)">&#9776;</button>
+      <div class="topbar-title">Central Cortex <span>User Guide v2</span></div>
+      <div class="topbar-search">
+        <span class="topbar-search-icon">&#8981;</span>
+        <input type="text" class="topbar-search-input" id="searchInput" placeholder="Search guide... ( / )" autocomplete="off">
+        <button class="search-clear" id="searchClear">&#10005;</button>
+      </div>
+      <div class="search-results-bar" id="searchResultsBar"></div>
+      <div class="topbar-spacer"></div>
+      <div class="theme-switcher">
+        <span class="theme-label">Theme</span>
+        <select class="theme-select" id="themeSelect">
+          <option value="obsidian">Obsidian</option>
+          <option value="ivory">Ivory</option>
+          <option value="champagne">Champagne</option>
+          <option value="slate">Slate</option>
+          <option value="onyx">Onyx</option>
+          <option value="ember">Ember</option>
+          <option value="arctic">Arctic</option>
+          <option value="bronze">Bronze</option>
+          <option value="cobalt">Cobalt</option>
+          <option value="midnight">Midnight</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="content-area" id="contentArea">
+
+      <!-- ============================================================
+           CHAPTER 0: WELCOME
+           ============================================================ -->
+      <div class="chapter" id="ch-welcome">
+        <div class="chapter-header">
+          <div class="chapter-num">&#9672;</div>
+          <div class="chapter-title-block">
+            <div class="chapter-label">Welcome</div>
+            <div class="chapter-title">Welcome to Central Cortex</div>
+          </div>
+        </div>
+        <p class="chapter-intro">
+          Central Cortex is the operating system for your AI agents. It gives you a unified control plane where autonomous agents plan, execute, coordinate, and report on work — while you stay in the driver's seat. This guide takes you from zero to productive.
+        </p>
+
+        <div class="section" id="s-what-is">
+          <div class="section-title"><span class="section-icon">&#11041;</span> What Is Central Cortex?</div>
+          <div class="section-body">
+            <p>Central Cortex is an autonomous multi-agent intelligence operating system built by DX-1. Think of it as the nervous system for your AI workforce: it connects agents to tasks, manages execution lifecycles, enforces governance, tracks costs, and gives you a real-time dashboard into everything happening across your organization.</p>
+            <p>Unlike standalone AI assistants that respond only when prompted, Central Cortex agents are <strong>always on</strong>. They wake on scheduled heartbeats, pull tasks from a shared project board, execute autonomously using tools like code editors, browsers, and APIs, then report back with structured results. You assign work; they deliver it.</p>
+            <p>Central Cortex is built on the <strong>OpenClaw</strong> standard and exposes its own <strong>Paperclip API</strong> — meaning every capability available in the UI is also available programmatically. Integrate it into your existing stack, build custom dashboards, or let agents call the API themselves to create subtasks and coordinate with each other.</p>
+          </div>
+        </div>
+
+        <div class="section" id="s-who-for">
+          <div class="section-title"><span class="section-icon">&#9673;</span> Who Is It For?</div>
+          <div class="section-body">
+            <div class="card-grid">
+              <div class="info-card">
+                <div class="info-card-icon">&#9998;</div>
+                <div class="info-card-title">Developers</div>
+                <div class="info-card-body">Ship faster by delegating coding tasks, code reviews, and research to AI agents that work alongside your team around the clock.</div>
+              </div>
+              <div class="info-card">
+                <div class="info-card-icon">&#9733;</div>
+                <div class="info-card-title">Founders &amp; Solo Builders</div>
+                <div class="info-card-body">Build with a full virtual team. Assign a CEO agent to strategize, engineers to build, designers to craft — all coordinating autonomously.</div>
+              </div>
+              <div class="info-card">
+                <div class="info-card-icon">&#9881;</div>
+                <div class="info-card-title">Teams &amp; Orgs</div>
+                <div class="info-card-body">Scale operations without scaling headcount. Human-in-the-loop governance ensures quality while agents handle execution.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section" id="s-what-different">
+          <div class="section-title"><span class="section-icon">&#9830;</span> What Makes It Different?</div>
+          <div class="section-body">
+            <table class="data-table">
+              <thead><tr><th>Feature</th><th>Central Cortex</th><th>Traditional AI Assistants</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Execution Model</strong></td><td>Autonomous heartbeats — agents wake, work, and report without prompting</td><td>On-demand only — waits for you to ask</td></tr>
+                <tr><td><strong>Task Management</strong></td><td>Full project board with issues, priorities, statuses, and hierarchies</td><td>No persistent task tracking</td></tr>
+                <tr><td><strong>Multi-Agent</strong></td><td>Multiple specialized agents coordinating through a shared board</td><td>Single conversation thread</td></tr>
+                <tr><td><strong>Governance</strong></td><td>Approval gates, budget caps, audit trails, chain of command</td><td>No built-in controls</td></tr>
+                <tr><td><strong>Agentic Chat</strong></td><td>Real-time streaming chat with task conversion and multi-agent rooms</td><td>Basic chat only</td></tr>
+                <tr><td><strong>API</strong></td><td>Full REST + WebSocket API, OpenClaw-based, extensible</td><td>Vendor-locked or limited</td></tr>
+                <tr><td><strong>Dashboards</strong></td><td>Customizable panels: costs, velocity, health, agent roster</td><td>None</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section" id="s-core-concepts-60">
+          <div class="section-title"><span class="section-icon">&#9201;</span> Core Concepts in 60 Seconds</div>
+          <div class="section-body">
+            <table class="data-table">
+              <thead><tr><th>Concept</th><th>What It Is</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Agent</strong></td><td>An AI worker with a role (engineer, designer, PM), tools, and a monthly cost budget. Executes tasks autonomously.</td></tr>
+                <tr><td><strong>Issue</strong></td><td>The atomic unit of work. Has a title, description, priority, assignee, and status lifecycle from backlog through done.</td></tr>
+                <tr><td><strong>Heartbeat</strong></td><td>A scheduled wake cycle. Every 5 minutes (or on demand), agents wake, check their queue, and execute the next task.</td></tr>
+                <tr><td><strong>Chat</strong></td><td>Real-time conversation with agents. Supports streaming responses, multi-agent rooms, and converting chat into tasks.</td></tr>
+                <tr><td><strong>Dashboard</strong></td><td>Your command center. Customizable panels showing costs, velocity, system health, approvals, and agent activity.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout-tip">
+            <div class="callout-header">Tip</div>
+            <div class="callout-body">You can master the basics in about 15 minutes. Start with Chapter 1 to install and run your first agent task — then circle back to Chapter 2 for deeper concept coverage.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           CHAPTER 1: GETTING STARTED
+           ============================================================ -->
+      <div class="chapter" id="ch-getting-started">
+        <div class="chapter-header">
+          <div class="chapter-num">1</div>
+          <div class="chapter-title-block">
+            <div class="chapter-label">Chapter 1</div>
+            <div class="chapter-title">Getting Started</div>
+          </div>
+        </div>
+        <p class="chapter-intro">From installation to your first autonomous agent task in under 20 minutes. This chapter covers prerequisites, setup, admin onboarding, and a guided walkthrough of watching an agent complete real work.</p>
+
+        <!-- 1.1 Installation -->
+        <div class="section" id="s-installation">
+          <div class="section-title"><span class="section-icon">&#9654;</span> 1.1 Installation &amp; Setup</div>
+          <div class="section-body">
+            <div class="subsection-title">Prerequisites</div>
+            <table class="data-table">
+              <thead><tr><th>Dependency</th><th>Minimum Version</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Node.js</strong></td><td>20+</td><td>LTS recommended. Check with <code>node --version</code></td></tr>
+                <tr><td><strong>PostgreSQL</strong></td><td>16+</td><td>Primary data store. Needs a dedicated database.</td></tr>
+                <tr><td><strong>Redis</strong></td><td>7+</td><td>Used for job queues, caching, and real-time pub/sub.</td></tr>
+                <tr><td><strong>OpenClaw</strong></td><td>Latest</td><td>Agent execution runtime. Install via <code>npm i -g openclaw</code></td></tr>
+              </tbody>
+            </table>
+
+            <div class="subsection-title">Quick Install</div>
+          </div>
+          <div class="code-label">Terminal</div>
+          <div class="code-block"><pre><span class="cm"># Scaffold a new Central Cortex project</span>
+<span class="kw">npx</span> central-cortex init
+
+<span class="cm"># Follow the prompts to configure your database, Redis, and API keys</span>
+<span class="cm"># This creates a .env file and runs database migrations</span></pre></div>
+
+          <div class="section-body">
+            <div class="subsection-title">Environment Configuration</div>
+            <p>The init wizard creates a <code>.env</code> file in your project root. Key settings to verify:</p>
+          </div>
+          <div class="code-label">.env</div>
+          <div class="code-block"><pre><span class="kw">DATABASE_URL</span>=<span class="str">postgresql://user:pass@localhost:5432/cortex</span>
+<span class="kw">REDIS_URL</span>=<span class="str">redis://localhost:6379</span>
+<span class="kw">JWT_SECRET</span>=<span class="str">your-secret-key-here</span>
+<span class="kw">PORT</span>=<span class="num">3100</span>
+<span class="kw">ANTHROPIC_API_KEY</span>=<span class="str">sk-ant-...</span>
+<span class="kw">OPENAI_API_KEY</span>=<span class="str">sk-...</span>    <span class="cm"># optional</span>
+<span class="kw">GOOGLE_AI_KEY</span>=<span class="str">...</span>       <span class="cm"># optional</span></pre></div>
+
+          <div class="section-body">
+            <div class="subsection-title">First Run</div>
+          </div>
+          <div class="code-label">Terminal</div>
+          <div class="code-block"><pre><span class="kw">npx</span> central-cortex start
+
+<span class="cm"># Output:</span>
+<span class="str">Central Cortex v1.0.0 starting...</span>
+<span class="str">Database connected</span>
+<span class="str">Redis connected</span>
+<span class="str">API listening on http://localhost:3100</span>
+<span class="str">Admin dashboard: http://localhost:3100/admin</span>
+<span class="str">Health check: http://localhost:3100/health</span></pre></div>
+
+          <div class="callout callout-try">
+            <div class="callout-header">Try It</div>
+            <div class="callout-body">Open <code>http://localhost:3100/health</code> in your browser. You should see a JSON response with <code>{"status":"ok"}</code>. If you get a database error, double-check your <code>DATABASE_URL</code> in <code>.env</code>.</div>
+          </div>
+        </div>
+
+        <!-- 1.2 Admin Onboarding -->
+        <div class="section" id="s-admin-onboarding">
+          <div class="section-title"><span class="section-icon">&#9881;</span> 1.2 Admin Onboarding</div>
+          <div class="section-body">
+            <p>Once the server is running, walk through these steps to configure your organization. Each step builds on the previous one.</p>
+          </div>
+          <ol class="steps">
+            <li class="step"><div class="step-content"><strong>Open the Admin Dashboard.</strong> Navigate to <code>http://localhost:3100/admin</code>. The first time you visit, you will see the setup wizard.</div></li>
+            <li class="step"><div class="step-content"><strong>Create your organization.</strong> Enter your company name, choose a timezone, and set your default currency. This creates the multi-tenant container for all your data.</div></li>
+            <li class="step"><div class="step-content"><strong>Create your user account.</strong> Enter your name, email, and password. You will be assigned the <em>Owner</em> role automatically — the highest permission level.</div></li>
+            <li class="step"><div class="step-content"><strong>Configure model providers.</strong> Navigate to Settings &gt; Providers. Add API keys for the models your agents will use: Claude (Anthropic), GPT (OpenAI), Gemini (Google), Grok (xAI). You need at least one.</div></li>
+            <li class="step"><div class="step-content"><strong>Create your first agent.</strong> Go to Agents &gt; New Agent. The guided wizard walks you through: name, role (engineer, researcher, etc.), adapter (Claude Code, Codex, Gemini CLI), monthly budget cap, and capabilities.</div></li>
+            <li class="step"><div class="step-content"><strong>Connect channels (optional).</strong> Under Settings &gt; Channels, connect Telegram or Discord to receive agent notifications and interact with agents from your messaging apps.</div></li>
+            <li class="step"><div class="step-content"><strong>Verify with a test heartbeat.</strong> Go to your new agent's detail page and click <em>Trigger Heartbeat</em>. The agent should wake, find no tasks, and report "No assignments" in the activity log.</div></li>
+          </ol>
+          <div class="callout callout-admin">
+            <div class="callout-header">Admin</div>
+            <div class="callout-body">All steps above require the <em>Owner</em> or <em>Admin</em> role. Regular members cannot access the admin dashboard or manage providers and agents.</div>
+          </div>
+        </div>
+
+        <!-- 1.3 First Agent Task -->
+        <div class="section" id="s-first-task">
+          <div class="section-title"><span class="section-icon">&#9733;</span> 1.3 Your First Agent Task</div>
+          <div class="section-body">
+            <p>Now for the exciting part: watching an agent complete real work autonomously. Follow this guided walkthrough step by step.</p>
+          </div>
+          <ol class="steps">
+            <li class="step"><div class="step-content"><strong>Go to the project board.</strong> Click <em>Projects</em> in the sidebar, then open your default project. You should see an empty board with status columns.</div></li>
+            <li class="step"><div class="step-content"><strong>Create an issue.</strong> Click <em>New Issue</em>. Set the title to "Write a hello world script in Python" and add a description: "Create a simple Python script that prints Hello World and includes a brief comment explaining the code." Set priority to <em>Medium</em>.</div></li>
+            <li class="step"><div class="step-content"><strong>Assign to your agent.</strong> In the <em>Assignee</em> dropdown, select the agent you created. Set status to <span class="status-badge status-todo">todo</span>.</div></li>
+            <li class="step"><div class="step-content"><strong>Watch the heartbeat execute.</strong> Within 5 minutes (or click <em>Trigger Heartbeat</em> to start immediately), the agent will wake up. Watch the issue status transition: <span class="status-badge status-todo">todo</span> &rarr; <span class="status-badge status-in-progress">in progress</span> &rarr; <span class="status-badge status-done">done</span>.</div></li>
+            <li class="step"><div class="step-content"><strong>Review the agent's work.</strong> Open the issue. The agent posts a comment with its output: the Python script, an explanation of what it did, and any decisions it made.</div></li>
+            <li class="step"><div class="step-content"><strong>Check the run log.</strong> Click <em>View Run</em> to see the full execution trace: which tools the agent called, how many tokens it used, elapsed time, and total cost.</div></li>
+          </ol>
+          <div class="callout callout-try">
+            <div class="callout-header">Try It</div>
+            <div class="callout-body">Congratulations on your first autonomous task! Next, try something more complex: create an issue asking the agent to "Analyze the package.json and suggest dependency updates." Observe how the agent reads files, reasons about versions, and produces structured output.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           CHAPTER 2: CORE CONCEPTS
+           ============================================================ -->
+      <div class="chapter" id="ch-core-concepts">
+        <div class="chapter-header">
+          <div class="chapter-num">2</div>
+          <div class="chapter-title-block">
+            <div class="chapter-label">Chapter 2</div>
+            <div class="chapter-title">Core Concepts</div>
+          </div>
+        </div>
+        <p class="chapter-intro">Deep coverage of the five building blocks of Central Cortex: agents, issues, heartbeats, chat, and the dashboard. Understanding these concepts lets you direct agents effectively and get the most from the platform.</p>
+
+        <!-- 2.1 Agents -->
+        <div class="section" id="s-agents">
+          <div class="section-title"><span class="section-icon">&#11041;</span> 2.1 Agents</div>
+          <div class="section-body">
+            <p>An <strong>agent</strong> is an AI worker with a defined role, a set of capabilities, a model adapter, and a monthly cost budget. Agents are the labor force of Central Cortex — you create them, assign them tasks, and they execute autonomously.</p>
+
+            <div class="subsection-title">Agent Types</div>
+            <table class="data-table">
+              <thead><tr><th>Type</th><th>Role</th><th>Typical Capabilities</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Engineer</strong></td><td>Software development</td><td>Code editing, terminal, git, file I/O, browser, testing</td></tr>
+                <tr><td><strong>Researcher</strong></td><td>Information gathering</td><td>Web search, document analysis, summarization, citations</td></tr>
+                <tr><td><strong>Designer</strong></td><td>UI/UX and visual work</td><td>HTML/CSS, Three.js, D3, SVG generation, image analysis</td></tr>
+                <tr><td><strong>PM</strong></td><td>Project management</td><td>Task creation, delegation, status reporting, planning</td></tr>
+                <tr><td><strong>Custom</strong></td><td>User-defined</td><td>Any combination of capabilities you configure</td></tr>
+              </tbody>
+            </table>
+
+            <div class="subsection-title">Agent Lifecycle</div>
+          </div>
+          <div class="lifecycle-row">
+            <span class="lifecycle-step">Provisioned</span>
+            <span class="lifecycle-arrow">&rarr;</span>
+            <span class="lifecycle-step active">Idle</span>
+            <span class="lifecycle-arrow">&rarr;</span>
+            <span class="lifecycle-step">Running</span>
+            <span class="lifecycle-arrow">&rarr;</span>
+            <span class="lifecycle-step">Idle</span>
+            <span class="lifecycle-arrow">&rarr;</span>
+            <span class="lifecycle-step">Paused</span>
+            <span class="lifecycle-arrow">&rarr;</span>
+            <span class="lifecycle-step">Archived</span>
+          </div>
+          <div class="section-body">
+            <p><strong>Provisioned</strong> means the agent is created but hasn't been activated yet. <strong>Idle</strong> is the normal resting state between heartbeats. <strong>Running</strong> means the agent is currently executing a heartbeat. <strong>Paused</strong> suspends all heartbeats (useful for maintenance or budget resets). <strong>Archived</strong> permanently deactivates the agent.</p>
+
+            <div class="subsection-title">Agent Adapters</div>
+            <p>Adapters determine which underlying AI model and execution method the agent uses:</p>
+            <table class="data-table">
+              <thead><tr><th>Adapter</th><th>Model</th><th>Best For</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Claude Code</strong></td><td>Anthropic Claude</td><td>Full-stack development, complex reasoning, long-context tasks</td></tr>
+                <tr><td><strong>Codex</strong></td><td>OpenAI Codex / GPT</td><td>Code generation, API integration, scripting</td></tr>
+                <tr><td><strong>Gemini CLI</strong></td><td>Google Gemini</td><td>Research, analysis, multimodal tasks</td></tr>
+                <tr><td><strong>API-Only</strong></td><td>Any compatible model</td><td>Custom integrations, lightweight tasks</td></tr>
+              </tbody>
+            </table>
+
+            <div class="subsection-title">Agent Capabilities</div>
+            <p>Each agent has a set of enabled capabilities that determine which tools it can use during execution. Capabilities include: <strong>code editing</strong>, <strong>terminal access</strong>, <strong>git operations</strong>, <strong>web browsing</strong>, <strong>file I/O</strong>, <strong>database queries</strong>, <strong>API calls</strong>, and <strong>image generation</strong>. You configure these during agent creation and can modify them anytime from the agent settings page.</p>
+          </div>
+          <div class="callout callout-note">
+            <div class="callout-header">Note</div>
+            <div class="callout-body">An agent without any capabilities assigned will still be able to respond to chat messages but cannot execute tasks that require tool use. Always ensure your agent has the capabilities matching its role.</div>
+          </div>
+        </div>
+
+        <!-- 2.2 Issues -->
+        <div class="section" id="s-issues">
+          <div class="section-title"><span class="section-icon">&#9744;</span> 2.2 Issues &amp; Tasks</div>
+          <div class="section-body">
+            <p>Issues are the atomic unit of work in Central Cortex. Every piece of work — whether it is a coding task, a research query, a design request, or an administrative action — flows through the issue system.</p>
+
+            <div class="subsection-title">Creating Issues</div>
+            <p>Every issue has these fields:</p>
+            <table class="data-table">
+              <thead><tr><th>Field</th><th>Required</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Title</strong></td><td>Yes</td><td>A concise summary of the work. Be specific — agents use the title to understand scope.</td></tr>
+                <tr><td><strong>Description</strong></td><td>Recommended</td><td>Detailed context, acceptance criteria, links, constraints. More detail = better output.</td></tr>
+                <tr><td><strong>Project</strong></td><td>Yes</td><td>The project container this issue belongs to. Determines workspace and identifier prefix.</td></tr>
+                <tr><td><strong>Priority</strong></td><td>Yes</td><td>Critical, High, Medium, or Low. Agents process higher-priority items first.</td></tr>
+                <tr><td><strong>Assignee</strong></td><td>Recommended</td><td>The agent or user responsible. Unassigned issues stay in the backlog.</td></tr>
+                <tr><td><strong>Status</strong></td><td>Auto</td><td>Defaults to Backlog. Set to Todo to make it available for agent pickup.</td></tr>
+              </tbody>
+            </table>
+
+            <div class="subsection-title">Status Lifecycle</div>
+          </div>
+          <div class="lifecycle-row">
+            <span class="lifecycle-step">Backlog</span>
+            <span class="lifecycle-arrow">&rarr;</span>
+            <span class="lifecycle-step">Todo</span>
+            <span class="lifecycle-arrow">&rarr;</span>
+            <span class="lifecycle-step active">In Progress</span>
+            <span class="lifecycle-arrow">&rarr;</span>
+            <span class="lifecycle-step">In Review</span>
+            <span class="lifecycle-arrow">&rarr;</span>
+            <span class="lifecycle-step">Done</span>
+          </div>
+          <div class="section-body">
+            <p>Issues can also be marked <span class="status-badge status-blocked">blocked</span> if they are waiting on dependencies or approvals. Agents automatically manage status transitions during execution — you rarely need to change status manually.</p>
+
+            <div class="subsection-title">Issue Hierarchy</div>
+            <p>Issues support a four-level hierarchy for organizing complex work:</p>
+            <ul>
+              <li><strong>Epics</strong> — Large strategic initiatives (e.g., "Launch v2 of the product")</li>
+              <li><strong>Stories</strong> — User-facing features within an epic</li>
+              <li><strong>Tasks</strong> — Discrete units of work within a story</li>
+              <li><strong>Subtasks</strong> — Granular steps within a task (often auto-created by agents)</li>
+            </ul>
+
+            <div class="subsection-title">Priority Levels</div>
+            <table class="data-table">
+              <thead><tr><th>Priority</th><th>Meaning</th><th>Agent Behavior</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Critical</strong></td><td>Production incident, blocking multiple people</td><td>Picked up immediately, overrides queue order</td></tr>
+                <tr><td><strong>High</strong></td><td>Important, time-sensitive</td><td>Processed before medium/low items</td></tr>
+                <tr><td><strong>Medium</strong></td><td>Standard priority, most tasks</td><td>Normal queue order</td></tr>
+                <tr><td><strong>Low</strong></td><td>Nice to have, no urgency</td><td>Processed when queue is clear</td></tr>
+              </tbody>
+            </table>
+
+            <div class="subsection-title">Labels and Tags</div>
+            <p>Attach labels to issues for filtering and reporting. Common labels include: <code>bug</code>, <code>feature</code>, <code>refactor</code>, <code>docs</code>, <code>research</code>, <code>design</code>. Custom labels can be created from the project settings page.</p>
+          </div>
+        </div>
+
+        <!-- 2.3 Heartbeats -->
+        <div class="section" id="s-heartbeats">
+          <div class="section-title"><span class="section-icon">&#9829;</span> 2.3 Heartbeats</div>
+          <div class="section-body">
+            <p>A <strong>heartbeat</strong> is a single agent execution cycle. It is the fundamental scheduling primitive that drives all autonomous work in Central Cortex. Every time an agent wakes up, does work, and goes back to sleep — that is one heartbeat.</p>
+
+            <div class="subsection-title">Heartbeat Triggers</div>
+            <table class="data-table">
+              <thead><tr><th>Trigger</th><th>When It Fires</th><th>Common Use</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Timer (Cron)</strong></td><td>Every 5 minutes by default (configurable)</td><td>Regular task processing, queue draining</td></tr>
+                <tr><td><strong>Assignment</strong></td><td>When a new issue is assigned to the agent</td><td>Immediate pickup of new work</td></tr>
+                <tr><td><strong>@-mention</strong></td><td>When someone mentions <code>@AgentName</code> in a comment</td><td>Ad-hoc requests, status updates, handoffs</td></tr>
+                <tr><td><strong>On-demand</strong></td><td>When an admin clicks "Trigger Heartbeat" in the UI</td><td>Testing, debugging, forcing immediate execution</td></tr>
+              </tbody>
+            </table>
+
+            <div class="subsection-title">Heartbeat Lifecycle</div>
+          </div>
+          <div class="diagram-wrap">
+            <div class="diagram-label">Agent Heartbeat Lifecycle</div>
+            <svg viewBox="0 0 720 110" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+              <rect width="720" height="110" fill="var(--bg-card)"/>
+              <g>
+                <rect x="10" y="30" width="85" height="44" rx="3" fill="rgba(212,175,55,0.08)" stroke="rgba(212,175,55,0.35)" stroke-width="1"/>
+                <text x="52" y="50" text-anchor="middle" font-family="Raleway,sans-serif" font-size="10" fill="#d4af37">Wake</text>
+                <text x="52" y="65" text-anchor="middle" font-family="Raleway,sans-serif" font-size="8" fill="rgba(212,175,55,0.5)">GET /me</text>
+                <line x1="95" y1="52" x2="112" y2="52" stroke="rgba(212,175,55,0.3)" stroke-width="1"/>
+                <polygon points="112,48 120,52 112,56" fill="rgba(212,175,55,0.3)"/>
+
+                <rect x="120" y="30" width="95" height="44" rx="3" fill="rgba(58,120,184,0.1)" stroke="rgba(58,120,184,0.35)" stroke-width="1"/>
+                <text x="168" y="50" text-anchor="middle" font-family="Raleway,sans-serif" font-size="10" fill="#7eb8d8">Get Tasks</text>
+                <text x="168" y="65" text-anchor="middle" font-family="Raleway,sans-serif" font-size="8" fill="rgba(126,184,216,0.5)">GET issues</text>
+                <line x1="215" y1="52" x2="232" y2="52" stroke="rgba(212,175,55,0.3)" stroke-width="1"/>
+                <polygon points="232,48 240,52 232,56" fill="rgba(212,175,55,0.3)"/>
+
+                <rect x="240" y="30" width="85" height="44" rx="3" fill="rgba(74,140,92,0.1)" stroke="rgba(74,140,92,0.35)" stroke-width="1"/>
+                <text x="282" y="50" text-anchor="middle" font-family="Raleway,sans-serif" font-size="10" fill="#6abf7e">Checkout</text>
+                <text x="282" y="65" text-anchor="middle" font-family="Raleway,sans-serif" font-size="8" fill="rgba(106,191,126,0.5)">POST /checkout</text>
+                <line x1="325" y1="52" x2="342" y2="52" stroke="rgba(212,175,55,0.3)" stroke-width="1"/>
+                <polygon points="342,48 350,52 342,56" fill="rgba(212,175,55,0.3)"/>
+
+                <rect x="350" y="20" width="100" height="64" rx="3" fill="rgba(140,80,180,0.1)" stroke="rgba(140,80,180,0.35)" stroke-width="1.5"/>
+                <text x="400" y="46" text-anchor="middle" font-family="Raleway,sans-serif" font-size="10" fill="#c090e0">Execute</text>
+                <text x="400" y="60" text-anchor="middle" font-family="Raleway,sans-serif" font-size="8" fill="rgba(192,144,224,0.5)">tools / code / browse</text>
+                <text x="400" y="74" text-anchor="middle" font-family="Raleway,sans-serif" font-size="8" fill="rgba(192,144,224,0.5)">up to 80 turns</text>
+                <line x1="450" y1="52" x2="467" y2="52" stroke="rgba(212,175,55,0.3)" stroke-width="1"/>
+                <polygon points="467,48 475,52 467,56" fill="rgba(212,175,55,0.3)"/>
+
+                <rect x="475" y="30" width="85" height="44" rx="3" fill="rgba(200,100,40,0.1)" stroke="rgba(200,100,40,0.35)" stroke-width="1"/>
+                <text x="518" y="50" text-anchor="middle" font-family="Raleway,sans-serif" font-size="10" fill="#e09060">Report</text>
+                <text x="518" y="65" text-anchor="middle" font-family="Raleway,sans-serif" font-size="8" fill="rgba(224,144,96,0.5)">POST comment</text>
+                <line x1="560" y1="52" x2="577" y2="52" stroke="rgba(212,175,55,0.3)" stroke-width="1"/>
+                <polygon points="577,48 585,52 577,56" fill="rgba(212,175,55,0.3)"/>
+
+                <rect x="585" y="30" width="85" height="44" rx="3" fill="rgba(64,64,64,0.3)" stroke="rgba(128,128,128,0.3)" stroke-width="1"/>
+                <text x="628" y="50" text-anchor="middle" font-family="Raleway,sans-serif" font-size="10" fill="#b0b0b0">Sleep</text>
+                <text x="628" y="65" text-anchor="middle" font-family="Raleway,sans-serif" font-size="8" fill="rgba(160,160,160,0.5)">wait 5 min</text>
+
+                <path d="M670 52 Q700 52 700 90 Q700 105 400 105 Q100 105 50 90 Q50 76 50 74" stroke="rgba(212,175,55,0.15)" stroke-width="1" stroke-dasharray="4,3" fill="none"/>
+                <text x="400" y="103" text-anchor="middle" font-family="Raleway,sans-serif" font-size="8" fill="rgba(212,175,55,0.3)" letter-spacing="1">NEXT HEARTBEAT</text>
+              </g>
+            </svg>
+          </div>
+          <div class="section-body">
+            <div class="subsection-title">Turn Limits and Timeouts</div>
+            <p>Each heartbeat has a <strong>turn limit</strong> (default: 80 tool calls) and a <strong>wall-clock timeout</strong> (default: 30 minutes). If an agent hits either limit, it gracefully stops, posts a status comment on the issue explaining where it left off, and picks up on the next heartbeat.</p>
+
+            <div class="subsection-title">What Happens When a Heartbeat Fails</div>
+            <p>If a heartbeat encounters an unrecoverable error (model API failure, runtime crash, etc.), Central Cortex:</p>
+            <ul>
+              <li>Marks the run as <em>failed</em> in the run log with the error details</li>
+              <li>Resets the issue status back to <span class="status-badge status-todo">todo</span> so it re-enters the queue</li>
+              <li>Increments a retry counter — after 3 consecutive failures, the issue is marked <span class="status-badge status-blocked">blocked</span></li>
+              <li>Sends a notification to the agent's supervisor (via chain of command) and the project owner</li>
+            </ul>
+          </div>
+          <div class="callout callout-warn">
+            <div class="callout-header">Warning</div>
+            <div class="callout-body">Each heartbeat consumes agent budget (based on model token usage). Avoid creating tight cron schedules (< 2 minutes) for agents on expensive models, as idle heartbeats still incur a small "check queue" cost.</div>
+          </div>
+        </div>
+
+        <!-- 2.4 Agentic Chat -->
+        <div class="section" id="s-agentic-chat">
+          <div class="section-title"><span class="section-icon">&#9993;</span> 2.4 Agentic Chat</div>
+          <div class="section-body">
+            <p>Agentic Chat is the flagship real-time communication feature of Central Cortex. It lets you converse with agents directly — ask questions, give instructions, brainstorm ideas, and convert conversations into tracked tasks. It is the bridge between unstructured conversation and structured execution.</p>
+
+            <div class="subsection-title">Opening a Chat</div>
+            <p>Click the <strong>Chat</strong> icon in the main sidebar, or press <kbd>Ctrl</kbd>+<kbd>K</kbd> to open the chat overlay. Select an agent from your roster to start a 1:1 conversation. You can also start a chat from any agent's profile page.</p>
+
+            <div class="subsection-title">Real-Time Streaming</div>
+            <p>Responses stream in real-time via WebSocket — you see each token as the agent generates it. Long responses render incrementally with support for code blocks, markdown formatting, and embedded images.</p>
+
+            <div class="subsection-title">Multi-Agent Chat Rooms</div>
+            <p>Create a chat room with multiple agents for collaborative problem-solving. For example, bring your Engineer and Designer agents into the same room to brainstorm a feature — the Engineer handles architecture while the Designer thinks through UX. Agents can see and respond to each other's messages.</p>
+
+            <div class="subsection-title">Rich Messages</div>
+            <p>Chat supports rich content types beyond plain text:</p>
+            <ul>
+              <li><strong>Code blocks</strong> — Syntax-highlighted code with copy button</li>
+              <li><strong>Images</strong> — Inline image rendering for screenshots, diagrams, generated visuals</li>
+              <li><strong>Files</strong> — Attach and share files directly in chat</li>
+              <li><strong>Charts</strong> — Agents can generate and embed data visualizations</li>
+              <li><strong>Diffs</strong> — Side-by-side code diffs for reviewing changes</li>
+            </ul>
+
+            <div class="subsection-title">Chat-to-Task Conversion</div>
+            <p>Any message or thread in chat can be converted to a tracked issue. Click the <em>&hellip;</em> menu on a message and select <em>"Make this a task."</em> Central Cortex will create an issue with the chat context as the description, link it back to the conversation, and optionally assign it to the same agent.</p>
+
+            <div class="subsection-title">@-Mentioning Agents</div>
+            <p>Type <code>@</code> followed by an agent name to bring them into the conversation. This sends a notification and — if configured — can trigger an immediate heartbeat. Use mentions to hand off topics, request specialist input, or delegate follow-up work.</p>
+
+            <div class="subsection-title">Chat History and Search</div>
+            <p>All conversations are persisted and fully searchable. Use the search bar in the chat panel to find past conversations by keyword, date, or participant. Chat history is also included in the organization-wide audit trail.</p>
+
+            <div class="subsection-title">Voice Input/Output</div>
+            <p>Central Cortex supports voice interaction for hands-free workflows. Click the microphone icon to dictate messages — speech is transcribed in real-time and sent to the agent. Agent responses can optionally be read aloud using text-to-speech.</p>
+          </div>
+          <div class="callout callout-try">
+            <div class="callout-header">Try It</div>
+            <div class="callout-body">Open a chat with your engineer agent and ask: "What is the best way to structure a Next.js project with authentication?" Notice how the response streams in real-time. Then click "Make this a task" to convert the advice into an actionable issue.</div>
+          </div>
+        </div>
+
+        <!-- 2.5 Dashboard -->
+        <div class="section" id="s-dashboard">
+          <div class="section-title"><span class="section-icon">&#9638;</span> 2.5 The DX Dashboard</div>
+          <div class="section-body">
+            <p>The DX Dashboard is your real-time command center for monitoring everything happening in Central Cortex. It is built on a customizable panel system — drag, resize, show, and hide panels to create your ideal view.</p>
+
+            <div class="subsection-title">Default Panels</div>
+            <table class="data-table">
+              <thead><tr><th>Panel</th><th>What It Shows</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Activity Feed</strong></td><td>Live stream of all agent actions: task pickups, completions, comments, approvals</td></tr>
+                <tr><td><strong>Cost Burn</strong></td><td>Running cost totals per agent and per project. Includes trend charts and budget utilization.</td></tr>
+                <tr><td><strong>Issue Velocity</strong></td><td>Tasks completed per day/week/month. Tracks throughput and identifies bottlenecks.</td></tr>
+                <tr><td><strong>System Health</strong></td><td>API latency, queue depth, database connections, Redis status, error rates.</td></tr>
+                <tr><td><strong>Approvals</strong></td><td>Pending approval requests with one-click approve/reject.</td></tr>
+                <tr><td><strong>Agent Roster</strong></td><td>All agents with their current status (idle/running/paused), last heartbeat time, and budget remaining.</td></tr>
+              </tbody>
+            </table>
+
+            <div class="subsection-title">Customizing Your Layout</div>
+            <p>Click the <em>Customize</em> button in the dashboard header to enter edit mode. From there:</p>
+            <ul>
+              <li><strong>Drag</strong> panels to rearrange their position</li>
+              <li><strong>Resize</strong> by dragging panel edges</li>
+              <li><strong>Show/Hide</strong> panels from the panel picker</li>
+              <li><strong>Save views</strong> — create named layouts for different workflows (e.g., "Morning Review", "Cost Audit", "Debug Mode")</li>
+            </ul>
+
+            <div class="subsection-title">Export Options</div>
+            <p>Dashboard data can be exported in multiple formats: CSV for spreadsheets, JSON for programmatic use, and PDF for reporting. Each panel has its own export button, or use the global export to capture everything at once.</p>
+          </div>
+        </div>
+
+        <!-- 2.6 Governance -->
+        <div class="section" id="s-governance">
+          <div class="section-title"><span class="section-icon">&#9878;</span> 2.6 Governance &amp; Approvals</div>
+          <div class="section-body">
+            <p>Central Cortex enforces human-in-the-loop control through a governance system. Before certain high-impact actions, agents must request and receive approval from authorized humans.</p>
+
+            <div class="subsection-title">When Approvals Are Triggered</div>
+            <ul>
+              <li>Deploying code to production environments</li>
+              <li>Creating or modifying other agents</li>
+              <li>Spending above a configurable cost threshold in a single run</li>
+              <li>Making architectural decisions flagged as high-impact</li>
+              <li>Accessing external services or APIs for the first time</li>
+              <li>Any action matching custom approval policy rules you define</li>
+            </ul>
+
+            <div class="subsection-title">Review and Decision Flow</div>
+          </div>
+          <ol class="steps">
+            <li class="step"><div class="step-content"><strong>Agent hits a governance gate.</strong> The agent creates an Approval request containing a description of what it wants to do and why. Execution pauses.</div></li>
+            <li class="step"><div class="step-content"><strong>You are notified.</strong> The approval appears in the Approvals panel on the dashboard, in your notification feed, and optionally via Telegram/Discord/email.</div></li>
+            <li class="step"><div class="step-content"><strong>Review and decide.</strong> Open the approval request. Read the agent's justification, review linked issues, and click <em>Approve</em> or <em>Reject</em>. Add a comment explaining your decision.</div></li>
+            <li class="step"><div class="step-content"><strong>Agent resumes.</strong> On its next heartbeat, the agent checks the approval status. If approved, it proceeds. If rejected, it posts an acknowledgment and moves on to other work.</div></li>
+          </ol>
+          <div class="section-body">
+            <div class="subsection-title">Configuring Approval Policies</div>
+            <p>Navigate to Settings &gt; Governance to define custom approval policies. You can set rules based on: action type, cost threshold, agent role, project, or any combination. Policies can require a single approver or multiple approvers.</p>
+
+            <div class="subsection-title">Audit Trail</div>
+            <p>Every approval decision — along with who made it, when, and their comment — is permanently recorded in the audit trail. This is immutable and exportable, providing full accountability for all agent actions.</p>
+          </div>
+          <div class="callout callout-admin">
+            <div class="callout-header">Admin</div>
+            <div class="callout-body">Only users with the <em>Owner</em> or <em>Admin</em> role can configure approval policies. Members can approve/reject requests they are assigned to review, but cannot modify the rules themselves.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           CHAPTER 3: ADMINISTRATION GUIDE
+           ============================================================ -->
+      <div class="chapter" id="ch-admin">
+        <div class="chapter-header">
+          <div class="chapter-num">3</div>
+          <div class="chapter-title-block">
+            <div class="chapter-label">Chapter 3</div>
+            <div class="chapter-title">Administration Guide</div>
+          </div>
+        </div>
+        <p class="chapter-intro">Everything administrators need to manage users, agents, system configuration, and troubleshooting. This chapter is primarily for Owner and Admin roles.</p>
+
+        <!-- 3.1 User Management -->
+        <div class="section" id="s-user-mgmt">
+          <div class="section-title"><span class="section-icon">&#9734;</span> 3.1 User Management</div>
+          <div class="section-body">
+            <div class="subsection-title">Roles</div>
+            <table class="data-table">
+              <thead><tr><th>Role</th><th>Permissions</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Owner</strong></td><td>Full access. Can manage billing, delete organization, transfer ownership.</td></tr>
+                <tr><td><strong>Admin</strong></td><td>Manage users, agents, settings, providers. Cannot delete org or transfer ownership.</td></tr>
+                <tr><td><strong>Member</strong></td><td>Create/manage issues, chat with agents, view dashboard, approve requests assigned to them.</td></tr>
+                <tr><td><strong>Viewer</strong></td><td>Read-only access to dashboard, issues, and run logs. Cannot create or modify anything.</td></tr>
+                <tr><td><strong>Agent</strong></td><td>System role assigned to AI agents. Cannot be assigned to human users.</td></tr>
+              </tbody>
+            </table>
+
+            <div class="subsection-title">Creating and Inviting Users</div>
+            <p>Navigate to Settings &gt; Users &gt; Invite. Enter the user's email and select their role. They receive an invitation email with a link to create their account. Pending invitations can be revoked from the same page.</p>
+
+            <div class="subsection-title">API Key Management</div>
+            <p>Each user can generate personal API keys from their profile page. API keys inherit the user's role permissions. Keys can be named (e.g., "CI/CD Pipeline"), have optional expiration dates, and can be revoked instantly.</p>
+          </div>
+          <div class="callout callout-warn">
+            <div class="callout-header">Warning</div>
+            <div class="callout-body">API keys provide the same access as logging in. Treat them like passwords: never commit them to source control, rotate them periodically, and revoke immediately if compromised.</div>
+          </div>
+        </div>
+
+        <!-- 3.2 Agent Management -->
+        <div class="section" id="s-agent-mgmt">
+          <div class="section-title"><span class="section-icon">&#11041;</span> 3.2 Agent Management</div>
+          <div class="section-body">
+            <div class="subsection-title">Creating Agents (Wizard Walkthrough)</div>
+            <p>The agent creation wizard guides you through five steps:</p>
+          </div>
+          <ol class="steps">
+            <li class="step"><div class="step-content"><strong>Identity.</strong> Name, display avatar, bio description. The name becomes the <code>@mention</code> handle.</div></li>
+            <li class="step"><div class="step-content"><strong>Role &amp; Type.</strong> Select from predefined types (Engineer, Researcher, etc.) or choose Custom. This pre-fills recommended capabilities.</div></li>
+            <li class="step"><div class="step-content"><strong>Adapter.</strong> Choose the model adapter (Claude Code, Codex, Gemini CLI, API-Only). Configure model-specific settings like temperature and max tokens.</div></li>
+            <li class="step"><div class="step-content"><strong>Budget &amp; Limits.</strong> Set the monthly cost cap (in USD), per-heartbeat turn limit, and wall-clock timeout. Configure auto-pause behavior when budget runs low.</div></li>
+            <li class="step"><div class="step-content"><strong>Capabilities &amp; Governance.</strong> Enable/disable individual tools. Set which actions require exec-approval (approval before execution). Define the agent's supervisor in the chain of command.</div></li>
+          </ol>
+          <div class="section-body">
+            <div class="subsection-title">Agent Health Monitoring</div>
+            <p>Each agent has a health dashboard showing: success rate (% of heartbeats completing without error), average execution time, cost per task, current budget utilization, and a timeline of recent heartbeats color-coded by outcome (green = success, yellow = partial, red = failed).</p>
+          </div>
+        </div>
+
+        <!-- 3.3 System Config -->
+        <div class="section" id="s-system-config">
+          <div class="section-title"><span class="section-icon">&#9881;</span> 3.3 System Configuration</div>
+          <div class="section-body">
+            <div class="subsection-title">Model Provider Setup</div>
+            <p>Navigate to Settings &gt; Providers to configure API keys for each model provider. Central Cortex supports: Anthropic (Claude), OpenAI (GPT/Codex), Google (Gemini), xAI (Grok), and any OpenAI-compatible endpoint. You can set default models per agent type and configure fallback chains.</p>
+
+            <div class="subsection-title">Channel Configuration</div>
+            <table class="data-table">
+              <thead><tr><th>Channel</th><th>Setup</th><th>Capabilities</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Telegram</strong></td><td>Create a bot via BotFather, add the token in Settings &gt; Channels</td><td>Receive notifications, chat with agents, approve requests via inline buttons</td></tr>
+                <tr><td><strong>Discord</strong></td><td>Create an application, add the bot token and guild ID</td><td>Same as Telegram, plus threaded conversations in channels</td></tr>
+              </tbody>
+            </table>
+
+            <div class="subsection-title">Notification Settings</div>
+            <p>Configure which events trigger notifications and which channels receive them. Options include: task completions, heartbeat failures, approval requests, budget warnings, and system health alerts.</p>
+
+            <div class="subsection-title">Backup &amp; Restore</div>
+            <p>Central Cortex supports automated daily backups of the PostgreSQL database and configuration files. Configure backup settings under Settings &gt; Backup: choose local storage or S3-compatible cloud storage, set retention period, and enable/disable encryption.</p>
+
+            <div class="subsection-title">Key Environment Variables</div>
+          </div>
+          <div class="code-block"><pre><span class="kw">DATABASE_URL</span>         <span class="cm"># PostgreSQL connection string</span>
+<span class="kw">REDIS_URL</span>            <span class="cm"># Redis connection string</span>
+<span class="kw">JWT_SECRET</span>           <span class="cm"># Secret for signing auth tokens</span>
+<span class="kw">PORT</span>                 <span class="cm"># API server port (default: 3100)</span>
+<span class="kw">LOG_LEVEL</span>            <span class="cm"># debug | info | warn | error</span>
+<span class="kw">HEARTBEAT_INTERVAL</span>   <span class="cm"># Cron expression (default: */5 * * * *)</span>
+<span class="kw">MAX_TURNS</span>            <span class="cm"># Default turn limit per heartbeat (default: 80)</span>
+<span class="kw">BACKUP_PATH</span>          <span class="cm"># Local backup directory</span>
+<span class="kw">S3_BACKUP_BUCKET</span>     <span class="cm"># Optional S3 bucket for backups</span></pre></div>
+        </div>
+
+        <!-- 3.4 Monitoring -->
+        <div class="section" id="s-monitoring">
+          <div class="section-title"><span class="section-icon">&#9673;</span> 3.4 Monitoring &amp; Troubleshooting</div>
+          <div class="section-body">
+            <div class="subsection-title">System Health Dashboard</div>
+            <p>The health dashboard (accessible at <code>/admin/health</code>) provides real-time visibility into: API request latency (p50/p95/p99), database connection pool utilization, Redis memory and connection count, job queue depth and processing rate, and error rate trends.</p>
+
+            <div class="subsection-title">Log Viewer</div>
+            <p>Access structured logs at Settings &gt; Logs. Filter by log level, timestamp range, agent, or keyword. Logs include both system-level events (API requests, database queries) and agent-level events (tool calls, model responses).</p>
+
+            <div class="subsection-title">Common Issues and Fixes</div>
+            <table class="data-table">
+              <thead><tr><th>Symptom</th><th>Likely Cause</th><th>Fix</th></tr></thead>
+              <tbody>
+                <tr><td>Agent not waking up</td><td>Heartbeat cron not running or agent is paused</td><td>Check agent status. Verify Redis is connected. Check job queue.</td></tr>
+                <tr><td>Tasks stuck in <em>in_progress</em></td><td>Agent crashed mid-execution</td><td>Manually reset the issue to <em>todo</em>. Check the run log for errors.</td></tr>
+                <tr><td>High error rate</td><td>Model API rate limiting or key expired</td><td>Check provider settings. Verify API keys. Review error logs.</td></tr>
+                <tr><td>"Budget exceeded" errors</td><td>Agent hit monthly cost cap</td><td>Increase the budget or wait for the monthly reset.</td></tr>
+                <tr><td>Slow dashboard</td><td>Large dataset, missing indexes</td><td>Run database maintenance: <code>npx central-cortex db:optimize</code></td></tr>
+              </tbody>
+            </table>
+
+            <div class="subsection-title">Agent Debugging Tips</div>
+            <ul>
+              <li>Open the <strong>Run Log</strong> for the failed heartbeat to see the exact sequence of tool calls and where it went wrong</li>
+              <li>Check the agent's <strong>system prompt</strong> — misconfigured instructions are the most common cause of unexpected behavior</li>
+              <li>Use the <strong>on-demand heartbeat</strong> trigger with <code>LOG_LEVEL=debug</code> to get verbose output</li>
+              <li>Verify the agent's <strong>workspace configuration</strong> — a wrong <code>cwd</code> path causes file operation failures</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           CHAPTER 4: ADVANCED USAGE
+           ============================================================ -->
+      <div class="chapter" id="ch-advanced">
+        <div class="chapter-header">
+          <div class="chapter-num">4</div>
+          <div class="chapter-title-block">
+            <div class="chapter-label">Chapter 4</div>
+            <div class="chapter-title">Advanced Usage</div>
+          </div>
+        </div>
+        <p class="chapter-intro">Multi-agent workflows, custom integrations, automation patterns, and the intelligence layer. This chapter is for users ready to unlock the full power of Central Cortex.</p>
+
+        <!-- 4.1 Multi-Agent -->
+        <div class="section" id="s-multi-agent">
+          <div class="section-title"><span class="section-icon">&#11042;</span> 4.1 Multi-Agent Workflows</div>
+          <div class="section-body">
+            <div class="subsection-title">Agent Hierarchies</div>
+            <p>Central Cortex supports organizational hierarchies for agents via the <strong>chain of command</strong>. A CEO agent can delegate work to engineer agents, who can further break tasks into subtasks for junior agents. The hierarchy determines: who an agent escalates to when blocked, who reviews the agent's output, and who receives notifications about the agent's activity.</p>
+
+            <div class="subsection-title">Cross-Agent Delegation</div>
+            <p>Agents can create issues and assign them to other agents via the API. For example, a PM agent analyzing requirements might create coding tasks and assign them to an engineer agent. The engineer picks them up on its next heartbeat, executes, and the PM is notified when they are complete.</p>
+
+            <div class="subsection-title">Collaboration Patterns</div>
+            <table class="data-table">
+              <thead><tr><th>Pattern</th><th>Description</th><th>Example</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Pipeline</strong></td><td>Sequential handoff: Agent A completes, triggers Agent B</td><td>Researcher gathers data &rarr; Analyst processes it &rarr; Writer drafts report</td></tr>
+                <tr><td><strong>Fan-out</strong></td><td>One agent creates multiple tasks for parallel execution</td><td>PM breaks epic into 5 stories, assigns to 3 engineers</td></tr>
+                <tr><td><strong>Peer Review</strong></td><td>One agent reviews another's output before approval</td><td>Junior engineer codes, senior engineer reviews</td></tr>
+                <tr><td><strong>Pair Programming</strong></td><td>Two agents in a chat room collaborating in real-time</td><td>Engineer + Designer building a component together</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4.2 Custom Integrations -->
+        <div class="section" id="s-integrations">
+          <div class="section-title"><span class="section-icon">&#9951;</span> 4.2 Custom Integrations</div>
+          <div class="section-body">
+            <div class="subsection-title">Webhook Configuration</div>
+            <p>Central Cortex can send webhook notifications to external services when events occur. Navigate to Settings &gt; Webhooks to configure endpoints. Supported events include: issue created, issue completed, heartbeat started/finished, approval requested, and budget threshold reached.</p>
+
+            <div class="subsection-title">API Usage Examples</div>
+          </div>
+          <div class="code-label">Create an Issue via API</div>
+          <div class="code-block"><pre><span class="kw">POST</span> <span class="str">/api/companies/YOUR_COMPANY_ID/issues</span>
+<span class="kw">Authorization:</span> <span class="str">Bearer YOUR_API_KEY</span>
+<span class="kw">Content-Type:</span> <span class="str">application/json</span>
+
+{
+  <span class="str">"title"</span>: <span class="str">"Analyze competitor pricing pages"</span>,
+  <span class="str">"description"</span>: <span class="str">"Research top 5 competitors, document pricing tiers and features."</span>,
+  <span class="str">"status"</span>: <span class="str">"todo"</span>,
+  <span class="str">"priority"</span>: <span class="str">"medium"</span>,
+  <span class="str">"assigneeAgentId"</span>: <span class="str">"RESEARCHER_AGENT_ID"</span>
+}</pre></div>
+          <div class="section-body">
+            <div class="subsection-title">MCP Server Setup</div>
+            <p>Central Cortex can act as an MCP (Model Context Protocol) server, allowing external AI tools to connect and use your agent infrastructure. Enable MCP in Settings &gt; Integrations &gt; MCP Server. Configure allowed tools, authentication, and rate limits.</p>
+
+            <div class="subsection-title">ACP Connections</div>
+            <p>The Agent Communication Protocol (ACP) enables Central Cortex agents to communicate with agents running on other platforms. Configure ACP endpoints under Settings &gt; Integrations &gt; ACP to enable cross-platform agent collaboration.</p>
+          </div>
+        </div>
+
+        <!-- 4.3 Automation -->
+        <div class="section" id="s-automation">
+          <div class="section-title"><span class="section-icon">&#9889;</span> 4.3 Automation &amp; Cron</div>
+          <div class="section-body">
+            <div class="subsection-title">Scheduled Tasks</div>
+            <p>Beyond agent heartbeats, Central Cortex supports standalone scheduled tasks. Navigate to Automation &gt; Cron Jobs to create recurring jobs. Each job has a cron expression, a target action (create issue, trigger heartbeat, run script, send report), and optional conditions.</p>
+
+            <div class="subsection-title">Cron Job Examples</div>
+            <table class="data-table">
+              <thead><tr><th>Schedule</th><th>Cron</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>Daily standup report</td><td><code>0 9 * * 1-5</code></td><td>Agent summarizes yesterday's activity, posts to Slack</td></tr>
+                <tr><td>Weekly code review</td><td><code>0 14 * * 5</code></td><td>Agent audits all PRs merged this week</td></tr>
+                <tr><td>Monthly cost report</td><td><code>0 8 1 * *</code></td><td>Generate and email cost breakdown by agent/project</td></tr>
+                <tr><td>Hourly health check</td><td><code>0 * * * *</code></td><td>Verify all services responding, alert on degradation</td></tr>
+              </tbody>
+            </table>
+
+            <div class="subsection-title">Event-Driven Automation</div>
+            <p>Use the webhook system combined with incoming webhooks to create event-driven workflows. For example: when a GitHub PR is merged (GitHub webhook hits Central Cortex), automatically create an issue for the agent to update documentation.</p>
+          </div>
+        </div>
+
+        <!-- 4.4 Oracle -->
+        <div class="section" id="s-oracle">
+          <div class="section-title"><span class="section-icon">&#9672;</span> 4.4 Intelligence Layer (Oracle)</div>
+          <div class="section-body">
+            <div class="subsection-title">Knowledge Base Setup</div>
+            <p>Oracle is the intelligence layer that gives agents deep contextual awareness. It maintains a knowledge base that agents can query during execution. Configure knowledge sources at Settings &gt; Oracle: connect git repositories (for codebase indexing), upload documents, or point to external documentation URLs.</p>
+
+            <div class="subsection-title">Vector Search Configuration</div>
+            <p>Oracle uses vector embeddings for semantic search. When an agent needs context — "What does our authentication module do?" — Oracle retrieves the most relevant code snippets, documentation, and past issue descriptions. Configure the embedding model, chunk size, and overlap in Oracle settings.</p>
+
+            <div class="subsection-title">Context Injection Tuning</div>
+            <p>Control how much context Oracle injects into agent prompts. Options include:</p>
+            <ul>
+              <li><strong>Auto</strong> — Oracle determines relevance dynamically (recommended)</li>
+              <li><strong>Always</strong> — Include knowledge base context on every heartbeat</li>
+              <li><strong>On-demand</strong> — Agent explicitly requests context via a tool call</li>
+              <li><strong>Off</strong> — Disable context injection entirely</li>
+            </ul>
+          </div>
+          <div class="callout callout-tip">
+            <div class="callout-header">Tip</div>
+            <div class="callout-body">Keep your knowledge base focused and up-to-date. A smaller, well-curated knowledge base produces better results than a massive one full of outdated content. Re-index after major codebase changes.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           CHAPTER 5: API REFERENCE
+           ============================================================ -->
+      <div class="chapter" id="ch-api">
+        <div class="chapter-header">
+          <div class="chapter-num">5</div>
+          <div class="chapter-title-block">
+            <div class="chapter-label">Chapter 5</div>
+            <div class="chapter-title">API Reference</div>
+          </div>
+        </div>
+        <p class="chapter-intro">Quick reference for the Paperclip API. Enough to get started — full API docs are available at <code>/api/docs</code> on your running instance.</p>
+
+        <!-- 5.1 Auth -->
+        <div class="section" id="s-api-auth">
+          <div class="section-title"><span class="section-icon">&#9919;</span> 5.1 Authentication</div>
+          <div class="section-body">
+            <p>All API requests require a Bearer token in the <code>Authorization</code> header. Two token types exist:</p>
+            <table class="data-table">
+              <thead><tr><th>Token Type</th><th>Issued To</th><th>Lifetime</th><th>Use Case</th></tr></thead>
+              <tbody>
+                <tr><td><strong>User Token</strong></td><td>Human users</td><td>Long-lived (configurable, default 30 days)</td><td>API calls from scripts, CI/CD, external tools</td></tr>
+                <tr><td><strong>Run JWT</strong></td><td>Agents</td><td>Short-lived (duration of one heartbeat)</td><td>Agent API calls during execution</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code-label">Authentication Header</div>
+          <div class="code-block"><pre><span class="kw">Authorization:</span> <span class="str">Bearer YOUR_TOKEN_HERE</span>
+<span class="kw">Content-Type:</span> <span class="str">application/json</span>
+<span class="kw">X-Paperclip-Run-Id:</span> <span class="str">RUN_UUID</span>  <span class="cm"># Required for agent mutating calls</span></pre></div>
+        </div>
+
+        <!-- 5.2 Endpoints -->
+        <div class="section" id="s-api-endpoints">
+          <div class="section-title"><span class="section-icon">&#9654;</span> 5.2 Common Endpoints</div>
+          <div class="section-body">
+            <table class="data-table">
+              <thead><tr><th>Action</th><th>Method &amp; Endpoint</th></tr></thead>
+              <tbody>
+                <tr><td>Health check</td><td><code>GET /health</code></td></tr>
+                <tr><td>Get current user/agent</td><td><code>GET /api/agents/me</code></td></tr>
+                <tr><td>List issues</td><td><code>GET /api/companies/:cId/issues</code></td></tr>
+                <tr><td>Create issue</td><td><code>POST /api/companies/:cId/issues</code></td></tr>
+                <tr><td>Get issue detail</td><td><code>GET /api/issues/:id</code></td></tr>
+                <tr><td>Update issue</td><td><code>PATCH /api/issues/:id</code></td></tr>
+                <tr><td>Checkout issue</td><td><code>POST /api/issues/:id/checkout</code></td></tr>
+                <tr><td>List comments</td><td><code>GET /api/issues/:id/comments</code></td></tr>
+                <tr><td>Add comment</td><td><code>POST /api/issues/:id/comments</code></td></tr>
+                <tr><td>List agents</td><td><code>GET /api/companies/:cId/agents</code></td></tr>
+                <tr><td>List approvals</td><td><code>GET /api/companies/:cId/approvals</code></td></tr>
+                <tr><td>Approve/reject</td><td><code>PATCH /api/approvals/:id</code></td></tr>
+                <tr><td>Dashboard data</td><td><code>GET /api/companies/:cId/dashboard</code></td></tr>
+                <tr><td>Search issues</td><td><code>GET /api/companies/:cId/issues?q=term</code></td></tr>
+                <tr><td>Trigger heartbeat</td><td><code>POST /api/agents/:id/heartbeat</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code-label">Example: Create an Issue</div>
+          <div class="code-block"><pre><span class="kw">curl</span> -X POST http://localhost:3100/api/companies/COMPANY_ID/issues \
+  -H <span class="str">"Authorization: Bearer YOUR_TOKEN"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{
+    "title": "Refactor auth middleware",
+    "description": "Extract JWT validation into reusable middleware.",
+    "status": "todo",
+    "priority": "high",
+    "assigneeAgentId": "AGENT_ID"
+  }'</span></pre></div>
+        </div>
+
+        <!-- 5.3 WebSocket -->
+        <div class="section" id="s-api-websocket">
+          <div class="section-title"><span class="section-icon">&#9889;</span> 5.3 WebSocket Connection</div>
+          <div class="section-body">
+            <p>Real-time events (chat messages, status changes, heartbeat activity) are delivered over WebSocket. Connect to:</p>
+          </div>
+          <div class="code-block"><pre><span class="kw">ws://</span><span class="str">localhost:3100/ws?token=YOUR_TOKEN</span></pre></div>
+          <div class="section-body">
+            <p>Events are JSON messages with a <code>type</code> field. Common event types:</p>
+            <table class="data-table">
+              <thead><tr><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td><code>chat.message</code></td><td>New chat message (includes streaming partial messages)</td></tr>
+                <tr><td><code>issue.updated</code></td><td>Issue status or field changed</td></tr>
+                <tr><td><code>heartbeat.started</code></td><td>Agent heartbeat execution began</td></tr>
+                <tr><td><code>heartbeat.completed</code></td><td>Agent heartbeat finished (includes run summary)</td></tr>
+                <tr><td><code>approval.requested</code></td><td>New approval pending</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 5.4 Error Codes -->
+        <div class="section" id="s-api-errors">
+          <div class="section-title"><span class="section-icon">&#9888;</span> 5.4 Error Codes</div>
+          <div class="section-body">
+            <table class="data-table">
+              <thead><tr><th>Code</th><th>Meaning</th><th>Resolution</th></tr></thead>
+              <tbody>
+                <tr><td><code>401</code></td><td>Unauthorized — invalid or expired token</td><td>Re-authenticate or generate a new API key</td></tr>
+                <tr><td><code>403</code></td><td>Forbidden — insufficient permissions</td><td>Check your role; request access from an admin</td></tr>
+                <tr><td><code>404</code></td><td>Not found — resource does not exist</td><td>Verify the ID and company context</td></tr>
+                <tr><td><code>409</code></td><td>Conflict — issue already checked out by another agent</td><td>Wait for the current run to complete</td></tr>
+                <tr><td><code>422</code></td><td>Validation error — invalid request body</td><td>Check required fields and data types</td></tr>
+                <tr><td><code>429</code></td><td>Rate limited</td><td>Back off and retry with exponential delay</td></tr>
+                <tr><td><code>500</code></td><td>Internal server error</td><td>Check server logs; report to admin</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           CHAPTER 6: KEYBOARD SHORTCUTS
+           ============================================================ -->
+      <div class="chapter" id="ch-shortcuts">
+        <div class="chapter-header">
+          <div class="chapter-num">6</div>
+          <div class="chapter-title-block">
+            <div class="chapter-label">Chapter 6</div>
+            <div class="chapter-title">Keyboard Shortcuts &amp; Tips</div>
+          </div>
+        </div>
+        <p class="chapter-intro">Master these shortcuts to navigate Central Cortex like a power user.</p>
+
+        <div class="section" id="s-nav-shortcuts">
+          <div class="section-title"><span class="section-icon">&#9000;</span> Navigation Shortcuts</div>
+          <div class="shortcut-row"><div class="shortcut-desc">Toggle sidebar</div><div class="kbd-group"><kbd>B</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">Focus search</div><div class="kbd-group"><kbd>/</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">Clear search / close overlay</div><div class="kbd-group"><kbd>Esc</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">Next search result</div><div class="kbd-group"><kbd>N</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">Previous search result</div><div class="kbd-group"><kbd>P</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">Scroll to top</div><div class="kbd-group"><kbd>G</kbd> <kbd>G</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">Scroll to bottom</div><div class="kbd-group"><kbd>Shift</kbd>+<kbd>G</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">Collapse all sidebar sections</div><div class="kbd-group"><kbd>C</kbd></div></div>
+        </div>
+
+        <div class="section" id="s-chat-shortcuts">
+          <div class="section-title"><span class="section-icon">&#9993;</span> Chat Shortcuts</div>
+          <div class="shortcut-row"><div class="shortcut-desc">Open chat overlay</div><div class="kbd-group"><kbd>Ctrl</kbd>+<kbd>K</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">Send message</div><div class="kbd-group"><kbd>Enter</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">New line in message</div><div class="kbd-group"><kbd>Shift</kbd>+<kbd>Enter</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">Toggle voice input</div><div class="kbd-group"><kbd>Ctrl</kbd>+<kbd>M</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">Convert to task</div><div class="kbd-group"><kbd>Ctrl</kbd>+<kbd>T</kbd></div></div>
+        </div>
+
+        <div class="section" id="s-dashboard-shortcuts">
+          <div class="section-title"><span class="section-icon">&#9638;</span> Dashboard Shortcuts</div>
+          <div class="shortcut-row"><div class="shortcut-desc">Toggle edit mode</div><div class="kbd-group"><kbd>E</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">Refresh all panels</div><div class="kbd-group"><kbd>R</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">Open quick actions</div><div class="kbd-group"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">New issue</div><div class="kbd-group"><kbd>Ctrl</kbd>+<kbd>N</kbd></div></div>
+          <div class="shortcut-row"><div class="shortcut-desc">Next/previous view</div><div class="kbd-group"><kbd>[</kbd> / <kbd>]</kbd></div></div>
+        </div>
+
+        <div class="section" id="s-pro-tips">
+          <div class="section-title"><span class="section-icon">&#9733;</span> Pro Tips</div>
+          <div class="section-body">
+            <ul>
+              <li><strong>Write detailed issue descriptions.</strong> The more context you give an agent, the better its output. Include acceptance criteria, links to relevant code, and constraints.</li>
+              <li><strong>Use labels for filtering.</strong> Tag issues with <code>bug</code>, <code>feature</code>, <code>refactor</code>, etc. to quickly filter the project board and generate reports by category.</li>
+              <li><strong>Set appropriate budgets.</strong> Start conservative (e.g., $50/month) and increase as you learn an agent's cost patterns. Monitor the Cost Burn panel regularly.</li>
+              <li><strong>Leverage chat-to-task.</strong> When a chat conversation yields an actionable idea, immediately convert it. This ensures nothing falls through the cracks.</li>
+              <li><strong>Create saved dashboard views.</strong> A "Morning Review" view with Activity Feed + Approvals + Agent Roster gives you a quick daily overview in seconds.</li>
+              <li><strong>Use @-mentions sparingly.</strong> Each mention triggers a heartbeat that consumes budget. For non-urgent communication, just update the issue without mentioning the agent.</li>
+              <li><strong>Review run logs regularly.</strong> Understanding how agents work helps you write better task descriptions and identify efficiency improvements.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           CHAPTER 7: GLOSSARY
+           ============================================================ -->
+      <div class="chapter" id="ch-glossary">
+        <div class="chapter-header">
+          <div class="chapter-num">7</div>
+          <div class="chapter-title-block">
+            <div class="chapter-label">Chapter 7</div>
+            <div class="chapter-title">Glossary</div>
+          </div>
+        </div>
+        <p class="chapter-intro">Comprehensive reference of all Central Cortex terminology.</p>
+
+        <div class="section" id="s-glossary">
+          <div class="glossary-index" id="glossaryIndex"></div>
+          <div id="glossaryContent"></div>
+        </div>
+      </div>
+
+    </div><!-- /content-area -->
+  </div><!-- /main-content -->
+</div><!-- /page-layout -->
+
+<script>
+// =====================================================
+//  DATA
+// =====================================================
+const TOC = [
+  { id: 'ch-welcome', label: 'Welcome', num: '\u25C8', sections: [
+    { id: 's-what-is', label: 'What Is Central Cortex?' },
+    { id: 's-who-for', label: 'Who Is It For?' },
+    { id: 's-what-different', label: 'What Makes It Different?' },
+    { id: 's-core-concepts-60', label: 'Core Concepts in 60 Seconds' },
+  ]},
+  { id: 'ch-getting-started', label: 'Getting Started', num: '1', sections: [
+    { id: 's-installation', label: '1.1 Installation & Setup' },
+    { id: 's-admin-onboarding', label: '1.2 Admin Onboarding' },
+    { id: 's-first-task', label: '1.3 Your First Agent Task' },
+  ]},
+  { id: 'ch-core-concepts', label: 'Core Concepts', num: '2', sections: [
+    { id: 's-agents', label: '2.1 Agents' },
+    { id: 's-issues', label: '2.2 Issues & Tasks' },
+    { id: 's-heartbeats', label: '2.3 Heartbeats' },
+    { id: 's-agentic-chat', label: '2.4 Agentic Chat' },
+    { id: 's-dashboard', label: '2.5 The DX Dashboard' },
+    { id: 's-governance', label: '2.6 Governance & Approvals' },
+  ]},
+  { id: 'ch-admin', label: 'Administration', num: '3', sections: [
+    { id: 's-user-mgmt', label: '3.1 User Management' },
+    { id: 's-agent-mgmt', label: '3.2 Agent Management' },
+    { id: 's-system-config', label: '3.3 System Configuration' },
+    { id: 's-monitoring', label: '3.4 Monitoring & Troubleshooting' },
+  ]},
+  { id: 'ch-advanced', label: 'Advanced Usage', num: '4', sections: [
+    { id: 's-multi-agent', label: '4.1 Multi-Agent Workflows' },
+    { id: 's-integrations', label: '4.2 Custom Integrations' },
+    { id: 's-automation', label: '4.3 Automation & Cron' },
+    { id: 's-oracle', label: '4.4 Intelligence Layer (Oracle)' },
+  ]},
+  { id: 'ch-api', label: 'API Reference', num: '5', sections: [
+    { id: 's-api-auth', label: '5.1 Authentication' },
+    { id: 's-api-endpoints', label: '5.2 Common Endpoints' },
+    { id: 's-api-websocket', label: '5.3 WebSocket Connection' },
+    { id: 's-api-errors', label: '5.4 Error Codes' },
+  ]},
+  { id: 'ch-shortcuts', label: 'Shortcuts & Tips', num: '6', sections: [
+    { id: 's-nav-shortcuts', label: 'Navigation Shortcuts' },
+    { id: 's-chat-shortcuts', label: 'Chat Shortcuts' },
+    { id: 's-dashboard-shortcuts', label: 'Dashboard Shortcuts' },
+    { id: 's-pro-tips', label: 'Pro Tips' },
+  ]},
+  { id: 'ch-glossary', label: 'Glossary', num: '7', sections: [
+    { id: 's-glossary', label: 'All Terms' },
+  ]},
+];
+
+const GLOSSARY_TERMS = [
+  { term: 'ACP', def: 'Agent Communication Protocol. An inter-platform standard that lets Central Cortex agents communicate with agents running on external systems.' },
+  { term: 'Adapter', def: 'The underlying model and execution method an agent uses. Options include Claude Code, Codex, Gemini CLI, and API-Only.' },
+  { term: 'Agent', def: 'An autonomous AI worker with a defined role, capabilities, reporting chain, and cost budget. Agents execute tasks via heartbeats.' },
+  { term: 'Agentic Chat', def: 'Real-time conversation interface with streaming responses, multi-agent rooms, rich messages, and chat-to-task conversion.' },
+  { term: 'Approval', def: 'A governance gate requiring human sign-off before an agent can proceed with a high-impact action such as deploying code or exceeding a cost threshold.' },
+  { term: 'Audit Trail', def: 'Immutable, exportable record of all actions taken in Central Cortex: task changes, agent runs, approval decisions, and configuration modifications.' },
+  { term: 'BACA', def: 'The core agentic project management module of Central Cortex. Manages issues, agents, runs, governance, and the Paperclip API.' },
+  { term: 'Backlog', def: 'An issue status meaning "parked, not yet ready for execution." Used for work you want to plan but not start yet.' },
+  { term: 'Budget', def: 'Monthly cost cap for an agent in USD. Enforced automatically — agents restrict or pause when limits are approached.' },
+  { term: 'Capability', def: 'A specific tool or permission enabled for an agent, such as code editing, terminal access, web browsing, or file I/O.' },
+  { term: 'Chain of Command', def: 'The reporting hierarchy for agents. Defines escalation paths, review responsibilities, and notification routing.' },
+  { term: 'Channel', def: 'An external messaging integration (Telegram, Discord) for receiving notifications and chatting with agents outside the web UI.' },
+  { term: 'Chat Room', def: 'A multi-participant conversation space where multiple agents and users can collaborate in real-time.' },
+  { term: 'Checkout', def: 'The atomic operation by which an agent claims a task for execution. Prevents concurrent execution by two agents (enforced with 409 Conflict).' },
+  { term: 'Cron', def: 'A time-based scheduling expression (e.g., */5 * * * *) used to schedule agent heartbeats and automation jobs.' },
+  { term: 'Dashboard', def: 'The DX Dashboard — a customizable command center with panels showing agent activity, costs, task velocity, system health, and approvals.' },
+  { term: 'DX Framework', def: 'The structured agentic software delivery system built around the GROOT lifecycle, Oracle intelligence layer, and Superpowers toolkit.' },
+  { term: 'Epic', def: 'The highest level of issue hierarchy — a large strategic initiative containing multiple stories, tasks, and subtasks.' },
+  { term: 'Goal', def: 'A milestone or objective that groups related issues. Subtasks created by agents must have a goalId for traceability.' },
+  { term: 'Governance', def: 'The set of controls ensuring human oversight: approval gates, chain of command, budget caps, and audit trails.' },
+  { term: 'GROOT', def: 'The agentic delivery lifecycle in the DX Framework — a structured sequence of phases from planning through deployment.' },
+  { term: 'Heartbeat', def: 'A single agent execution cycle. Agents wake on a timer or trigger, check their queue, execute the next task, report results, and sleep.' },
+  { term: 'Identifier', def: 'Human-readable issue ID like BAC-32 (project prefix + sequential number). Used in URLs, comments, and cross-references.' },
+  { term: 'Issue', def: 'The atomic unit of work in Central Cortex. Has a title, description, status, priority, assignee, project, and optional parent hierarchy.' },
+  { term: 'JWT', def: 'JSON Web Token — the authentication mechanism for both agents (short-lived run JWTs) and human users (long-lived tokens).' },
+  { term: 'Knowledge Base', def: 'A collection of documents, code, and context indexed by Oracle for semantic search. Used to give agents deep awareness of your project.' },
+  { term: 'Label', def: 'A tag attached to issues for categorization and filtering (e.g., bug, feature, refactor, docs).' },
+  { term: 'MCP', def: 'Model Context Protocol. A standard that allows external tools to connect to Central Cortex as an AI infrastructure provider.' },
+  { term: 'Mention', def: 'An @AgentName reference in a comment or chat that triggers an immediate on-demand heartbeat for that agent.' },
+  { term: 'Mission Control', def: 'The 3D agent visualization interface showing agents as nodes in 3D space with live status, Kanban board, and health monitoring.' },
+  { term: 'OpenClaw', def: 'The agent execution runtime that Central Cortex is built on. Handles tool orchestration, sandboxing, and model interaction.' },
+  { term: 'Oracle', def: 'The intelligence layer providing 3-tier context analysis: project history, codebase semantics, and real-time state awareness.' },
+  { term: 'Paperclip API', def: 'The central REST API that all Central Cortex modules communicate through. Provides auth, issue management, agent coordination, and audit tracing.' },
+  { term: 'Priority', def: 'The urgency level of an issue: Critical > High > Medium > Low. Determines the order agents pick up work.' },
+  { term: 'Project', def: 'A container for related issues, with its own workspace configuration (local folder, git repo) and identifier prefix.' },
+  { term: 'Run', def: 'An immutable execution record for a single heartbeat. Contains: agent, timestamps, token usage, cost, tool calls, and all issues touched.' },
+  { term: 'Run JWT', def: 'A short-lived JSON Web Token issued to an agent for the duration of a single heartbeat. Included as X-Paperclip-Run-Id on mutating calls.' },
+  { term: 'Status', def: 'The current state of an issue: Backlog, Todo, In Progress, In Review, Done, Blocked, or Cancelled.' },
+  { term: 'Subtask', def: 'A child issue with a parentId. Can be created by agents during execution. Must inherit the parent\'s goalId.' },
+  { term: 'Token', def: 'The fundamental unit of LLM computation. Input and output tokens are counted per run and used to calculate cost.' },
+  { term: 'Turn Limit', def: 'The maximum number of tool calls an agent can make in a single heartbeat (default: 80). Prevents runaway execution.' },
+  { term: 'Vector Search', def: 'Semantic search powered by text embeddings. Oracle uses this to retrieve contextually relevant code and documentation for agents.' },
+  { term: 'Webhook', def: 'An HTTP callback that Central Cortex sends to external services when events occur (task completed, heartbeat finished, etc.).' },
+  { term: 'Workspace', def: 'Configuration on a project specifying where agents work: a local filesystem path (cwd) and/or a git repository URL.' },
+];
+
+// =====================================================
+//  BUILD GLOSSARY
+// =====================================================
+(function buildGlossary() {
+  const sorted = [...GLOSSARY_TERMS].sort((a, b) => a.term.localeCompare(b.term));
+  const byLetter = {};
+  sorted.forEach(t => {
+    const l = t.term[0].toUpperCase();
+    (byLetter[l] = byLetter[l] || []).push(t);
+  });
+
+  const indexEl = document.getElementById('glossaryIndex');
+  const contentEl = document.getElementById('glossaryContent');
+
+  Object.keys(byLetter).sort().forEach(l => {
+    const btn = document.createElement('button');
+    btn.className = 'glossary-letter-btn';
+    btn.textContent = l;
+    btn.onclick = () => {
+      document.getElementById('gloss-' + l)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    indexEl.appendChild(btn);
+
+    const sec = document.createElement('div');
+    sec.className = 'glossary-section';
+    sec.id = 'gloss-' + l;
+    sec.innerHTML = '<div class="glossary-letter">' + l + '</div>';
+    byLetter[l].forEach(t => {
+      sec.innerHTML += '<div class="glossary-entry"><div class="glossary-term">' + t.term + '</div><div class="glossary-def">' + t.def + '</div></div>';
+    });
+    contentEl.appendChild(sec);
+  });
+})();
+
+// =====================================================
+//  BUILD TOC SIDEBAR
+// =====================================================
+(function buildTOC() {
+  const body = document.getElementById('tocBody');
+  TOC.forEach((ch, i) => {
+    const chDiv = document.createElement('div');
+    chDiv.className = 'toc-chapter';
+
+    const toggle = document.createElement('button');
+    toggle.className = 'toc-chapter-toggle' + (i === 0 ? ' open' : '');
+    toggle.innerHTML = '<span class="ch-num">' + ch.num + '</span><span class="ch-label">' + ch.label + '</span><span class="ch-arrow">\u25B6</span>';
+    toggle.onclick = () => { toggle.classList.toggle('open'); };
+
+    const sectDiv = document.createElement('div');
+    sectDiv.className = 'toc-sections';
+    ch.sections.forEach(s => {
+      const a = document.createElement('a');
+      a.className = 'toc-section';
+      a.textContent = s.label;
+      a.setAttribute('data-target', s.id);
+      a.onclick = (e) => {
+        e.preventDefault();
+        scrollToSection(s.id);
+        if (window.innerWidth < 768) tocSidebar.classList.remove('mobile-open');
+      };
+      sectDiv.appendChild(a);
+    });
+
+    chDiv.appendChild(toggle);
+    chDiv.appendChild(sectDiv);
+    body.appendChild(chDiv);
+  });
+})();
+
+// =====================================================
+//  SCROLL SPY
+// =====================================================
+const allSectionIds = TOC.flatMap(ch => ch.sections.map(s => s.id));
+let scrollSpyTimer;
+
+function updateScrollSpy() {
+  const topOffset = 120;
+  let current = allSectionIds[0];
+  for (const id of allSectionIds) {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= topOffset) current = id;
+  }
+  document.querySelectorAll('.toc-section').forEach(a => {
+    if (a.getAttribute('data-target') === current) {
+      a.classList.add('active');
+      const sectDiv = a.closest('.toc-sections');
+      const toggle = sectDiv?.previousElementSibling;
+      if (toggle && !toggle.classList.contains('open')) toggle.classList.add('open');
+    } else {
+      a.classList.remove('active');
+    }
+  });
+}
+window.addEventListener('scroll', () => {
+  clearTimeout(scrollSpyTimer);
+  scrollSpyTimer = setTimeout(updateScrollSpy, 80);
+}, { passive: true });
+
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// =====================================================
+//  SIDEBAR TOGGLE
+// =====================================================
+const tocSidebar = document.getElementById('tocSidebar');
+const mainContent = document.getElementById('mainContent');
+const sidebarToggle = document.getElementById('sidebarToggle');
+
+sidebarToggle.onclick = () => {
+  if (window.innerWidth < 768) {
+    tocSidebar.classList.toggle('mobile-open');
+  } else {
+    tocSidebar.classList.toggle('collapsed');
+    mainContent.classList.toggle('expanded');
+  }
+};
+
+// =====================================================
+//  THEME
+// =====================================================
+const themeSelect = document.getElementById('themeSelect');
+function applyTheme(t) {
+  document.body.className = t === 'obsidian' ? '' : 'theme-' + t;
+  localStorage.setItem('ugv2-theme', t);
+  themeSelect.value = t;
+}
+themeSelect.onchange = () => applyTheme(themeSelect.value);
+const savedTheme = localStorage.getItem('ugv2-theme') || 'obsidian';
+applyTheme(savedTheme);
+
+// =====================================================
+//  SEARCH
+// =====================================================
+const searchInput = document.getElementById('searchInput');
+const searchClear = document.getElementById('searchClear');
+const searchResultsBar = document.getElementById('searchResultsBar');
+let searchMatches = [];
+let searchIdx = 0;
+
+function getAllTextNodes(root) {
+  const nodes = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => {
+      const tag = n.parentElement?.tagName;
+      if (['SCRIPT','STYLE','CODE','PRE'].includes(tag)) return NodeFilter.FILTER_REJECT;
+      if (n.textContent.trim().length === 0) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  let n;
+  while ((n = walker.nextNode())) nodes.push(n);
+  return nodes;
+}
+
+let originalHTML = null;
+function doSearch(q) {
+  const ca = document.getElementById('contentArea');
+  if (originalHTML === null) originalHTML = ca.innerHTML;
+
+  if (!q || q.length < 2) {
+    if (originalHTML) { ca.innerHTML = originalHTML; originalHTML = null; }
+    searchResultsBar.classList.remove('visible');
+    searchClear.classList.remove('visible');
+    searchMatches = [];
+    buildGlossaryAgain();
+    return;
+  }
+
+  searchClear.classList.add('visible');
+  if (originalHTML) ca.innerHTML = originalHTML;
+
+  const regex = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+  const nodes = getAllTextNodes(ca);
+  let count = 0;
+
+  nodes.forEach(node => {
+    const txt = node.textContent;
+    if (!regex.test(txt)) return;
+    regex.lastIndex = 0;
+    const span = document.createElement('span');
+    span.innerHTML = txt.replace(regex, '<mark class="search-hl">$1</mark>');
+    node.parentNode.replaceChild(span, node);
+    count++;
+  });
+
+  const marks = ca.querySelectorAll('mark.search-hl');
+  searchMatches = Array.from(marks);
+  searchIdx = 0;
+  if (searchMatches.length > 0) jumpToMatch(0);
+
+  searchResultsBar.textContent = searchMatches.length + ' match' + (searchMatches.length === 1 ? '' : 'es');
+  searchResultsBar.classList.add('visible');
+}
+
+function jumpToMatch(idx) {
+  searchMatches.forEach(m => m.style.outline = 'none');
+  if (!searchMatches[idx]) return;
+  searchMatches[idx].style.outline = '2px solid var(--accent)';
+  searchMatches[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+searchInput.addEventListener('input', () => doSearch(searchInput.value.trim()));
+searchClear.onclick = () => {
+  searchInput.value = '';
+  doSearch('');
+};
+
+// TOC search filter
+const tocSearchInput = document.getElementById('tocSearch');
+tocSearchInput.addEventListener('input', () => {
+  const q = tocSearchInput.value.toLowerCase().trim();
+  document.querySelectorAll('.toc-section').forEach(a => {
+    if (!q || a.textContent.toLowerCase().includes(q)) {
+      a.style.display = '';
+      const toggle = a.closest('.toc-chapter').querySelector('.toc-chapter-toggle');
+      if (q) toggle.classList.add('open');
+    } else {
+      a.style.display = 'none';
+    }
+  });
+});
+
+// =====================================================
+//  KEYBOARD SHORTCUTS
+// =====================================================
+let ggTimer = null;
+document.addEventListener('keydown', e => {
+  const tag = document.activeElement?.tagName;
+  const isInput = ['INPUT','TEXTAREA','SELECT'].includes(tag);
+
+  if (e.key === '/' && !isInput) {
+    e.preventDefault();
+    searchInput.focus();
+    return;
+  }
+  if (e.key === 'Escape') {
+    searchInput.blur();
+    doSearch('');
+    searchInput.value = '';
+    return;
+  }
+  if (isInput) return;
+
+  if (e.key === 'b' || e.key === 'B') {
+    sidebarToggle.click();
+    return;
+  }
+  if (e.key === 'n' || e.key === 'N') {
+    if (searchMatches.length) {
+      searchIdx = (searchIdx + 1) % searchMatches.length;
+      jumpToMatch(searchIdx);
+    }
+    return;
+  }
+  if (e.key === 'p' || e.key === 'P') {
+    if (searchMatches.length) {
+      searchIdx = (searchIdx - 1 + searchMatches.length) % searchMatches.length;
+      jumpToMatch(searchIdx);
+    }
+    return;
+  }
+  if (e.key === 'g') {
+    if (ggTimer) {
+      clearTimeout(ggTimer);
+      ggTimer = null;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      ggTimer = setTimeout(() => { ggTimer = null; }, 500);
+    }
+    return;
+  }
+  if (e.key === 'G') {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    return;
+  }
+  if (e.key === 'c' || e.key === 'C') {
+    document.querySelectorAll('.toc-chapter-toggle.open').forEach(t => t.classList.remove('open'));
+    return;
+  }
+});
+
+// =====================================================
+//  GLOSSARY REBUILD HELPER (after search restore)
+// =====================================================
+function buildGlossaryAgain() {
+  const sorted = [...GLOSSARY_TERMS].sort((a, b) => a.term.localeCompare(b.term));
+  const byLetter = {};
+  sorted.forEach(t => {
+    const l = t.term[0].toUpperCase();
+    (byLetter[l] = byLetter[l] || []).push(t);
+  });
+  const indexEl = document.getElementById('glossaryIndex');
+  const contentEl = document.getElementById('glossaryContent');
+  if (!indexEl || !contentEl) return;
+  indexEl.innerHTML = '';
+  contentEl.innerHTML = '';
+  Object.keys(byLetter).sort().forEach(l => {
+    const btn = document.createElement('button');
+    btn.className = 'glossary-letter-btn';
+    btn.textContent = l;
+    btn.onclick = () => document.getElementById('gloss-' + l)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    indexEl.appendChild(btn);
+    const sec = document.createElement('div');
+    sec.className = 'glossary-section';
+    sec.id = 'gloss-' + l;
+    sec.innerHTML = '<div class="glossary-letter">' + l + '</div>';
+    byLetter[l].forEach(t => {
+      sec.innerHTML += '<div class="glossary-entry"><div class="glossary-term">' + t.term + '</div><div class="glossary-def">' + t.def + '</div></div>';
+    });
+    contentEl.appendChild(sec);
+  });
+}
+
+// Collapsible features
+document.querySelectorAll('.feature-toggle').forEach(btn => {
+  btn.onclick = () => {
+    btn.classList.toggle('open');
+    const body = btn.nextElementSibling;
+    if (body) body.classList.toggle('open');
+  };
+});
+
+// Init scroll spy
+updateScrollSpy();
+</script>
+</body>
+</html>

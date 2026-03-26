@@ -1,4 +1,4 @@
-const BASE = '/api/auth'
+const BASE = (import.meta.env.VITE_API_URL || '') + '/api/auth'
 
 async function request(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {
@@ -43,4 +43,15 @@ export function changePassword(token, currentPassword, newPassword) {
     headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify({ currentPassword, newPassword }),
   })
+}
+
+export function requestMagicLink(email) {
+  return request('/magic-link', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  })
+}
+
+export function verifyMagicLink(token) {
+  return request(`/magic-link/verify?token=${encodeURIComponent(token)}`)
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, GitBranch, Bell, User, LogOut, ChevronRight, Home, KeyRound, X } from 'lucide-react'
+import { BookOpen, GitBranch, Bell, User, LogOut, ChevronRight, Home, KeyRound, X, MessageSquare, Cpu, Scale, HeartPulse, Target } from 'lucide-react'
 import AppCard from './AppCard'
 import { changePassword } from '../api/auth'
 
@@ -11,7 +11,7 @@ const APPS = [
     icon: BookOpen,
     color: '#d4af37',
     badge: 'Active',
-    path: '/lumina',
+    path: '/apps/lumina',
   },
   {
     id: 'nexus',
@@ -20,7 +20,7 @@ const APPS = [
     icon: GitBranch,
     color: '#7c9ef0',
     badge: 'Active',
-    path: '/nexus',
+    path: '/apps/nexus',
   },
   {
     id: 'beach',
@@ -30,6 +30,51 @@ const APPS = [
     color: '#38bdf8',
     badge: 'Active',
     path: '/apps/beach',
+  },
+  {
+    id: 'dx-chat',
+    name: 'DX Chat',
+    description: 'AI-powered multi-model chat interface. Claude, GPT-4, Gemini — all in one place.',
+    icon: MessageSquare,
+    color: '#a78bfa',
+    badge: 'Active',
+    path: '/apps/dx-chat',
+  },
+  {
+    id: 'cortex',
+    name: 'Central Cortex',
+    description: 'Your project management and AI coordination hub. Dashboards, docs, and tools.',
+    icon: Cpu,
+    color: '#34d399',
+    badge: 'Active',
+    path: '/apps/cortex',
+  },
+  {
+    id: 'spectarget',
+    name: 'SpecTarget',
+    description: 'Market intelligence and audience targeting platform. ICP analysis, signal intel, campaigns.',
+    icon: Target,
+    color: '#f59e0b',
+    badge: 'Active',
+    path: '/apps/spectarget',
+  },
+  {
+    id: 'legal',
+    name: 'Legal Dashboard',
+    description: 'Medical negligence case tracking, documentation, and legal research tools.',
+    icon: Scale,
+    color: '#f87171',
+    badge: 'Active',
+    path: '/apps/legal',
+  },
+  {
+    id: 'health',
+    name: 'Health Research',
+    description: 'Personal health research, medical data, doctor visit notes and wellness tracking.',
+    icon: HeartPulse,
+    color: '#fb7185',
+    badge: 'Active',
+    path: '/apps/health',
   },
 ]
 
@@ -76,7 +121,6 @@ export default function Dashboard({ user, onSignOut, token }) {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Notifications placeholder */}
           <button className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
             style={{ color: 'var(--text-muted)' }}
             onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-elevated)'}
@@ -85,7 +129,6 @@ export default function Dashboard({ user, onSignOut, token }) {
             <Bell size={16} />
           </button>
 
-          {/* Sign out */}
           <button
             onClick={onSignOut}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
@@ -100,7 +143,7 @@ export default function Dashboard({ user, onSignOut, token }) {
       </header>
 
       {/* Main */}
-      <main className="flex-1 px-4 py-6 sm:px-6 max-w-4xl mx-auto w-full">
+      <main className="flex-1 px-4 py-6 sm:px-6 max-w-5xl mx-auto w-full">
         {/* Profile banner */}
         <div className="rounded-2xl p-5 mb-6 flex items-center justify-between"
           style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
@@ -145,7 +188,7 @@ export default function Dashboard({ user, onSignOut, token }) {
           style={{ background: 'var(--gold-dim)', border: '1px solid var(--gold-border)' }}>
           <Bell size={15} style={{ color: 'var(--gold)', flexShrink: 0 }} />
           <p className="text-sm" style={{ color: 'var(--gold)' }}>
-            Welcome to DenominatorX private beta. More apps coming soon.
+            Welcome to DenominatorX. Your tools and dashboards are below.
           </p>
           <ChevronRight size={14} style={{ color: 'var(--gold)', marginLeft: 'auto', flexShrink: 0 }} />
         </div>
@@ -154,9 +197,9 @@ export default function Dashboard({ user, onSignOut, token }) {
         <div className="mb-4">
           <h2 className="text-xs font-bold uppercase tracking-widest mb-4"
             style={{ color: 'var(--text-muted)' }}>
-            Your Apps
+            Your Apps &amp; Tools
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {APPS.map(app => (
               <AppCard key={app.id} app={app} onLaunch={handleLaunch} />
             ))}

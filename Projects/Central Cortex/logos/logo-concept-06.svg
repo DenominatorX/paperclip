@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 140" width="480" height="140">
+  <defs>
+    <style>
+      .bg6 { fill: #0a0a0a; }
+      .arch { stroke: #d4af37; fill: none; stroke-linejoin: miter; }
+      .arch-fill { fill: #d4af37; opacity: 0.08; }
+      .arch-solid { fill: #d4af37; }
+      .wordmark6 { fill: #e8e0d0; font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 600; letter-spacing: 0.04em; }
+      .sub6 { fill: #d4af37; font-family: 'Cormorant Garamond', Garamond, Georgia, serif; font-size: 10px; font-weight: 300; letter-spacing: 0.35em; text-transform: uppercase; }
+    </style>
+    <filter id="glow6">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect class="bg6" width="480" height="140"/>
+
+  <!-- ── ARCHITECTURAL / ISOMETRIC MARK ── -->
+  <!-- Isometric cube — top face -->
+  <polygon points="70,22 108,43 70,64 32,43" class="arch" stroke-width="1.5" filter="url(#glow6)"/>
+  <polygon points="70,22 108,43 70,64 32,43" class="arch-fill"/>
+
+  <!-- Left face -->
+  <polygon points="32,43 70,64 70,106 32,85" class="arch" stroke-width="1.5"/>
+  <polygon points="32,43 70,64 70,106 32,85" fill="#d4af37" opacity="0.04"/>
+
+  <!-- Right face -->
+  <polygon points="108,43 70,64 70,106 108,85" class="arch" stroke-width="1.5"/>
+  <polygon points="108,43 70,64 70,106 108,85" fill="#d4af37" opacity="0.06"/>
+
+  <!-- Inner structure lines — vertical center -->
+  <line x1="70" y1="64" x2="70" y2="106" stroke="#d4af37" stroke-width="1" opacity="0.4"/>
+
+  <!-- Top face diagonals -->
+  <line x1="70" y1="22" x2="70" y2="64" stroke="#d4af37" stroke-width="0.6" opacity="0.25"/>
+  <line x1="32" y1="43" x2="108" y2="43" stroke="#d4af37" stroke-width="0.6" opacity="0.25"/>
+
+  <!-- Corner accent dots -->
+  <circle class="arch-solid" cx="70" cy="22" r="3" filter="url(#glow6)"/>
+  <circle class="arch-solid" cx="108" cy="43" r="2.5"/>
+  <circle class="arch-solid" cx="32" cy="43" r="2.5"/>
+  <circle class="arch-solid" cx="108" cy="85" r="2"/>
+  <circle class="arch-solid" cx="32" cy="85" r="2"/>
+  <circle class="arch-solid" cx="70" cy="106" r="2.5"/>
+
+  <!-- Mid-face dot -->
+  <circle class="arch-solid" cx="70" cy="64" r="3" filter="url(#glow6)" opacity="0.8"/>
+
+  <!-- ── WORDMARK ── -->
+  <text class="wordmark6" x="158" y="80">Central Cortex</text>
+  <text class="sub6" x="159" y="102">Intelligence Platform</text>
+  <line x1="158" y1="90" x2="390" y2="90" stroke="#d4af37" stroke-width="0.5" opacity="0.4"/>
+</svg>

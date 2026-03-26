@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 140" width="480" height="140">
+  <defs>
+    <style>
+      .bg2 { fill: #0a0a0a; }
+      .hex-fill { fill: none; stroke: #d4af37; stroke-width: 1.5; }
+      .hex-fill-solid { fill: #d4af37; opacity: 0.9; }
+      .hex-mid { fill: none; stroke: #d4af37; stroke-width: 1; opacity: 0.5; }
+      .hex-outer { fill: none; stroke: #d4af37; stroke-width: 0.7; opacity: 0.2; }
+      .wordmark2 { fill: #e8e0d0; font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 600; letter-spacing: 0.04em; }
+      .sub2 { fill: #d4af37; font-family: 'Cormorant Garamond', Garamond, Georgia, serif; font-size: 10px; font-weight: 300; letter-spacing: 0.35em; text-transform: uppercase; }
+    </style>
+    <filter id="glow2" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect class="bg2" width="480" height="140"/>
+
+  <!-- ── HEXAGONAL GRID ICON centered at 70,70 ── -->
+  <!-- Outer ring hexagons (6 surrounding) -->
+  <!-- Hex helper: points for flat-top hex, center cx,cy, size s -->
+  <!-- s=18: outer ring -->
+  <!-- Center hex at 70,70, size 22 -->
+  <polygon class="hex-fill" points="70,48 89.05,59 89.05,81 70,92 50.95,81 50.95,59" filter="url(#glow2)"/>
+
+  <!-- Inner solid hex -->
+  <polygon points="70,57 81.26,63.5 81.26,76.5 70,83 58.74,76.5 58.74,63.5" fill="#d4af37" opacity="0.15"/>
+
+  <!-- Central dot cluster -->
+  <circle fill="#d4af37" cx="70" cy="70" r="4" filter="url(#glow2)"/>
+  <circle fill="none" stroke="#d4af37" stroke-width="0.8" cx="70" cy="70" r="9" opacity="0.5"/>
+
+  <!-- Surrounding 6 small hexagons -->
+  <!-- Top -->
+  <polygon class="hex-mid" points="70,22 79.5,27.5 79.5,38.5 70,44 60.5,38.5 60.5,27.5" filter="url(#glow2)"/>
+  <!-- Bottom -->
+  <polygon class="hex-mid" points="70,96 79.5,101.5 79.5,112.5 70,118 60.5,112.5 60.5,101.5" filter="url(#glow2)"/>
+  <!-- Top-right -->
+  <polygon class="hex-mid" points="103.1,35 112.6,40.5 112.6,51.5 103.1,57 93.6,51.5 93.6,40.5" filter="url(#glow2)"/>
+  <!-- Top-left -->
+  <polygon class="hex-mid" points="36.9,35 46.4,40.5 46.4,51.5 36.9,57 27.4,51.5 27.4,40.5" filter="url(#glow2)"/>
+  <!-- Bottom-right -->
+  <polygon class="hex-mid" points="103.1,83 112.6,88.5 112.6,99.5 103.1,105 93.6,99.5 93.6,88.5" filter="url(#glow2)"/>
+  <!-- Bottom-left -->
+  <polygon class="hex-mid" points="36.9,83 46.4,88.5 46.4,99.5 36.9,105 27.4,99.5 27.4,88.5" filter="url(#glow2)"/>
+
+  <!-- Connecting lines between hexagons -->
+  <line x1="70" y1="44" x2="70" y2="48" stroke="#d4af37" stroke-width="0.6" opacity="0.3"/>
+  <line x1="70" y1="92" x2="70" y2="96" stroke="#d4af37" stroke-width="0.6" opacity="0.3"/>
+  <line x1="89.05" y1="59" x2="93.6" y2="51.5" stroke="#d4af37" stroke-width="0.6" opacity="0.3"/>
+  <line x1="50.95" y1="59" x2="46.4" y2="51.5" stroke="#d4af37" stroke-width="0.6" opacity="0.3"/>
+  <line x1="89.05" y1="81" x2="93.6" y2="88.5" stroke="#d4af37" stroke-width="0.6" opacity="0.3"/>
+  <line x1="50.95" y1="81" x2="46.4" y2="88.5" stroke="#d4af37" stroke-width="0.6" opacity="0.3"/>
+
+  <!-- ── WORDMARK ── -->
+  <text class="wordmark2" x="158" y="80">Central Cortex</text>
+  <text class="sub2" x="159" y="102">Intelligence Platform</text>
+  <line x1="158" y1="90" x2="390" y2="90" stroke="#d4af37" stroke-width="0.5" opacity="0.4"/>
+</svg>

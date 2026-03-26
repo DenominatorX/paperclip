@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central Cortex — Logo Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0a0a;
+  --bg2: #111111;
+  --bg3: #1a1a1a;
+  --card: #141414;
+  --hover: #1c1c1c;
+  --accent: #d4af37;
+  --accent-dim: rgba(212,175,55,0.15);
+  --accent-border: rgba(212,175,55,0.25);
+  --text: #e8e0d0;
+  --text-dim: #a09880;
+  --text-muted: #6b6358;
+  --font-head: 'Playfair Display', Georgia, serif;
+  --font-body: 'Cormorant Garamond', Garamond, Georgia, serif;
+  --font-ui: 'Raleway', 'Gill Sans', sans-serif;
+}
+
+html { background: var(--bg); color: var(--text); font-family: var(--font-body); }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  padding: 0;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(5,5,5,0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--accent-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  height: 48px;
+}
+.topbar-brand {
+  font-family: var(--font-head);
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.topbar-brand span {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: var(--text-muted);
+  margin-left: 8px;
+  text-transform: uppercase;
+}
+.topbar-links {
+  display: flex;
+  gap: 28px;
+}
+.topbar-links a {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.topbar-links a:hover { color: var(--accent); }
+
+/* ── HERO ── */
+.hero {
+  padding: 80px 40px 60px;
+  text-align: center;
+  border-bottom: 1px solid var(--accent-border);
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%; transform: translateX(-50%);
+  width: 600px; height: 400px;
+  background: radial-gradient(ellipse, rgba(212,175,55,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+  opacity: 0.8;
+}
+.hero-title {
+  font-family: var(--font-head);
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--accent);
+}
+.hero-sub {
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  max-width: 560px;
+  margin: 0 auto 32px;
+  font-weight: 300;
+}
+.hero-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border: 1px solid var(--accent-border);
+  padding: 8px 20px;
+  border-radius: 2px;
+}
+.hero-meta span { color: var(--accent); }
+
+/* ── THEME TOGGLE ── */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 40px;
+  background: var(--bg2);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.ctrl-label {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.theme-btn {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border: 1px solid var(--accent-border);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 2px;
+}
+.theme-btn.active,
+.theme-btn:hover {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ── GRID ── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+  gap: 1px;
+  background: rgba(255,255,255,0.04);
+  padding: 40px;
+  gap: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 4px;
+  overflow: hidden;
+  transition: border-color 0.25s, transform 0.25s;
+  cursor: pointer;
+}
+.card:hover {
+  border-color: var(--accent-border);
+  transform: translateY(-2px);
+}
+.card:hover .card-number { color: var(--accent); }
+
+.card-preview {
+  background: var(--bg);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  transition: background 0.3s;
+}
+.card-preview.light-mode {
+  background: #f4f0e8;
+}
+.card-preview.light-mode svg text.wordmark,
+.card-preview.light-mode svg text[class*="wordmark"] { fill: #1a1615 !important; }
+.card-preview.light-mode svg rect[class*="bg"],
+.card-preview.light-mode svg .bg,
+.card-preview.light-mode svg .bg2,
+.card-preview.light-mode svg .bg3,
+.card-preview.light-mode svg .bg4,
+.card-preview.light-mode svg .bg5,
+.card-preview.light-mode svg .bg6,
+.card-preview.light-mode svg .bg7,
+.card-preview.light-mode svg .bg8,
+.card-preview.light-mode svg .bg9,
+.card-preview.light-mode svg .bg10 { fill: #f4f0e8 !important; }
+
+.card-preview img,
+.card-preview object {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+}
+
+/* Inline SVG containers */
+.svg-full { width: 100%; height: auto; }
+.svg-icon { width: 120px; height: 120px; }
+
+.icon-container {
+  background: var(--bg2);
+  border: 1px solid rgba(212,175,55,0.1);
+  border-radius: 3px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
+}
+.icon-container.light-mode {
+  background: #ede9e0;
+}
+
+.divider {
+  width: 1px;
+  height: 40px;
+  background: var(--accent-border);
+  opacity: 0.5;
+}
+
+.card-info {
+  padding: 18px 20px 20px;
+}
+.card-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.card-number {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.card-name {
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+.card-desc {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  font-weight: 300;
+  font-style: italic;
+}
+.card-tags {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.tag {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid var(--accent-border);
+  color: var(--text-muted);
+  border-radius: 2px;
+}
+
+/* ── FOOTER ── */
+.footer {
+  border-top: 1px solid var(--accent-border);
+  padding: 32px 40px;
+  text-align: center;
+  margin-top: 40px;
+}
+.footer-text {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.footer-text span { color: var(--accent); }
+
+/* ── LIGHT BODY OVERRIDE ── */
+body.light {
+  --bg: #f4f0e8;
+  --bg2: #ede9e0;
+  --bg3: #e6e0d4;
+  --card: #f0ece4;
+  --hover: #e8e3d8;
+  --text: #1a1615;
+  --text-dim: #5a5248;
+  --text-muted: #8a8278;
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<nav class="topbar">
+  <div class="topbar-brand">Central Cortex <span>Design System</span></div>
+  <div class="topbar-links">
+    <a href="../audit-requirements.html">Audit</a>
+    <a href="../requirements-refinement.html">Refinement</a>
+    <a href="#" style="color:var(--accent)">Logos</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-eyebrow">Visual Identity</div>
+  <h1 class="hero-title">Central Cortex<br><em>Logo Concepts</em></h1>
+  <p class="hero-sub">10 distinct visual identities for the DX-1 intelligence platform. Each concept explores a different symbolic language while maintaining the platform's premium, architectural aesthetic.</p>
+  <div class="hero-meta">
+    <div>Concepts <span>10</span></div>
+    <div>Accent <span>#D4AF37</span></div>
+    <div>System <span>Obsidian</span></div>
+  </div>
+</header>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <span class="ctrl-label">Preview</span>
+  <button class="theme-btn active" onclick="setTheme('dark')">Dark</button>
+  <button class="theme-btn" onclick="setTheme('light')">Light</button>
+</div>
+
+<!-- LOGO GRID -->
+<main class="grid" id="grid">
+
+  <!-- CONCEPT 01 -->
+  <div class="card">
+    <div class="card-preview" id="preview-01">
+      <img src="logo-concept-01.svg" class="svg-full" alt="Neural Network Node logo"/>
+      <div class="divider"></div>
+      <!-- Icon-only crop via viewBox manipulation -->
+      <div class="icon-container" id="icon-01">
+        <svg viewBox="14 14 112 112" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="14" width="112" height="112" fill="var(--bg)"/>
+          <circle cx="70" cy="70" r="48" fill="#d4af37" opacity="0.12"/>
+          <circle cx="70" cy="70" r="38" fill="none" stroke="#d4af37" stroke-width="0.5" opacity="0.15"/>
+          <line x1="70" y1="70" x2="28" y2="44" stroke="#d4af37" stroke-width="1" opacity="0.35"/>
+          <line x1="70" y1="70" x2="112" y2="44" stroke="#d4af37" stroke-width="1" opacity="0.35"/>
+          <line x1="70" y1="70" x2="28" y2="96" stroke="#d4af37" stroke-width="1" opacity="0.35"/>
+          <line x1="70" y1="70" x2="112" y2="96" stroke="#d4af37" stroke-width="1" opacity="0.35"/>
+          <line x1="70" y1="70" x2="70" y2="22" stroke="#d4af37" stroke-width="1" opacity="0.35"/>
+          <line x1="70" y1="70" x2="70" y2="118" stroke="#d4af37" stroke-width="1" opacity="0.35"/>
+          <line x1="28" y1="44" x2="70" y2="22" stroke="#d4af37" stroke-width="1" opacity="0.35"/>
+          <line x1="112" y1="44" x2="70" y2="22" stroke="#d4af37" stroke-width="1" opacity="0.35"/>
+          <line x1="28" y1="96" x2="70" y2="118" stroke="#d4af37" stroke-width="1" opacity="0.35"/>
+          <line x1="112" y1="96" x2="70" y2="118" stroke="#d4af37" stroke-width="1" opacity="0.35"/>
+          <line x1="28" y1="44" x2="28" y2="96" stroke="#d4af37" stroke-width="1" opacity="0.35"/>
+          <line x1="112" y1="44" x2="112" y2="96" stroke="#d4af37" stroke-width="1" opacity="0.35"/>
+          <circle cx="28" cy="44" r="3.5" fill="#d4af37" opacity="0.6"/>
+          <circle cx="112" cy="44" r="3.5" fill="#d4af37" opacity="0.6"/>
+          <circle cx="28" cy="96" r="3.5" fill="#d4af37" opacity="0.6"/>
+          <circle cx="112" cy="96" r="3.5" fill="#d4af37" opacity="0.6"/>
+          <circle cx="70" cy="22" r="3.5" fill="#d4af37" opacity="0.6"/>
+          <circle cx="70" cy="118" r="3.5" fill="#d4af37" opacity="0.6"/>
+          <circle cx="70" cy="70" r="14" fill="none" stroke="#d4af37" stroke-width="2"/>
+          <circle cx="70" cy="70" r="5" fill="#d4af37"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card-info">
+      <div class="card-header">
+        <span class="card-number">01</span>
+        <span class="card-name">Neural Cortex Node</span>
+      </div>
+      <p class="card-desc">A central hub with radiating neural connections — the mind of the platform made visible.</p>
+      <div class="card-tags">
+        <span class="tag">Geometric</span>
+        <span class="tag">Network</span>
+        <span class="tag">Technical</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCEPT 02 -->
+  <div class="card">
+    <div class="card-preview" id="preview-02">
+      <img src="logo-concept-02.svg" class="svg-full" alt="Hexagonal Grid logo"/>
+      <div class="divider"></div>
+      <div class="icon-container" id="icon-02">
+        <svg viewBox="14 14 112 112" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="14" width="112" height="112" fill="var(--bg)"/>
+          <polygon points="70,48 89.05,59 89.05,81 70,92 50.95,81 50.95,59" fill="none" stroke="#d4af37" stroke-width="1.5"/>
+          <polygon points="70,57 81.26,63.5 81.26,76.5 70,83 58.74,76.5 58.74,63.5" fill="#d4af37" opacity="0.15"/>
+          <circle fill="#d4af37" cx="70" cy="70" r="4"/>
+          <circle fill="none" stroke="#d4af37" stroke-width="0.8" cx="70" cy="70" r="9" opacity="0.5"/>
+          <polygon points="70,22 79.5,27.5 79.5,38.5 70,44 60.5,38.5 60.5,27.5" fill="none" stroke="#d4af37" stroke-width="1" opacity="0.5"/>
+          <polygon points="70,96 79.5,101.5 79.5,112.5 70,118 60.5,112.5 60.5,101.5" fill="none" stroke="#d4af37" stroke-width="1" opacity="0.5"/>
+          <polygon points="103.1,35 112.6,40.5 112.6,51.5 103.1,57 93.6,51.5 93.6,40.5" fill="none" stroke="#d4af37" stroke-width="1" opacity="0.5"/>
+          <polygon points="36.9,35 46.4,40.5 46.4,51.5 36.9,57 27.4,51.5 27.4,40.5" fill="none" stroke="#d4af37" stroke-width="1" opacity="0.5"/>
+          <polygon points="103.1,83 112.6,88.5 112.6,99.5 103.1,105 93.6,99.5 93.6,88.5" fill="none" stroke="#d4af37" stroke-width="1" opacity="0.5"/>
+          <polygon points="36.9,83 46.4,88.5 46.4,99.5 36.9,105 27.4,99.5 27.4,88.5" fill="none" stroke="#d4af37" stroke-width="1" opacity="0.5"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card-info">
+      <div class="card-header">
+        <span class="card-number">02</span>
+        <span class="card-name">Hexagonal Grid</span>
+      </div>
+      <p class="card-desc">A nested hexagonal lattice echoing the ⬡ motif — modular, scalable, interconnected.</p>
+      <div class="card-tags">
+        <span class="tag">Modular</span>
+        <span class="tag">Grid</span>
+        <span class="tag">Pattern</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCEPT 03 -->
+  <div class="card">
+    <div class="card-preview" id="preview-03">
+      <img src="logo-concept-03.svg" class="svg-full" alt="Circuit Command Center logo"/>
+      <div class="divider"></div>
+      <div class="icon-container" id="icon-03">
+        <svg viewBox="6 6 128 128" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="128" height="128" fill="var(--bg)"/>
+          <rect x="52" y="52" width="36" height="36" fill="none" stroke="#d4af37" stroke-width="1.8"/>
+          <rect x="57" y="57" width="26" height="26" fill="#d4af37" opacity="0.08"/>
+          <line x1="60" y1="70" x2="80" y2="70" stroke="#d4af37" stroke-width="0.8" opacity="0.5"/>
+          <line x1="70" y1="60" x2="70" y2="80" stroke="#d4af37" stroke-width="0.8" opacity="0.5"/>
+          <circle cx="70" cy="70" r="3.5" fill="#d4af37"/>
+          <line x1="58" y1="52" x2="58" y2="32" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <line x1="70" y1="52" x2="70" y2="25" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <line x1="82" y1="52" x2="82" y2="32" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <line x1="58" y1="88" x2="58" y2="108" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <line x1="70" y1="88" x2="70" y2="115" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <line x1="82" y1="88" x2="82" y2="108" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <line x1="52" y1="60" x2="22" y2="60" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <line x1="52" y1="70" x2="15" y2="70" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <line x1="52" y1="80" x2="22" y2="80" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <line x1="88" y1="60" x2="118" y2="60" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <line x1="88" y1="70" x2="125" y2="70" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <line x1="88" y1="80" x2="118" y2="80" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <polyline fill="none" stroke="#d4af37" stroke-width="1.2" stroke-linecap="square" points="22,60 14,60 14,44 30,44"/>
+          <polyline fill="none" stroke="#d4af37" stroke-width="1.2" stroke-linecap="square" points="22,80 14,80 14,96 30,96"/>
+          <polyline fill="none" stroke="#d4af37" stroke-width="1.2" stroke-linecap="square" points="118,60 126,60 126,44 110,44"/>
+          <polyline fill="none" stroke="#d4af37" stroke-width="1.2" stroke-linecap="square" points="118,80 126,80 126,96 110,96"/>
+          <rect x="28" y="41" width="6" height="6" fill="#d4af37" opacity="0.8"/>
+          <rect x="28" y="93" width="6" height="6" fill="#d4af37" opacity="0.8"/>
+          <rect x="108" y="41" width="6" height="6" fill="#d4af37" opacity="0.8"/>
+          <rect x="108" y="93" width="6" height="6" fill="#d4af37" opacity="0.8"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card-info">
+      <div class="card-header">
+        <span class="card-number">03</span>
+        <span class="card-name">Circuit Command</span>
+      </div>
+      <p class="card-desc">An integrated circuit with L-bend routing traces — precision engineering at the core of intelligence.</p>
+      <div class="card-tags">
+        <span class="tag">Technical</span>
+        <span class="tag">Engineering</span>
+        <span class="tag">Precise</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCEPT 04 -->
+  <div class="card">
+    <div class="card-preview" id="preview-04">
+      <img src="logo-concept-04.svg" class="svg-full" alt="Orbital System logo"/>
+      <div class="divider"></div>
+      <div class="icon-container" id="icon-04">
+        <svg viewBox="12 12 116 116" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="12" width="116" height="116" fill="var(--bg)"/>
+          <ellipse cx="70" cy="70" rx="55" ry="30" fill="none" stroke="#d4af37" stroke-width="0.5" opacity="0.2"/>
+          <ellipse cx="70" cy="70" rx="48" ry="22" fill="none" stroke="#d4af37" stroke-width="0.8" opacity="0.35"/>
+          <ellipse cx="70" cy="70" rx="34" ry="34" fill="none" stroke="#d4af37" stroke-width="0.7" opacity="0.25" transform="rotate(-25 70 70)"/>
+          <ellipse cx="70" cy="70" rx="22" ry="10" fill="none" stroke="#d4af37" stroke-width="1" opacity="0.5"/>
+          <circle fill="#d4af37" cx="118" cy="70" r="4" opacity="0.7"/>
+          <circle fill="#d4af37" cx="96" cy="40" r="3.5" opacity="0.65"/>
+          <circle fill="#d4af37" cx="96" cy="70" r="3" opacity="0.6"/>
+          <circle fill="#d4af37" cx="70" cy="70" r="8"/>
+          <circle cx="70" cy="70" r="14" fill="none" stroke="#d4af37" stroke-width="1" opacity="0.3"/>
+          <circle cx="70" cy="70" r="19" fill="none" stroke="#d4af37" stroke-width="0.5" opacity="0.15"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card-info">
+      <div class="card-header">
+        <span class="card-number">04</span>
+        <span class="card-name">Orbital System</span>
+      </div>
+      <p class="card-desc">A multi-plane orbital diagram — systems in motion, intelligence as the gravitational centre.</p>
+      <div class="card-tags">
+        <span class="tag">Cosmic</span>
+        <span class="tag">Dynamic</span>
+        <span class="tag">Scientific</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCEPT 05 -->
+  <div class="card">
+    <div class="card-preview" id="preview-05">
+      <img src="logo-concept-05.svg" class="svg-full" alt="Diamond CC Monogram logo"/>
+      <div class="divider"></div>
+      <div class="icon-container" id="icon-05">
+        <svg viewBox="28 14 84 112" width="72" height="96" xmlns="http://www.w3.org/2000/svg">
+          <rect x="28" y="14" width="84" height="112" fill="var(--bg)"/>
+          <polygon points="70,18 108,70 70,122 32,70" fill="none" stroke="#d4af37" stroke-width="2"/>
+          <rect x="52" y="52" width="36" height="36" fill="none" stroke="#d4af37" stroke-width="1.2" opacity="0.6"/>
+          <line x1="52" y1="52" x2="88" y2="88" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <line x1="88" y1="52" x2="52" y2="88" stroke="#d4af37" stroke-width="0.7" opacity="0.3"/>
+          <circle fill="#d4af37" cx="70" cy="18" r="3.5"/>
+          <circle fill="#d4af37" cx="108" cy="70" r="3.5"/>
+          <circle fill="#d4af37" cx="70" cy="122" r="3.5"/>
+          <circle fill="#d4af37" cx="32" cy="70" r="3.5"/>
+          <text fill="#d4af37" x="50" y="79" font-family="'Playfair Display', Georgia, serif" font-size="26" font-weight="600" letter-spacing="-1">CC</text>
+        </svg>
+      </div>
+    </div>
+    <div class="card-info">
+      <div class="card-header">
+        <span class="card-number">05</span>
+        <span class="card-name">◈ Diamond Monogram</span>
+      </div>
+      <p class="card-desc">The ◈ motif — a diamond enclosing a square, with the CC serif monogram at its heart.</p>
+      <div class="card-tags">
+        <span class="tag">Monogram</span>
+        <span class="tag">Editorial</span>
+        <span class="tag">Luxury</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCEPT 06 -->
+  <div class="card">
+    <div class="card-preview" id="preview-06">
+      <img src="logo-concept-06.svg" class="svg-full" alt="Isometric Cube logo"/>
+      <div class="divider"></div>
+      <div class="icon-container" id="icon-06">
+        <svg viewBox="28 18 84 96" width="84" height="96" xmlns="http://www.w3.org/2000/svg">
+          <rect x="28" y="18" width="84" height="96" fill="var(--bg)"/>
+          <polygon points="70,22 108,43 70,64 32,43" fill="none" stroke="#d4af37" stroke-width="1.5"/>
+          <polygon points="70,22 108,43 70,64 32,43" fill="#d4af37" opacity="0.08"/>
+          <polygon points="32,43 70,64 70,106 32,85" fill="none" stroke="#d4af37" stroke-width="1.5"/>
+          <polygon points="108,43 70,64 70,106 108,85" fill="none" stroke="#d4af37" stroke-width="1.5"/>
+          <line x1="70" y1="64" x2="70" y2="106" stroke="#d4af37" stroke-width="1" opacity="0.4"/>
+          <line x1="70" y1="22" x2="70" y2="64" stroke="#d4af37" stroke-width="0.6" opacity="0.25"/>
+          <line x1="32" y1="43" x2="108" y2="43" stroke="#d4af37" stroke-width="0.6" opacity="0.25"/>
+          <circle fill="#d4af37" cx="70" cy="22" r="3"/>
+          <circle fill="#d4af37" cx="108" cy="43" r="2.5"/>
+          <circle fill="#d4af37" cx="32" cy="43" r="2.5"/>
+          <circle fill="#d4af37" cx="70" cy="64" r="3" opacity="0.8"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card-info">
+      <div class="card-header">
+        <span class="card-number">06</span>
+        <span class="card-name">Isometric Structure</span>
+      </div>
+      <p class="card-desc">An isometric wireframe cube — architectural precision, layered depth, systematic thinking.</p>
+      <div class="card-tags">
+        <span class="tag">Architectural</span>
+        <span class="tag">3D</span>
+        <span class="tag">Structural</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCEPT 07 -->
+  <div class="card">
+    <div class="card-preview" id="preview-07">
+      <img src="logo-concept-07.svg" class="svg-full" alt="Constellation logo"/>
+      <div class="divider"></div>
+      <div class="icon-container" id="icon-07">
+        <svg viewBox="12 16 116 112" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="16" width="116" height="112" fill="var(--bg)"/>
+          <line x1="70" y1="70" x2="44" y2="35" stroke="#d4af37" stroke-width="0.8" opacity="0.25"/>
+          <line x1="70" y1="70" x2="96" y2="35" stroke="#d4af37" stroke-width="0.8" opacity="0.25"/>
+          <line x1="70" y1="70" x2="28" y2="70" stroke="#d4af37" stroke-width="0.8" opacity="0.25"/>
+          <line x1="70" y1="70" x2="112" y2="70" stroke="#d4af37" stroke-width="0.8" opacity="0.25"/>
+          <line x1="70" y1="70" x2="44" y2="105" stroke="#d4af37" stroke-width="0.8" opacity="0.25"/>
+          <line x1="70" y1="70" x2="96" y2="105" stroke="#d4af37" stroke-width="0.8" opacity="0.25"/>
+          <line x1="44" y1="35" x2="96" y2="35" stroke="#d4af37" stroke-width="0.8" opacity="0.25"/>
+          <line x1="28" y1="70" x2="44" y2="35" stroke="#d4af37" stroke-width="0.8" opacity="0.25"/>
+          <line x1="28" y1="70" x2="44" y2="105" stroke="#d4af37" stroke-width="0.8" opacity="0.25"/>
+          <line x1="112" y1="70" x2="96" y2="35" stroke="#d4af37" stroke-width="0.8" opacity="0.25"/>
+          <line x1="112" y1="70" x2="96" y2="105" stroke="#d4af37" stroke-width="0.8" opacity="0.25"/>
+          <line x1="44" y1="105" x2="96" y2="105" stroke="#d4af37" stroke-width="0.8" opacity="0.25"/>
+          <circle fill="#d4af37" cx="44" cy="35" r="3.5" opacity="0.45"/>
+          <circle fill="#d4af37" cx="96" cy="35" r="3.5" opacity="0.45"/>
+          <circle fill="#d4af37" cx="28" cy="70" r="3.5" opacity="0.45"/>
+          <circle fill="#d4af37" cx="112" cy="70" r="3.5" opacity="0.45"/>
+          <circle fill="#d4af37" cx="44" cy="105" r="3.5" opacity="0.45"/>
+          <circle fill="#d4af37" cx="96" cy="105" r="3.5" opacity="0.45"/>
+          <circle fill="#d4af37" cx="70" cy="70" r="7"/>
+          <circle cx="70" cy="70" r="12" fill="none" stroke="#d4af37" stroke-width="0.6" opacity="0.3"/>
+          <line x1="70" y1="60" x2="70" y2="65" stroke="#d4af37" stroke-width="1" opacity="0.6"/>
+          <line x1="70" y1="75" x2="70" y2="80" stroke="#d4af37" stroke-width="1" opacity="0.6"/>
+          <line x1="60" y1="70" x2="65" y2="70" stroke="#d4af37" stroke-width="1" opacity="0.6"/>
+          <line x1="75" y1="70" x2="80" y2="70" stroke="#d4af37" stroke-width="1" opacity="0.6"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card-info">
+      <div class="card-header">
+        <span class="card-number">07</span>
+        <span class="card-name">Constellation Graph</span>
+      </div>
+      <p class="card-desc">A star map of the platform — nodes as stars, edges as sky-paths, knowledge charted like navigation.</p>
+      <div class="card-tags">
+        <span class="tag">Celestial</span>
+        <span class="tag">Network</span>
+        <span class="tag">Elegant</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCEPT 08 -->
+  <div class="card">
+    <div class="card-preview" id="preview-08">
+      <img src="logo-concept-08.svg" class="svg-full" alt="Eye Lens logo"/>
+      <div class="divider"></div>
+      <div class="icon-container" id="icon-08">
+        <svg viewBox="12 22 116 96" width="96" height="80" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="22" width="116" height="96" fill="var(--bg)"/>
+          <path d="M 20,70 Q 70,24 120,70 Q 70,116 20,70 Z" fill="none" stroke="#d4af37" stroke-width="1.8"/>
+          <circle fill="none" stroke="#d4af37" stroke-width="1" cx="70" cy="70" r="22" opacity="0.7"/>
+          <circle fill="none" stroke="#d4af37" stroke-width="1" cx="70" cy="70" r="15" opacity="0.5"/>
+          <circle fill="#d4af37" cx="70" cy="70" r="7"/>
+          <circle cx="70" cy="70" r="3.5" fill="#0a0a0a"/>
+          <circle cx="73" cy="67" r="1.5" fill="#d4af37" opacity="0.7"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card-info">
+      <div class="card-header">
+        <span class="card-number">08</span>
+        <span class="card-name">Intelligence Eye</span>
+      </div>
+      <p class="card-desc">An iris-detailed eye with scan-line data — observation, pattern recognition, omniscient awareness.</p>
+      <div class="card-tags">
+        <span class="tag">Intelligence</span>
+        <span class="tag">Surveillance</span>
+        <span class="tag">Organic</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCEPT 09 -->
+  <div class="card">
+    <div class="card-preview" id="preview-09">
+      <img src="logo-concept-09.svg" class="svg-full" alt="Crown Apex logo"/>
+      <div class="divider"></div>
+      <div class="icon-container" id="icon-09">
+        <svg viewBox="22 14 96 100" width="88" height="96" xmlns="http://www.w3.org/2000/svg">
+          <rect x="22" y="14" width="96" height="100" fill="var(--bg)"/>
+          <rect x="30" y="88" width="80" height="8" fill="#d4af37" opacity="0.15" rx="1"/>
+          <rect x="30" y="88" width="80" height="8" fill="none" stroke="#d4af37" stroke-width="1.2" rx="1"/>
+          <polygon points="30,88 30,52 50,72 70,34 90,72 110,52 110,88" fill="#d4af37" opacity="0.06"/>
+          <polyline fill="none" stroke="#d4af37" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="30,88 30,52 50,72 70,34 90,72 110,52 110,88"/>
+          <polygon fill="#d4af37" points="70,28 76,34 70,40 64,34"/>
+          <circle fill="#d4af37" cx="30" cy="52" r="4" opacity="0.8"/>
+          <circle fill="none" stroke="#d4af37" stroke-width="1" cx="30" cy="52" r="6.5" opacity="0.5"/>
+          <circle fill="#d4af37" cx="110" cy="52" r="4" opacity="0.8"/>
+          <circle fill="none" stroke="#d4af37" stroke-width="1" cx="110" cy="52" r="6.5" opacity="0.5"/>
+          <circle fill="#d4af37" cx="50" cy="72" r="3" opacity="0.6"/>
+          <circle fill="#d4af37" cx="90" cy="72" r="3" opacity="0.6"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card-info">
+      <div class="card-header">
+        <span class="card-number">09</span>
+        <span class="card-name">Apex Crown</span>
+      </div>
+      <p class="card-desc">A geometric crown with gem-point accents — hierarchy, apex authority, premium positioning.</p>
+      <div class="card-tags">
+        <span class="tag">Luxury</span>
+        <span class="tag">Authority</span>
+        <span class="tag">Premium</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCEPT 10 -->
+  <div class="card">
+    <div class="card-preview" id="preview-10">
+      <img src="logo-concept-10.svg" class="svg-full" alt="Interlocking Rings logo"/>
+      <div class="divider"></div>
+      <div class="icon-container" id="icon-10">
+        <svg viewBox="16 18 108 108" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
+          <rect x="16" y="18" width="108" height="108" fill="var(--bg)"/>
+          <circle cx="52" cy="55" r="28" fill="none" stroke="#d4af37" stroke-width="1.8"/>
+          <circle cx="52" cy="55" r="28" fill="#d4af37" opacity="0.07"/>
+          <circle cx="88" cy="55" r="28" fill="none" stroke="#d4af37" stroke-width="1.8"/>
+          <circle cx="88" cy="55" r="28" fill="#d4af37" opacity="0.07"/>
+          <circle cx="70" cy="87" r="28" fill="none" stroke="#d4af37" stroke-width="1.8"/>
+          <circle cx="70" cy="87" r="28" fill="#d4af37" opacity="0.07"/>
+          <circle cx="70" cy="66" r="8" fill="#d4af37" opacity="0.12"/>
+          <circle cx="70" cy="66" r="4" fill="#d4af37"/>
+          <circle fill="#d4af37" cx="70" cy="36" r="3" opacity="0.6"/>
+          <circle fill="#d4af37" cx="36" cy="77" r="3" opacity="0.5"/>
+          <circle fill="#d4af37" cx="104" cy="77" r="3" opacity="0.5"/>
+        </svg>
+      </div>
+    </div>
+    <div class="card-info">
+      <div class="card-header">
+        <span class="card-number">10</span>
+        <span class="card-name">Interlocking Rings</span>
+      </div>
+      <p class="card-desc">Three overlapping rings in triangular formation — integrated systems, unified intelligence, Borromean strength.</p>
+      <div class="card-tags">
+        <span class="tag">Integration</span>
+        <span class="tag">Unity</span>
+        <span class="tag">Systems</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p class="footer-text">Central Cortex Visual Identity — 10 Concepts &nbsp;·&nbsp; <span>DX-1 Intelligence Platform</span> &nbsp;·&nbsp; Accent #D4AF37</p>
+</footer>
+
+<script>
+let currentTheme = 'dark';
+
+function setTheme(theme) {
+  currentTheme = theme;
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.theme-btn[onclick="setTheme('${theme}')"]`).classList.add('active');
+
+  const isLight = theme === 'light';
+  document.body.classList.toggle('light', isLight);
+
+  // Toggle preview backgrounds
+  document.querySelectorAll('.card-preview').forEach(p => {
+    p.classList.toggle('light-mode', isLight);
+  });
+  document.querySelectorAll('.icon-container').forEach(c => {
+    c.classList.toggle('light-mode', isLight);
+  });
+
+  // Update inline SVG backgrounds dynamically
+  const bgColor = isLight ? '#f4f0e8' : '#0a0a0a';
+  const bgColor2 = isLight ? '#ede9e0' : '#111111';
+  document.querySelectorAll('.icon-container rect[fill]').forEach(r => {
+    if (r.getAttribute('fill') === '#0a0a0a' || r.getAttribute('fill') === '#f4f0e8') {
+      r.setAttribute('fill', bgColor);
+    }
+  });
+}
+</script>
+</body>
+</html>

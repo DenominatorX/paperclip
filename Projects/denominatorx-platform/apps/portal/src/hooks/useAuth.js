@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { getMe, logout as apiLogout } from '../api/auth'
+import { getMe, logout as apiLogout, verifyMagicLink } from '../api/auth'
 
 const TOKEN_KEY = 'dx_token'
 
@@ -9,10 +9,31 @@ export function useAuth() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    // Check for magic link token in URL (?ml=<token>)
+    const params = new URLSearchParams(window.location.search)
+    const mlToken = params.get('ml')
+
+    if (mlToken) {
+      // Remove the token from URL without reload
+      const cleanUrl = window.location.pathname + (params.toString().replace(/ml=[^&]*&?/, '').replace(/^&/, '') ? '?' + params.toString().replace(/ml=[^&]*&?/, '').replace(/^&/, '') : '')
+      window.history.replaceState({}, '', cleanUrl)
+
+      verifyMagicLink(mlToken)
+        .then(data => {
+          localStorage.setItem(TOKEN_KEY, data.token)
+          setToken(data.token)
+          setUser(data.user)
+        })
+        .catch(() => {})
+        .finally(() => setLoading(false))
+      return
+    }
+
     if (!token) {
       setLoading(false)
       return
     }
+
     getMe(token)
       .then(data => setUser(data.user))
       .catch(() => {
@@ -20,7 +41,7 @@ export function useAuth() {
         setToken(null)
       })
       .finally(() => setLoading(false))
-  }, [token])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const signIn = useCallback((newToken, userData) => {
     localStorage.setItem(TOKEN_KEY, newToken)

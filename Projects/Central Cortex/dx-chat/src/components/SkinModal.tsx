@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { X, Palette, Upload, Download, Trash2, Check, Eye } from 'lucide-react';
+import { X, Palette, Upload, Download, Trash2, Check } from 'lucide-react';
 import { useThemeStore } from '../lib/themes/store';
-import { loadSkinFromZip, exportSkinToZip, applyTheme } from '../lib/themes/engine';
+import { loadSkinFromZip, exportSkinToZip } from '../lib/themes/engine';
 import type { DXSkin } from '../lib/themes/types';
 
 interface Props {
@@ -10,8 +10,7 @@ interface Props {
 }
 
 export const SkinModal: React.FC<Props> = ({ isOpen, onClose }) => {
-  const { activeSkinId, allSkins, setSkin, installSkin, removeSkin, activeSkin } = useThemeStore();
-  const [previewSkinId, setPreviewSkinId] = useState<string | null>(null);
+  const { activeSkinId, allSkins, setSkin, installSkin, removeSkin } = useThemeStore();
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -20,19 +19,7 @@ export const SkinModal: React.FC<Props> = ({ isOpen, onClose }) => {
 
   const skins = allSkins();
 
-  const handlePreviewEnter = (skin: DXSkin) => {
-    setPreviewSkinId(skin.id);
-    applyTheme(skin);
-  };
-
-  const handlePreviewLeave = () => {
-    setPreviewSkinId(null);
-    // Restore the actual active skin
-    applyTheme(activeSkin());
-  };
-
   const handleApply = (id: string) => {
-    setPreviewSkinId(null);
     setSkin(id);
   };
 
@@ -68,11 +55,6 @@ export const SkinModal: React.FC<Props> = ({ isOpen, onClose }) => {
   };
 
   const handleClose = () => {
-    // If previewing, restore active skin before closing
-    if (previewSkinId) {
-      setPreviewSkinId(null);
-      applyTheme(activeSkin());
-    }
     onClose();
   };
 
@@ -83,7 +65,6 @@ export const SkinModal: React.FC<Props> = ({ isOpen, onClose }) => {
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
       <div
         className="bg-aim-bg-secondary border border-aim-border rounded-[--radius-lg] shadow-lg w-full max-w-2xl max-h-[85vh] flex flex-col"
-        onMouseLeave={handlePreviewLeave}
       >
         {/* Header */}
         <div className="p-4 border-b border-aim-border flex justify-between items-center flex-shrink-0">
@@ -92,12 +73,6 @@ export const SkinModal: React.FC<Props> = ({ isOpen, onClose }) => {
             <h2 className="font-bold text-[length:--font-size-base] text-aim-text-primary">
               Skins & Themes
             </h2>
-            {previewSkinId && (
-              <span className="flex items-center gap-1 text-[length:--font-size-xs] text-aim-accent bg-aim-accent-subtle px-2 py-0.5 rounded-full">
-                <Eye size={11} />
-                Previewing
-              </span>
-            )}
           </div>
           <button
             className="p-1.5 hover:bg-aim-bg-surface rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors"
@@ -120,8 +95,6 @@ export const SkinModal: React.FC<Props> = ({ isOpen, onClose }) => {
                   key={skin.id}
                   skin={skin}
                   isActive={activeSkinId === skin.id}
-                  isPreviewing={previewSkinId === skin.id}
-                  onPreviewEnter={() => handlePreviewEnter(skin)}
                   onApply={() => handleApply(skin.id)}
                   onExport={() => handleExport(skin)}
                 />
@@ -166,8 +139,6 @@ export const SkinModal: React.FC<Props> = ({ isOpen, onClose }) => {
                     key={skin.id}
                     skin={skin}
                     isActive={activeSkinId === skin.id}
-                    isPreviewing={previewSkinId === skin.id}
-                    onPreviewEnter={() => handlePreviewEnter(skin)}
                     onApply={() => handleApply(skin.id)}
                     onExport={() => handleExport(skin)}
                     onDelete={() => removeSkin(skin.id)}
@@ -221,8 +192,6 @@ export const SkinModal: React.FC<Props> = ({ isOpen, onClose }) => {
 interface SkinCardProps {
   skin: DXSkin;
   isActive: boolean;
-  isPreviewing: boolean;
-  onPreviewEnter: () => void;
   onApply: () => void;
   onExport: () => void;
   onDelete?: () => void;
@@ -231,8 +200,6 @@ interface SkinCardProps {
 const SkinCard: React.FC<SkinCardProps> = ({
   skin,
   isActive,
-  isPreviewing,
-  onPreviewEnter,
   onApply,
   onExport,
   onDelete,
@@ -242,11 +209,8 @@ const SkinCard: React.FC<SkinCardProps> = ({
       className={`relative rounded-[--radius-md] border overflow-hidden cursor-pointer transition-all group ${
         isActive
           ? 'border-aim-accent shadow-[0_0_0_2px_var(--color-aim-accent)]'
-          : isPreviewing
-          ? 'border-aim-accent/60'
           : 'border-aim-border hover:border-aim-border-focus'
       }`}
-      onMouseEnter={onPreviewEnter}
       onClick={onApply}
     >
       {/* Color swatch preview */}

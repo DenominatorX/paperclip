@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 140" width="480" height="140">
+  <defs>
+    <style>
+      .bg7 { fill: #0a0a0a; }
+      .star { fill: #d4af37; }
+      .star-dim { fill: #d4af37; opacity: 0.45; }
+      .star-faint { fill: #d4af37; opacity: 0.2; }
+      .conline { stroke: #d4af37; stroke-width: 0.8; opacity: 0.25; }
+      .wordmark7 { fill: #e8e0d0; font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 600; letter-spacing: 0.04em; }
+      .sub7 { fill: #d4af37; font-family: 'Cormorant Garamond', Garamond, Georgia, serif; font-size: 10px; font-weight: 300; letter-spacing: 0.35em; text-transform: uppercase; }
+    </style>
+    <filter id="glow7">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect class="bg7" width="480" height="140"/>
+
+  <!-- ── CONSTELLATION / NETWORK GRAPH ── -->
+  <!-- Constellation edges -->
+  <line class="conline" x1="70" y1="70" x2="44" y2="35"/>
+  <line class="conline" x1="70" y1="70" x2="96" y2="35"/>
+  <line class="conline" x1="70" y1="70" x2="28" y2="70"/>
+  <line class="conline" x1="70" y1="70" x2="112" y2="70"/>
+  <line class="conline" x1="70" y1="70" x2="44" y2="105"/>
+  <line class="conline" x1="70" y1="70" x2="96" y2="105"/>
+  <line class="conline" x1="44" y1="35" x2="96" y2="35"/>
+  <line class="conline" x1="28" y1="70" x2="44" y2="35"/>
+  <line class="conline" x1="28" y1="70" x2="44" y2="105"/>
+  <line class="conline" x1="112" y1="70" x2="96" y2="35"/>
+  <line class="conline" x1="112" y1="70" x2="96" y2="105"/>
+  <line class="conline" x1="44" y1="105" x2="96" y2="105"/>
+
+  <!-- Outer constellation extension -->
+  <line class="conline" x1="44" y1="35" x2="32" y2="20"/>
+  <line class="conline" x1="96" y1="35" x2="108" y2="20"/>
+  <line class="conline" x1="28" y1="70" x2="16" y2="58"/>
+  <line class="conline" x1="112" y1="70" x2="124" y2="58"/>
+  <line class="conline" x1="44" y1="105" x2="32" y2="120"/>
+  <line class="conline" x1="96" y1="105" x2="108" y2="120"/>
+
+  <!-- Outer stars (faint) -->
+  <circle class="star-faint" cx="32" cy="20" r="2"/>
+  <circle class="star-faint" cx="108" cy="20" r="2"/>
+  <circle class="star-faint" cx="16" cy="58" r="1.5"/>
+  <circle class="star-faint" cx="124" cy="58" r="1.5"/>
+  <circle class="star-faint" cx="32" cy="120" r="2"/>
+  <circle class="star-faint" cx="108" cy="120" r="2"/>
+
+  <!-- Secondary stars -->
+  <circle class="star-dim" cx="44" cy="35" r="3.5"/>
+  <circle class="star-dim" cx="96" cy="35" r="3.5"/>
+  <circle class="star-dim" cx="28" cy="70" r="3.5"/>
+  <circle class="star-dim" cx="112" cy="70" r="3.5"/>
+  <circle class="star-dim" cx="44" cy="105" r="3.5"/>
+  <circle class="star-dim" cx="96" cy="105" r="3.5"/>
+
+  <!-- Central star (brightest) -->
+  <circle class="star" cx="70" cy="70" r="7" filter="url(#glow7)"/>
+  <circle cx="70" cy="70" r="12" fill="none" stroke="#d4af37" stroke-width="0.6" opacity="0.3"/>
+
+  <!-- Star sparkle lines -->
+  <line x1="70" y1="60" x2="70" y2="65" stroke="#d4af37" stroke-width="1" opacity="0.6"/>
+  <line x1="70" y1="75" x2="70" y2="80" stroke="#d4af37" stroke-width="1" opacity="0.6"/>
+  <line x1="60" y1="70" x2="65" y2="70" stroke="#d4af37" stroke-width="1" opacity="0.6"/>
+  <line x1="75" y1="70" x2="80" y2="70" stroke="#d4af37" stroke-width="1" opacity="0.6"/>
+
+  <!-- ── WORDMARK ── -->
+  <text class="wordmark7" x="158" y="80">Central Cortex</text>
+  <text class="sub7" x="159" y="102">Intelligence Platform</text>
+  <line x1="158" y1="90" x2="390" y2="90" stroke="#d4af37" stroke-width="0.5" opacity="0.4"/>
+</svg>

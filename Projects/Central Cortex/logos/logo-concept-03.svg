@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 140" width="480" height="140">
+  <defs>
+    <style>
+      .bg3 { fill: #0a0a0a; }
+      .circuit { stroke: #d4af37; stroke-width: 1.2; fill: none; stroke-linecap: square; }
+      .circuit-dim { stroke: #d4af37; stroke-width: 0.7; fill: none; stroke-linecap: square; opacity: 0.3; }
+      .pad { fill: #d4af37; }
+      .pad-ring { fill: none; stroke: #d4af37; stroke-width: 1; }
+      .wordmark3 { fill: #e8e0d0; font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 600; letter-spacing: 0.04em; }
+      .sub3 { fill: #d4af37; font-family: 'Cormorant Garamond', Garamond, Georgia, serif; font-size: 10px; font-weight: 300; letter-spacing: 0.35em; text-transform: uppercase; }
+    </style>
+    <filter id="glow3" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect class="bg3" width="480" height="140"/>
+
+  <!-- ── CIRCUIT / COMMAND CENTER ICON ── -->
+  <!-- Central processor square -->
+  <rect x="52" y="52" width="36" height="36" fill="none" stroke="#d4af37" stroke-width="1.8" filter="url(#glow3)"/>
+  <rect x="57" y="57" width="26" height="26" fill="#d4af37" opacity="0.08"/>
+
+  <!-- Center crosshair -->
+  <line x1="60" y1="70" x2="80" y2="70" stroke="#d4af37" stroke-width="0.8" opacity="0.5"/>
+  <line x1="70" y1="60" x2="70" y2="80" stroke="#d4af37" stroke-width="0.8" opacity="0.5"/>
+  <circle cx="70" cy="70" r="3.5" fill="#d4af37" filter="url(#glow3)"/>
+
+  <!-- IC pins — top -->
+  <line class="circuit-dim" x1="58" y1="52" x2="58" y2="32"/>
+  <line class="circuit-dim" x1="70" y1="52" x2="70" y2="25"/>
+  <line class="circuit-dim" x1="82" y1="52" x2="82" y2="32"/>
+  <!-- IC pins — bottom -->
+  <line class="circuit-dim" x1="58" y1="88" x2="58" y2="108"/>
+  <line class="circuit-dim" x1="70" y1="88" x2="70" y2="115"/>
+  <line class="circuit-dim" x1="82" y1="88" x2="82" y2="108"/>
+  <!-- IC pins — left -->
+  <line class="circuit-dim" x1="52" y1="60" x2="22" y2="60"/>
+  <line class="circuit-dim" x1="52" y1="70" x2="15" y2="70"/>
+  <line class="circuit-dim" x1="52" y1="80" x2="22" y2="80"/>
+  <!-- IC pins — right -->
+  <line class="circuit-dim" x1="88" y1="60" x2="118" y2="60"/>
+  <line class="circuit-dim" x1="88" y1="70" x2="125" y2="70"/>
+  <line class="circuit-dim" x1="88" y1="80" x2="118" y2="80"/>
+
+  <!-- Circuit traces with L-bends -->
+  <polyline class="circuit" points="22,60 14,60 14,44 30,44"/>
+  <polyline class="circuit" points="22,80 14,80 14,96 30,96"/>
+  <polyline class="circuit" points="118,60 126,60 126,44 110,44"/>
+  <polyline class="circuit" points="118,80 126,80 126,96 110,96"/>
+
+  <!-- Terminal pads -->
+  <rect class="pad" x="28" y="41" width="6" height="6" opacity="0.8"/>
+  <rect class="pad" x="28" y="93" width="6" height="6" opacity="0.8"/>
+  <rect class="pad" x="108" y="41" width="6" height="6" opacity="0.8"/>
+  <rect class="pad" x="108" y="93" width="6" height="6" opacity="0.8"/>
+
+  <!-- Corner dots on IC -->
+  <circle class="pad-ring" cx="52" cy="52" r="3"/>
+  <circle class="pad-ring" cx="88" cy="52" r="3"/>
+  <circle class="pad-ring" cx="52" cy="88" r="3"/>
+  <circle class="pad-ring" cx="88" cy="88" r="3"/>
+
+  <!-- ── WORDMARK ── -->
+  <text class="wordmark3" x="158" y="80">Central Cortex</text>
+  <text class="sub3" x="159" y="102">Intelligence Platform</text>
+  <line x1="158" y1="90" x2="390" y2="90" stroke="#d4af37" stroke-width="0.5" opacity="0.4"/>
+</svg>

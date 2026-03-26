@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central Cortex — Design &amp; Framework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================
+   ROOT & RESET
+   ===================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #111111;
+  --bg-tertiary: #1a1a1a;
+  --bg-card: #141414;
+  --bg-hover: #1e1e1e;
+  --text-primary: #e8e0d0;
+  --text-secondary: #a09880;
+  --text-muted: #6b6358;
+  --accent: #d4af37;
+  --accent-secondary: #b8952a;
+  --accent-glow: rgba(212, 175, 55, 0.15);
+  --border: rgba(212, 175, 55, 0.2);
+  --border-light: rgba(255,255,255,0.06);
+  --nav-bg: #050505;
+  --nav-text: #a09880;
+  --nav-active: #d4af37;
+  --font-heading: 'Playfair Display', 'Georgia', serif;
+  --font-body: 'Cormorant Garamond', 'Garamond', 'Georgia', serif;
+  --font-ui: 'Raleway', 'Gill Sans', sans-serif;
+  --font-mono: 'Courier New', monospace;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 10px;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.6);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.7);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.8);
+  --transition: 0.2s ease;
+  --top-nav-height: 40px;
+  --topbar-height: 52px;
+  --sidebar-width: 260px;
+}
+
+body.theme-ivory {
+  --bg-primary: #f0ebe0; --bg-secondary: #e8e0d0; --bg-tertiary: #ddd5c5;
+  --bg-card: #f5f0e8; --bg-hover: #ece4d4;
+  --text-primary: #2a1f12; --text-secondary: #6b5540; --text-muted: #9e8a70;
+  --accent: #8b6914; --accent-secondary: #704f0a; --accent-glow: rgba(139,105,20,0.12);
+  --border: rgba(139,105,20,0.25); --border-light: rgba(0,0,0,0.08);
+  --nav-bg: #2a1f12; --nav-text: #c8b898; --nav-active: #d4a830;
+}
+body.theme-champagne {
+  --bg-primary: #f5edd8; --bg-secondary: #eee4cc; --bg-tertiary: #e5d8be;
+  --bg-card: #faf6ec; --bg-hover: #ede2ca;
+  --text-primary: #2c2012; --text-secondary: #7a6040; --text-muted: #b09070;
+  --accent: #c9a84c; --accent-secondary: #a88030; --accent-glow: rgba(201,168,76,0.15);
+  --border: rgba(180,148,60,0.3); --border-light: rgba(0,0,0,0.07);
+  --nav-bg: #1a1208; --nav-text: #d4c090; --nav-active: #f0c84a;
+  --radius-sm: 20px; --radius-md: 24px; --radius-lg: 28px; --radius-xl: 32px;
+}
+body.theme-slate {
+  --bg-primary: #141e2a; --bg-secondary: #1a2535; --bg-tertiary: #202e40;
+  --bg-card: #182230; --bg-hover: #22304a;
+  --text-primary: #d8e4f0; --text-secondary: #8a9ab0; --text-muted: #546070;
+  --accent: #7eb8d8; --accent-secondary: #5a98c0; --accent-glow: rgba(126,184,216,0.12);
+  --border: rgba(126,184,216,0.2); --border-light: rgba(255,255,255,0.06);
+  --nav-bg: #0c1520; --nav-text: #788898; --nav-active: #a0c8e0;
+}
+body.theme-onyx {
+  --bg-primary: #111111; --bg-secondary: #191919; --bg-tertiary: #222222;
+  --bg-card: #161616; --bg-hover: #202020;
+  --text-primary: #e8e0e0; --text-secondary: #887878; --text-muted: #554848;
+  --accent: #e05520; --accent-secondary: #c04010; --accent-glow: rgba(224,85,32,0.15);
+  --border: rgba(224,85,32,0.25); --border-light: rgba(255,255,255,0.05);
+  --nav-bg: #080808; --nav-text: #887878; --nav-active: #f06040;
+  --radius-sm: 0px; --radius-md: 1px; --radius-lg: 2px; --radius-xl: 4px;
+}
+body.theme-ember {
+  --bg-primary: #1a0e04; --bg-secondary: #22140a; --bg-tertiary: #2c1c10;
+  --bg-card: #1e1006; --bg-hover: #2a180c;
+  --text-primary: #f0dcc0; --text-secondary: #c09060; --text-muted: #7a5030;
+  --accent: #e88820; --accent-secondary: #c06810; --accent-glow: rgba(232,136,32,0.18);
+  --border: rgba(232,136,32,0.25); --border-light: rgba(255,200,100,0.08);
+  --nav-bg: #0e0602; --nav-text: #9a7050; --nav-active: #f0a040;
+}
+body.theme-arctic {
+  --bg-primary: #f0f6ff; --bg-secondary: #e4efff; --bg-tertiary: #d8e8ff;
+  --bg-card: #f8fbff; --bg-hover: #e8f2ff;
+  --text-primary: #0a1828; --text-secondary: #405878; --text-muted: #7898b8;
+  --accent: #2880c8; --accent-secondary: #1860a8; --accent-glow: rgba(40,128,200,0.1);
+  --border: rgba(40,128,200,0.2); --border-light: rgba(0,0,0,0.06);
+  --nav-bg: #f8fbff; --nav-text: #607888; --nav-active: #1870b8;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px;
+}
+body.theme-bronze {
+  --bg-primary: #140e06; --bg-secondary: #1c1408; --bg-tertiary: #261c0e;
+  --bg-card: #181008; --bg-hover: #201608;
+  --text-primary: #f0d8b0; --text-secondary: #c09868; --text-muted: #7a6038;
+  --accent: #cd7f32; --accent-secondary: #a86020; --accent-glow: rgba(205,127,50,0.18);
+  --border: rgba(205,127,50,0.3); --border-light: rgba(255,180,80,0.08);
+  --nav-bg: #0a0804; --nav-text: #907050; --nav-active: #e09040;
+  --radius-sm: 1px; --radius-md: 2px; --radius-lg: 3px;
+}
+body.theme-cobalt {
+  --bg-primary: #071428; --bg-secondary: #0d1c38; --bg-tertiary: #122448;
+  --bg-card: #0a1830; --bg-hover: #162a50;
+  --text-primary: #e8f0f8; --text-secondary: #88a8c8; --text-muted: #486888;
+  --accent: #4a9cd8; --accent-secondary: #2a78b8; --accent-glow: rgba(74,156,216,0.15);
+  --border: rgba(74,156,216,0.25); --border-light: rgba(255,255,255,0.07);
+  --nav-bg: #040e1c; --nav-text: #608098; --nav-active: #70b8e8;
+  --radius-sm: 3px; --radius-md: 5px; --radius-lg: 8px;
+}
+body.theme-midnight {
+  --bg-primary: #06040e; --bg-secondary: #0e0a1c; --bg-tertiary: #160e28;
+  --bg-card: #0a0818; --bg-hover: #120c22;
+  --text-primary: #e0d8f0; --text-secondary: #8878a8; --text-muted: #504870;
+  --accent: #8b5cf6; --accent-secondary: #7c3aed; --accent-glow: rgba(139,92,246,0.2);
+  --border: rgba(139,92,246,0.25); --border-light: rgba(200,180,255,0.07);
+  --nav-bg: #030208; --nav-text: #605878; --nav-active: #a888f8;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px;
+}
+
+/* =====================================================
+   BASE
+   ===================================================== */
+html { font-size: 15px; }
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* =====================================================
+   ECOSYSTEM TOP NAV
+   ===================================================== */
+.ecosystem-nav {
+  height: var(--top-nav-height);
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 0;
+}
+.eco-brand {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--nav-active);
+  white-space: nowrap;
+  margin-right: 28px;
+  flex-shrink: 0;
+}
+.eco-brand span {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: var(--nav-text);
+  margin-left: 6px;
+}
+.eco-divider { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; margin-right: 28px; }
+.eco-links { display: flex; align-items: center; gap: 4px; flex: 1; }
+.eco-link {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nav-text);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.eco-link:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+.eco-link.active { color: var(--nav-active); background: var(--accent-glow); border-bottom: 1px solid var(--accent); }
+.eco-link.disabled { color: var(--text-muted); cursor: not-allowed; opacity: 0.5; pointer-events: none; }
+
+/* =====================================================
+   LEFT SIDEBAR
+   ===================================================== */
+.sidebar {
+  width: var(--sidebar-width);
+  position: fixed;
+  top: var(--top-nav-height);
+  bottom: 0;
+  left: 0;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.sidebar-header {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border-light);
+  flex-shrink: 0;
+}
+.sidebar-title {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sidebar-subtitle {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+
+.nav-section {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+.nav-section-label {
+  font-family: var(--font-ui);
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 6px 20px 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 20px;
+  cursor: pointer;
+  transition: background var(--transition);
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  border-left: 2px solid transparent;
+}
+.nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-item.active { color: var(--accent); background: var(--accent-glow); border-left-color: var(--accent); }
+.nav-item-num {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+  min-width: 16px;
+}
+.nav-sub-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 20px 5px 46px;
+  cursor: pointer;
+  transition: background var(--transition);
+  text-decoration: none;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+.nav-sub-item:hover { background: var(--bg-hover); color: var(--text-secondary); }
+
+/* =====================================================
+   TOPBAR
+   ===================================================== */
+.topbar {
+  height: var(--topbar-height);
+  position: fixed;
+  top: var(--top-nav-height);
+  left: var(--sidebar-width);
+  right: 0;
+  z-index: 100;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 16px;
+}
+.topbar-title {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  color: var(--text-primary);
+  flex: 1;
+}
+.topbar-title span { color: var(--accent); }
+.theme-switcher { margin-left: auto; }
+.theme-select {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding: 5px 10px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  outline: none;
+}
+.theme-select:focus { border-color: var(--accent); }
+
+/* =====================================================
+   MAIN CONTENT
+   ===================================================== */
+.main-content {
+  margin-left: var(--sidebar-width);
+  padding-top: calc(var(--top-nav-height) + var(--topbar-height));
+  min-height: 100vh;
+}
+.content-area {
+  padding: 40px 48px;
+  max-width: 1100px;
+}
+
+/* =====================================================
+   SECTIONS
+   ===================================================== */
+.doc-section {
+  margin-bottom: 80px;
+  scroll-margin-top: calc(var(--top-nav-height) + var(--topbar-height) + 24px);
+}
+.section-eyebrow {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.section-title {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.section-divider {
+  height: 1px;
+  background: linear-gradient(to right, var(--accent), transparent);
+  margin: 16px 0 28px;
+}
+.section-intro {
+  font-size: 17px;
+  color: var(--text-secondary);
+  max-width: 720px;
+  line-height: 1.8;
+  margin-bottom: 32px;
+}
+
+/* =====================================================
+   SUBSECTIONS
+   ===================================================== */
+.subsection {
+  margin-bottom: 48px;
+}
+.subsection-title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.subsection-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-light);
+}
+
+/* =====================================================
+   CARDS & GRIDS
+   ===================================================== */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.card-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.card-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: border-color var(--transition);
+}
+.card:hover { border-color: var(--border); }
+.card-accent { border-left: 3px solid var(--accent); }
+.card-label {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.card-title {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.card-body {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* =====================================================
+   COLOR SWATCHES
+   ===================================================== */
+.swatch-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.swatch {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  position: relative;
+  cursor: default;
+}
+.swatch-label {
+  position: absolute;
+  bottom: -22px;
+  left: 0;
+  right: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+.swatch-wrap { position: relative; padding-bottom: 28px; }
+
+/* =====================================================
+   TYPOGRAPHY SPECIMENS
+   ===================================================== */
+.type-specimen {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 12px;
+}
+.type-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.type-heading { font-family: var(--font-heading); font-size: 28px; color: var(--text-primary); }
+.type-body-specimen { font-family: var(--font-body); font-size: 16px; color: var(--text-secondary); line-height: 1.7; }
+.type-ui-specimen { font-family: var(--font-ui); font-size: 12px; letter-spacing: 0.08em; color: var(--text-secondary); text-transform: uppercase; }
+.type-mono-specimen { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
+
+/* =====================================================
+   COMPONENT DEMOS
+   ===================================================== */
+.component-demo {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.demo-label {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+.demo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: default;
+  border: 1px solid transparent;
+  margin-right: 8px;
+  margin-bottom: 8px;
+}
+.demo-btn-primary { background: var(--accent); color: #000; border-color: var(--accent); }
+.demo-btn-secondary { background: transparent; color: var(--accent); border-color: var(--accent); }
+.demo-btn-ghost { background: var(--bg-tertiary); color: var(--text-secondary); border-color: var(--border-light); }
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-right: 6px;
+}
+.badge-active { background: #2e5d8a; color: #b8d8f8; }
+.badge-complete { background: #3d5a3d; color: #b0d8b0; }
+.badge-new { background: #4a7c59; color: #c8f0d4; }
+.badge-blocked { background: #5a3030; color: #e8c0b0; }
+
+/* =====================================================
+   DIAGRAMS
+   ===================================================== */
+.diagram-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+}
+.diagram-title {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+.ascii-diagram {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  white-space: pre;
+}
+.ascii-diagram .hi { color: var(--accent); }
+.ascii-diagram .lo { color: var(--text-muted); }
+.ascii-diagram .ok { color: #7ec88c; }
+.ascii-diagram .warn { color: #e8a830; }
+
+/* =====================================================
+   CODE BLOCKS
+   ===================================================== */
+.code-block {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  margin: 16px 0;
+  overflow-x: auto;
+}
+.code-block pre {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  white-space: pre;
+}
+.code-block .kw { color: var(--accent); }
+.code-block .str { color: #8bc98b; }
+.code-block .cm { color: var(--text-muted); font-style: italic; }
+.code-block .ty { color: #7eb8e8; }
+
+/* =====================================================
+   TABLES
+   ===================================================== */
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 24px;
+  font-size: 13px;
+}
+.spec-table th {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.spec-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+.spec-table td:first-child { color: var(--text-primary); font-family: var(--font-mono); font-size: 12px; }
+.spec-table tr:hover td { background: var(--bg-hover); }
+
+/* =====================================================
+   TAGS / PILLS
+   ===================================================== */
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+.tag-accent { border-color: var(--border); color: var(--accent); }
+
+/* =====================================================
+   FLOW / PIPELINE
+   ===================================================== */
+.pipeline {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.pipe-step {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-align: center;
+  min-width: 110px;
+}
+.pipe-step.active { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+.pipe-arrow {
+  color: var(--text-muted);
+  font-size: 16px;
+  padding: 0 6px;
+  flex-shrink: 0;
+}
+
+/* =====================================================
+   CALLOUTS
+   ===================================================== */
+.callout {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-glow);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 14px 18px;
+  margin: 20px 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.callout strong { color: var(--text-primary); }
+
+/* =====================================================
+   FEATURE ROWS
+   ===================================================== */
+.feature-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.feature-row-name {
+  background: var(--bg-card);
+  padding: 14px 16px;
+  border-right: 1px solid var(--border-light);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+}
+.feature-row-cell {
+  padding: 14px 16px;
+  border-right: 1px solid var(--border-light);
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.feature-row-cell:last-child { border-right: none; }
+.feature-row-header { background: var(--bg-tertiary); }
+.feature-row-header .feature-row-name,
+.feature-row-header .feature-row-cell {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* =====================================================
+   STACK LAYERS
+   ===================================================== */
+.stack-layers { display: flex; flex-direction: column; gap: 4px; margin: 20px 0; }
+.stack-layer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 14px 20px;
+  transition: border-color var(--transition);
+}
+.stack-layer:hover { border-color: var(--border); }
+.stack-layer-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent);
+  min-width: 24px;
+}
+.stack-layer-name {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+  min-width: 160px;
+}
+.stack-layer-desc { font-size: 13px; color: var(--text-secondary); }
+.stack-layer-tags { margin-left: auto; display: flex; gap: 4px; }
+
+/* =====================================================
+   HERO SECTION
+   ===================================================== */
+.doc-hero {
+  padding: 48px 0 40px;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 60px;
+}
+.doc-hero-eyebrow {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.doc-hero-title {
+  font-family: var(--font-heading);
+  font-size: 48px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+.doc-hero-title em {
+  color: var(--accent);
+  font-style: normal;
+}
+.doc-hero-sub {
+  font-size: 18px;
+  color: var(--text-secondary);
+  max-width: 640px;
+  line-height: 1.8;
+  margin-bottom: 28px;
+}
+.doc-hero-meta {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.meta-item {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.meta-item strong { color: var(--text-secondary); }
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .main-content { margin-left: 0; }
+  .topbar { left: 0; }
+  .card-grid-3 { grid-template-columns: repeat(2,1fr); }
+  .feature-row { grid-template-columns: 1fr; }
+  .feature-row-name, .feature-row-cell { border-right: none; border-bottom: 1px solid var(--border-light); }
+}
+@media (max-width: 600px) {
+  .content-area { padding: 24px 20px; }
+  .card-grid-3, .card-grid-2 { grid-template-columns: 1fr; }
+  .doc-hero-title { font-size: 32px; }
+}
+
+@media print {
+  .ecosystem-nav, .sidebar, .topbar { display: none; }
+  .main-content { margin-left: 0; padding-top: 0; }
+  .content-area { padding: 0; }
+}
+</style>
+</head>
+<body class="theme-obsidian" id="pageBody">
+
+<!-- TOP ECOSYSTEM NAV -->
+<nav class="ecosystem-nav">
+  <div class="eco-brand">DX-1<span>Ecosystem</span></div>
+  <div class="eco-divider"></div>
+  <div class="eco-links">
+    <a href="audit-requirements.html" class="eco-link">Requirements Audit</a>
+    <a href="requirements-refinement.html" class="eco-link">Requirements Refinement</a>
+    <span class="eco-link active">Design &amp; Framework</span>
+    <span class="eco-link disabled">User Guide</span>
+    <a href="requirements-v2.html" class="eco-link">Requirements v2</a>
+    <a href="design-v2.html" class="eco-link">Design v2</a>
+    <a href="user-guide-v2.html" class="eco-link">User Guide v2</a>
+  </div>
+</nav>
+
+<!-- LEFT SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">Document</div>
+    <div class="sidebar-subtitle">Design &amp; Framework</div>
+  </div>
+
+  <nav class="nav-section">
+    <div class="nav-section-label">Overview</div>
+    <a href="#hero" class="nav-item" data-section="hero">
+      <span class="nav-item-num">—</span> Central Cortex
+    </a>
+  </nav>
+
+  <nav class="nav-section">
+    <div class="nav-section-label">Sections</div>
+    <a href="#visual-design" class="nav-item" data-section="visual-design">
+      <span class="nav-item-num">01</span> Visual Design System
+    </a>
+    <a href="#architecture" class="nav-item" data-section="architecture">
+      <span class="nav-item-num">02</span> Architecture Overview
+    </a>
+    <a href="#feature-map" class="nav-item" data-section="feature-map">
+      <span class="nav-item-num">03</span> Feature Integration Map
+    </a>
+    <a href="#tech-stack" class="nav-item" data-section="tech-stack">
+      <span class="nav-item-num">04</span> Technical Stack
+    </a>
+    <a href="#modularity" class="nav-item" data-section="modularity">
+      <span class="nav-item-num">05</span> Modularity Specification
+    </a>
+    <a href="#community" class="nav-item" data-section="community">
+      <span class="nav-item-num">06</span> Community Features
+    </a>
+    <a href="#dx-dashboard" class="nav-item" data-section="dx-dashboard">
+      <span class="nav-item-num">07</span> DX Dashboard Spec
+    </a>
+  </nav>
+
+  <nav class="nav-section">
+    <div class="nav-section-label">Sub-sections</div>
+    <a href="#visual-design" class="nav-sub-item">Color &amp; Typography</a>
+    <a href="#components" class="nav-sub-item">Component Library</a>
+    <a href="#themes" class="nav-sub-item">Theme System</a>
+    <a href="#arch-diagram" class="nav-sub-item">System Diagram</a>
+    <a href="#data-flow" class="nav-sub-item">Data Flow</a>
+    <a href="#agent-comms" class="nav-sub-item">Agent Communication</a>
+    <a href="#stack-frontend" class="nav-sub-item">Frontend</a>
+    <a href="#stack-backend" class="nav-sub-item">Backend &amp; APIs</a>
+    <a href="#stack-infra" class="nav-sub-item">Infrastructure</a>
+    <a href="#dashboard-panels" class="nav-sub-item">Dashboard Panels</a>
+  </nav>
+</aside>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-title">Central Cortex — <span>Design &amp; Framework</span></div>
+  <div class="theme-switcher">
+    <select class="theme-select" id="themeSelect">
+      <option value="obsidian">Obsidian</option>
+      <option value="ivory">Ivory</option>
+      <option value="champagne">Champagne</option>
+      <option value="slate">Slate</option>
+      <option value="onyx">Onyx</option>
+      <option value="ember">Ember</option>
+      <option value="arctic">Arctic</option>
+      <option value="bronze">Bronze</option>
+      <option value="cobalt">Cobalt</option>
+      <option value="midnight">Midnight</option>
+    </select>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+<div class="content-area">
+
+<!-- HERO -->
+<div class="doc-hero" id="hero">
+  <div class="doc-hero-eyebrow">Central Cortex · Design &amp; Framework Document · v1.0</div>
+  <div class="doc-hero-title">Built to <em>Think</em>,<br>Designed to <em>Endure</em></div>
+  <div class="doc-hero-sub">
+    Central Cortex is the intelligence operating system for DX-1 — a modular, agent-native platform
+    that unifies BACA, DX Framework, DX Dashboard, and Mission Control into a single coherent
+    experience. This document defines how it looks, how it is built, and how it works.
+  </div>
+  <div class="doc-hero-meta">
+    <div class="meta-item">Projects covered <strong>10</strong></div>
+    <div class="meta-item">Requirements tracked <strong>2,075</strong></div>
+    <div class="meta-item">Agent archetypes <strong>8+</strong></div>
+    <div class="meta-item">Version <strong>1.0.0</strong></div>
+    <div class="meta-item">Updated <strong>2026-03-23</strong></div>
+  </div>
+</div>
+
+<!-- =====================================================
+     SECTION 1 — VISUAL DESIGN SYSTEM
+     ===================================================== -->
+<section class="doc-section" id="visual-design">
+  <div class="section-eyebrow">Section 01</div>
+  <div class="section-title">Visual Design System</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Central Cortex uses a single, cohesive design language across all surfaces. The system
+    prioritises legibility at high information density, ambient dark-mode comfort, and graceful
+    adaptation across 10 curated themes — from Obsidian to Arctic.
+  </div>
+
+  <!-- Color Palette -->
+  <div class="subsection">
+    <div class="subsection-title">Color Palette</div>
+    <p style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;">
+      All colors are defined as CSS custom properties and resolved per theme. The Obsidian palette
+      is the canonical reference; other themes remap every variable while preserving semantic roles.
+    </p>
+
+    <table class="spec-table">
+      <thead>
+        <tr>
+          <th>Token</th>
+          <th>Obsidian Value</th>
+          <th>Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>--bg-primary</td><td>#0a0a0a</td><td>Page background</td></tr>
+        <tr><td>--bg-secondary</td><td>#111111</td><td>Sidebar, nav backgrounds</td></tr>
+        <tr><td>--bg-card</td><td>#141414</td><td>Card and panel surfaces</td></tr>
+        <tr><td>--bg-hover</td><td>#1e1e1e</td><td>Interactive hover state</td></tr>
+        <tr><td>--text-primary</td><td>#e8e0d0</td><td>Primary readable text</td></tr>
+        <tr><td>--text-secondary</td><td>#a09880</td><td>Supporting descriptions</td></tr>
+        <tr><td>--text-muted</td><td>#6b6358</td><td>Labels, metadata, placeholders</td></tr>
+        <tr><td>--accent</td><td>#d4af37</td><td>Gold — primary accent, CTAs</td></tr>
+        <tr><td>--accent-glow</td><td>rgba(212,175,55,0.15)</td><td>Subtle accent washes</td></tr>
+        <tr><td>--border</td><td>rgba(212,175,55,0.2)</td><td>Prominent borders</td></tr>
+        <tr><td>--border-light</td><td>rgba(255,255,255,0.06)</td><td>Subtle dividers</td></tr>
+      </tbody>
+    </table>
+
+    <div class="swatch-row">
+      <div class="swatch-wrap"><div class="swatch" style="background:#0a0a0a"></div><div class="swatch-label">bg-primary</div></div>
+      <div class="swatch-wrap"><div class="swatch" style="background:#141414"></div><div class="swatch-label">bg-card</div></div>
+      <div class="swatch-wrap"><div class="swatch" style="background:#1a1a1a"></div><div class="swatch-label">bg-tertiary</div></div>
+      <div class="swatch-wrap"><div class="swatch" style="background:#e8e0d0"></div><div class="swatch-label">text-primary</div></div>
+      <div class="swatch-wrap"><div class="swatch" style="background:#a09880"></div><div class="swatch-label">text-secondary</div></div>
+      <div class="swatch-wrap"><div class="swatch" style="background:#d4af37"></div><div class="swatch-label">accent</div></div>
+      <div class="swatch-wrap"><div class="swatch" style="background:#b8952a"></div><div class="swatch-label">accent-sec</div></div>
+      <div class="swatch-wrap"><div class="swatch" style="background:#4a7c59"></div><div class="swatch-label">badge-new</div></div>
+      <div class="swatch-wrap"><div class="swatch" style="background:#2e5d8a"></div><div class="swatch-label">badge-active</div></div>
+      <div class="swatch-wrap"><div class="swatch" style="background:#3d5a3d"></div><div class="swatch-label">badge-done</div></div>
+      <div class="swatch-wrap"><div class="swatch" style="background:#5a3030"></div><div class="swatch-label">badge-blocked</div></div>
+    </div>
+  </div>
+
+  <!-- Typography -->
+  <div class="subsection">
+    <div class="subsection-title">Typography</div>
+    <div class="type-specimen">
+      <div class="type-meta">--font-heading · Playfair Display · Headings, titles, brand</div>
+      <div class="type-heading">The Agentic Operating System</div>
+    </div>
+    <div class="type-specimen">
+      <div class="type-meta">--font-body · Cormorant Garamond · Body text, descriptions, prose</div>
+      <div class="type-body-specimen">
+        Central Cortex unifies agent execution, governance, and developer experience into a single
+        coherent platform. Every component speaks the same visual language.
+      </div>
+    </div>
+    <div class="type-specimen">
+      <div class="type-meta">--font-ui · Raleway · Navigation, labels, buttons, UI chrome</div>
+      <div class="type-ui-specimen">Requirements · Architecture · Framework · Dashboard · Agents</div>
+    </div>
+    <div class="type-specimen">
+      <div class="type-meta">--font-mono · Courier New · Code, IDs, technical values</div>
+      <div class="type-mono-specimen">REQ-0001 · BACA-v2 · agentId: 212bb12b · POST /api/agents/me</div>
+    </div>
+
+    <table class="spec-table" style="margin-top:20px">
+      <thead><tr><th>Scale</th><th>Size</th><th>Font</th><th>Usage</th></tr></thead>
+      <tbody>
+        <tr><td>hero</td><td>48px</td><td>Playfair Display 600</td><td>Page hero titles</td></tr>
+        <tr><td>h1</td><td>32px</td><td>Playfair Display 600</td><td>Section headings</td></tr>
+        <tr><td>h2</td><td>20px</td><td>Playfair Display 500</td><td>Subsection headings</td></tr>
+        <tr><td>h3</td><td>16px</td><td>Playfair Display 500</td><td>Card titles</td></tr>
+        <tr><td>body-lg</td><td>17–18px</td><td>Cormorant Garamond</td><td>Section introductions</td></tr>
+        <tr><td>body</td><td>15px</td><td>Cormorant Garamond</td><td>Standard body text</td></tr>
+        <tr><td>ui</td><td>11–12px</td><td>Raleway 0.1em tracking</td><td>Nav, buttons, labels</td></tr>
+        <tr><td>eyebrow</td><td>9px</td><td>Raleway 0.3em tracking uppercase</td><td>Section labels, metadata</td></tr>
+        <tr><td>mono</td><td>12–13px</td><td>Courier New</td><td>Code, IDs, values</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Spacing System -->
+  <div class="subsection">
+    <div class="subsection-title">Spacing System</div>
+    <p style="color:var(--text-secondary);font-size:14px;margin-bottom:16px;">
+      Spacing follows a base-4 scale. All component padding, margins, and gaps are derived from
+      multiples of 4px. The layout uses a sidebar of 260px and a content area capped at 1100px.
+    </p>
+    <div class="card-grid-3">
+      <div class="card"><div class="card-label">Base unit</div><div class="card-title">4px</div><div class="card-body">All spacing multiples of 4px</div></div>
+      <div class="card"><div class="card-label">Sidebar width</div><div class="card-title">260px</div><div class="card-body">Fixed left navigation</div></div>
+      <div class="card"><div class="card-label">Content max-width</div><div class="card-title">1100px</div><div class="card-body">Main reading area</div></div>
+      <div class="card"><div class="card-label">Top nav height</div><div class="card-title">40px</div><div class="card-body">Ecosystem navigation bar</div></div>
+      <div class="card"><div class="card-label">Topbar height</div><div class="card-title">52px</div><div class="card-body">Page-level controls bar</div></div>
+      <div class="card"><div class="card-label">Section gap</div><div class="card-title">80px</div><div class="card-body">Vertical spacing between sections</div></div>
+    </div>
+  </div>
+
+  <!-- Component Library -->
+  <div class="subsection" id="components">
+    <div class="subsection-title">Component Library</div>
+
+    <div class="component-demo">
+      <div class="demo-label">Buttons</div>
+      <div class="demo-btn demo-btn-primary">Primary Action</div>
+      <div class="demo-btn demo-btn-secondary">Secondary</div>
+      <div class="demo-btn demo-btn-ghost">Ghost / Tertiary</div>
+    </div>
+
+    <div class="component-demo">
+      <div class="demo-label">Status Badges</div>
+      <span class="demo-badge badge-active">Active</span>
+      <span class="demo-badge badge-complete">Complete</span>
+      <span class="demo-badge badge-new">New</span>
+      <span class="demo-badge badge-blocked">Blocked</span>
+    </div>
+
+    <div class="component-demo">
+      <div class="demo-label">Tags / Taxonomy Pills</div>
+      <div class="tag-row">
+        <span class="tag tag-accent">governance</span>
+        <span class="tag tag-accent">agent</span>
+        <span class="tag">security</span>
+        <span class="tag">oracle</span>
+        <span class="tag">quality</span>
+        <span class="tag">metrics</span>
+      </div>
+    </div>
+
+    <div class="component-demo">
+      <div class="demo-label">Cards</div>
+      <div class="card-grid-2">
+        <div class="card card-accent">
+          <div class="card-label">Agent</div>
+          <div class="card-title">Founding Engineer</div>
+          <div class="card-body">Full-stack execution, autonomous feature shipping, primary technical builder.</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Project</div>
+          <div class="card-title">BACA Platform</div>
+          <div class="card-body">79 requirements · 44 active · 25 complete · Agentic PM infrastructure.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme System -->
+  <div class="subsection" id="themes">
+    <div class="subsection-title">Theme System</div>
+    <p style="color:var(--text-secondary);font-size:14px;margin-bottom:16px;">
+      Ten themes ship with Central Cortex, each remapping the full CSS custom property set.
+      Theme selection persists to localStorage. The theme switcher is present on every page in
+      the topbar. Each theme defines its own border-radius scale, allowing aesthetic personalities
+      ranging from sharp-edged (Onyx) to heavily rounded (Champagne).
+    </p>
+
+    <table class="spec-table">
+      <thead><tr><th>Theme</th><th>Accent</th><th>Character</th><th>Radius scale</th></tr></thead>
+      <tbody>
+        <tr><td>Obsidian</td><td>#d4af37 gold</td><td>Default dark, editorial</td><td>2–10px</td></tr>
+        <tr><td>Ivory</td><td>#8b6914 amber</td><td>Light parchment, archival</td><td>2–10px</td></tr>
+        <tr><td>Champagne</td><td>#c9a84c warm gold</td><td>Warm light, approachable</td><td>20–32px rounded</td></tr>
+        <tr><td>Slate</td><td>#7eb8d8 steel blue</td><td>Cool dark, professional</td><td>2–10px</td></tr>
+        <tr><td>Onyx</td><td>#e05520 orange</td><td>High contrast, precise</td><td>0–4px sharp</td></tr>
+        <tr><td>Ember</td><td>#e88820 warm orange</td><td>Deep dark, fiery</td><td>2–10px</td></tr>
+        <tr><td>Arctic</td><td>#2880c8 blue</td><td>Crisp light, clinical</td><td>8–24px rounded</td></tr>
+        <tr><td>Bronze</td><td>#cd7f32 bronze</td><td>Dark warm, artisan</td><td>1–3px minimal</td></tr>
+        <tr><td>Cobalt</td><td>#4a9cd8 cobalt</td><td>Deep navy, focused</td><td>3–8px</td></tr>
+        <tr><td>Midnight</td><td>#8b5cf6 violet</td><td>Ultra-dark, ethereal</td><td>6–20px rounded</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Implementation:</strong> Each page body carries <code>class="theme-obsidian"</code>
+      by default. The theme switcher writes the new class to <code>document.body</code> and saves
+      the key to <code>localStorage('dx1-theme')</code>. On load, the stored theme is applied
+      before first paint to prevent flash.
+    </div>
+  </div>
+
+  <!-- Motion -->
+  <div class="subsection">
+    <div class="subsection-title">Motion &amp; Animation</div>
+    <div class="card-grid-3">
+      <div class="card"><div class="card-label">Micro-interactions</div><div class="card-title">0.2s ease</div><div class="card-body">Hover, focus, active states. Used via <code>--transition</code> token.</div></div>
+      <div class="card"><div class="card-label">Panel transitions</div><div class="card-title">0.3s ease</div><div class="card-body">Sidebar open/close, modal entry/exit.</div></div>
+      <div class="card"><div class="card-label">Loading states</div><div class="card-title">Spinner</div><div class="card-body">CSS keyframe spin. Overlays block interaction until data is ready.</div></div>
+    </div>
+    <div class="callout">
+      <strong>Principle:</strong> Motion is functional, not decorative. Animations communicate state
+      change. <code>prefers-reduced-motion</code> collapses all transitions to 0ms.
+    </div>
+  </div>
+
+  <!-- Icon System -->
+  <div class="subsection">
+    <div class="subsection-title">Icon System</div>
+    <p style="color:var(--text-secondary);font-size:14px;margin-bottom:16px;">
+      Central Cortex uses Unicode symbols and single-character glyphs for icons at the current
+      scale — avoiding external icon font dependencies that hurt load performance. Standard glyphs
+      in use:
+    </p>
+    <div class="card-grid-3">
+      <div class="card"><div class="card-label">Navigation</div><div class="card-body">☰ Menu · ✕ Close · ← Back · ↗ External · ⌕ Search</div></div>
+      <div class="card"><div class="card-label">Status</div><div class="card-body">✓ Done · ⚠ Warning · ✦ Active · ○ New · ✗ Blocked</div></div>
+      <div class="card"><div class="card-label">Actions</div><div class="card-body">↓ Download · ↑ Upload · + Add · − Remove · ⋯ More</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 2 — ARCHITECTURE OVERVIEW
+     ===================================================== -->
+<section class="doc-section" id="architecture">
+  <div class="section-eyebrow">Section 02</div>
+  <div class="section-title">Architecture Overview</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Central Cortex is a layered platform. Four primary subsystems — BACA, DX Framework, DX Dashboard,
+    and Mission Control — sit atop a shared API and data layer, orchestrated by a multi-agent runtime.
+    All subsystems are independently deployable and communicate through well-defined contracts.
+  </div>
+
+  <!-- System Diagram -->
+  <div class="subsection" id="arch-diagram">
+    <div class="subsection-title">System Diagram</div>
+    <div class="diagram-wrap">
+      <div class="diagram-title">Central Cortex — Top-Level System Architecture</div>
+      <div class="ascii-diagram"><span class="lo">┌───────────────────────────────────────────────────────────────────────┐</span>
+<span class="lo">│</span>  <span class="hi">CENTRAL CORTEX</span> — Intelligence Operating System                        <span class="lo">│</span>
+<span class="lo">├─────────────────┬─────────────────┬─────────────────┬─────────────────┤</span>
+<span class="lo">│</span>  <span class="hi">BACA</span>           <span class="lo">│</span>  <span class="hi">DX FRAMEWORK</span>   <span class="lo">│</span>  <span class="hi">DX DASHBOARD</span>   <span class="lo">│</span>  <span class="hi">MISSION CTRL</span>  <span class="lo">│</span>
+<span class="lo">│</span>  Agentic PM     <span class="lo">│</span>  Lifecycle Eng  <span class="lo">│</span>  Visualisation  <span class="lo">│</span>  Ops Monitor   <span class="lo">│</span>
+<span class="lo">│</span>  + Governance   <span class="lo">│</span>  + Oracle Layer <span class="lo">│</span>  + Reporting    <span class="lo">│</span>  + Alerting    <span class="lo">│</span>
+<span class="lo">│</span>  + Audit        <span class="lo">│</span>  + Quality      <span class="lo">│</span>  + Real-time    <span class="lo">│</span>  + Control     <span class="lo">│</span>
+<span class="lo">├─────────────────┴─────────────────┴─────────────────┴─────────────────┤</span>
+<span class="lo">│</span>  <span class="hi">API GATEWAY</span>  — REST + WebSocket · JWT auth · Rate limiting           <span class="lo">│</span>
+<span class="lo">├──────────────────────────────────────────────────┬────────────────────┤</span>
+<span class="lo">│</span>  <span class="hi">AGENT RUNTIME</span>                                   <span class="lo">│</span>  <span class="hi">ORACLE LAYER</span>      <span class="lo">│</span>
+<span class="lo">│</span>  Heartbeat scheduler · Checkout / release         <span class="lo">│</span>  3-tier context    <span class="lo">│</span>
+<span class="lo">│</span>  Budget control · Approval gates                  <span class="lo">│</span>  Semantic search   <span class="lo">│</span>
+<span class="lo">│</span>  Chain-of-command escalation                      <span class="lo">│</span>  Memory retrieval  <span class="lo">│</span>
+<span class="lo">├──────────────────────────────────────────────────┴────────────────────┤</span>
+<span class="lo">│</span>  <span class="hi">DATA LAYER</span>                                                           <span class="lo">│</span>
+<span class="lo">│</span>  <span class="ok">PostgreSQL</span> (primary)  ·  <span class="ok">Redis</span> (cache/pub-sub)  ·  <span class="ok">Object store</span>     <span class="lo">│</span>
+<span class="lo">│</span>  Row-level tenant isolation  ·  Immutable audit log                   <span class="lo">│</span>
+<span class="lo">└───────────────────────────────────────────────────────────────────────┘</span></div>
+    </div>
+
+    <div class="card-grid-2">
+      <div class="card card-accent">
+        <div class="card-label">BACA Platform</div>
+        <div class="card-title">Agentic Project Management</div>
+        <div class="card-body">
+          Core infrastructure for agent execution. Manages issues, checkouts, runs, approvals,
+          budgets, and audit trails. The heartbeat engine drives autonomous work loops.
+          79 requirements, 31.6% complete.
+        </div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">DX Framework</div>
+        <div class="card-title">Agentic Software Delivery</div>
+        <div class="card-body">
+          Defines the lifecycle from requirement to deployed feature. Includes the Oracle
+          intelligence layer (3-tier context retrieval), quality disciplines, cost tracking,
+          and agent archetypes. 43 requirements.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">DX Dashboard</div>
+        <div class="card-title">Visualisation &amp; Reporting</div>
+        <div class="card-body">
+          Real-time visibility into agent activity, requirement progress, cost burn, and
+          system health. Customisable panels with live WebSocket feeds. 6 requirements.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Mission Control</div>
+        <div class="card-title">Operational Monitoring</div>
+        <div class="card-body">
+          Operator-facing control plane for system health, incident response, deployment
+          status, and infrastructure oversight. 6 requirements.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Flow -->
+  <div class="subsection" id="data-flow">
+    <div class="subsection-title">Data Flow</div>
+    <div class="diagram-wrap">
+      <div class="diagram-title">Request Lifecycle — Human Board → Agent Action</div>
+      <div class="ascii-diagram">
+  <span class="hi">Board User</span>                <span class="hi">BACA API</span>              <span class="hi">Agent Runtime</span>          <span class="hi">Agent</span>
+       │                        │                        │                    │
+       │  Create issue          │                        │                    │
+       │ ──────────────────────▶│                        │                    │
+       │                        │  Assign + schedule     │                    │
+       │                        │ ──────────────────────▶│                    │
+       │                        │                        │  Wake heartbeat    │
+       │                        │                        │ ──────────────────▶│
+       │                        │                        │                    │ GET /me
+       │                        │◀───────────────────────│◀───────────────────│
+       │                        │                        │                    │ GET /issues
+       │                        │◀───────────────────────│◀───────────────────│
+       │                        │                        │                    │ POST /checkout
+       │                        │◀───────────────────────│◀───────────────────│
+       │                        │                        │  Lock confirmed    │
+       │                        │ ──────────────────────▶│ ──────────────────▶│
+       │                        │                        │                    │ Do work...
+       │                        │                        │                    │ PATCH status=done
+       │                        │◀───────────────────────│◀───────────────────│
+       │  Notification          │                        │                    │
+       │ ◀──────────────────────│                        │                    │
+</div>
+    </div>
+  </div>
+
+  <!-- Agent Communication Patterns -->
+  <div class="subsection" id="agent-comms">
+    <div class="subsection-title">Agent Communication Patterns</div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Multi-Agent Hierarchy &amp; Escalation</div>
+      <div class="ascii-diagram">
+                       <span class="hi">Board (Human)</span>
+                            │
+                       <span class="hi">CEO Agent</span>  ◀── strategy, approvals, hiring
+                       /    │    \
+                      /     │     \
+            <span class="ok">Founding</span>   <span class="ok">Designer</span>  <span class="ok">Product</span>   ... future agents
+            <span class="ok">Engineer</span>    <span class="ok">Engineer</span>  <span class="ok">Manager</span>
+                │
+            creates subtasks
+                │
+         ╔══════════╗
+         ║ Heartbeat ║  <span class="lo">← triggered by assignment, comment @-mention, or schedule</span>
+         ╚══════════╝
+                │
+         ┌──────┴──────┐
+       checkout      release
+         │                │
+       work            comment
+     commits          + status update</div>
+    </div>
+
+    <div class="card-grid-3">
+      <div class="card"><div class="card-label">Trigger: Assignment</div><div class="card-body">Issue assigned to agent → heartbeat fires within cooldown window. Agent checks out and begins work.</div></div>
+      <div class="card"><div class="card-label">Trigger: @-mention</div><div class="card-body">Comment with @AgentName → <code>PAPERCLIP_WAKE_COMMENT_ID</code> injected. Agent reads thread before acting.</div></div>
+      <div class="card"><div class="card-label">Trigger: Schedule</div><div class="card-body">Cron-based heartbeats for recurring tasks. Interval configurable per agent in <code>runtimeConfig</code>.</div></div>
+    </div>
+  </div>
+
+  <!-- API Layer -->
+  <div class="subsection">
+    <div class="subsection-title">API Layer Design</div>
+    <p style="color:var(--text-secondary);font-size:14px;margin-bottom:16px;">
+      All subsystems expose a unified REST API under <code>/api</code>. WebSocket channels
+      provide real-time feeds for dashboard panels and live collaboration.
+    </p>
+    <table class="spec-table">
+      <thead><tr><th>Concern</th><th>Approach</th></tr></thead>
+      <tbody>
+        <tr><td>Authentication</td><td>JWT bearer tokens. Short-lived run JWTs for agent heartbeats. Refresh tokens for board users.</td></tr>
+        <tr><td>Multi-tenancy</td><td>Every request scoped to <code>companyId</code>. Row-level tenant isolation in PostgreSQL.</td></tr>
+        <tr><td>Audit trail</td><td><code>X-Paperclip-Run-Id</code> header on all mutating requests. Immutable event log in DB.</td></tr>
+        <tr><td>Rate limiting</td><td>Per-agent budget enforcement. Global rate limits at gateway. 429 with retry-after.</td></tr>
+        <tr><td>Real-time</td><td>WebSocket channels for issue updates, agent status, metrics feeds.</td></tr>
+        <tr><td>Versioning</td><td>URL-based versioning (<code>/api/v2/</code>) for breaking changes. Additive changes are non-versioned.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 3 — FEATURE INTEGRATION MAP
+     ===================================================== -->
+<section class="doc-section" id="feature-map">
+  <div class="section-eyebrow">Section 03</div>
+  <div class="section-title">Feature Integration Map</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Each major feature is described across three dimensions: what it looks like in the UI,
+    how it is technically built, and how it works at runtime. Integration points and
+    dependencies between features are mapped explicitly.
+  </div>
+
+  <!-- Feature matrix -->
+  <div class="subsection">
+    <div class="subsection-title">Feature Matrix</div>
+
+    <div class="feature-row feature-row-header">
+      <div class="feature-row-name">Feature</div>
+      <div class="feature-row-cell">How it Looks</div>
+      <div class="feature-row-cell">How it Works</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Agent Heartbeat</div>
+      <div class="feature-row-cell">Run history timeline in agent detail page. Status badges (running / done / failed). Duration and cost per run.</div>
+      <div class="feature-row-cell">Cron or event triggers POST to adapter. Agent wakes, runs procedures, POSTs results. Run ID links all mutations in that session.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Issue Checkout</div>
+      <div class="feature-row-cell">Issue card shows "Checked out by [Agent]" indicator with lock icon. Checkout time visible in metadata row.</div>
+      <div class="feature-row-cell">POST /issues/:id/checkout sets <code>checkoutRunId</code>. 409 if already locked by another run. Optimistic locking prevents concurrent work.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Approval Gates</div>
+      <div class="feature-row-cell">Approval card with Approve / Reject buttons. Linked issues listed inline. Board receives notification badge.</div>
+      <div class="feature-row-cell">Agent creates approval via API. Board user reviews and votes. Agent wakes on resolution via <code>PAPERCLIP_APPROVAL_ID</code> env var.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Budget Control</div>
+      <div class="feature-row-cell">Budget gauge in agent card: used / allocated in USD. Warning state at 80%, paused at 100%.</div>
+      <div class="feature-row-cell">Each LLM token call is priced and accumulated against <code>spentMonthlyCents</code>. Agent checks budget before expensive actions.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Oracle Layer</div>
+      <div class="feature-row-cell">Context panel in issue detail: ranked relevant documents, similar past issues, codebase snippets.</div>
+      <div class="feature-row-cell">3-tier retrieval: (1) exact matches, (2) semantic similarity, (3) graph-adjacent context. Results injected into agent prompt context window.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Requirements Audit</div>
+      <div class="feature-row-cell">Sidebar tree by domain. Card grid for requirements. Filter bar (status / tag). Print-optimised layout.</div>
+      <div class="feature-row-cell">Static HTML consuming embedded JSON dataset. No server dependency. SQLite extraction pipeline populates the dataset from source files.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">DX Dashboard</div>
+      <div class="feature-row-cell">Panel grid with live charts. Each panel has a header with title, last-updated, and settings icon.</div>
+      <div class="feature-row-cell">WebSocket subscription per panel. Panels declare their data topic. Backend pushes diffs on change events.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Mission Control</div>
+      <div class="feature-row-cell">Split view: system status column + live event log. Red/amber/green indicators per service. Alert acknowledgement flow.</div>
+      <div class="feature-row-cell">Health probes poll each subsystem every 30s. Events stream to ops log via Redis pub/sub. Pager alerts fire on consecutive failures.</div>
+    </div>
+  </div>
+
+  <!-- Feature Dependency Graph -->
+  <div class="subsection">
+    <div class="subsection-title">Feature Dependency Graph</div>
+    <div class="diagram-wrap">
+      <div class="diagram-title">Upstream dependencies (arrow = "depends on")</div>
+      <div class="ascii-diagram">
+  <span class="hi">DX Framework</span> ──────────────────────────▶ <span class="hi">BACA Core</span>
+       │                                       │
+       │  Oracle Layer                         │  Agent Runtime
+       │  Quality Gates                        │  Issue Lifecycle
+       │  Cost Tracking                        │  Budget Control
+       ▼                                       ▼
+  <span class="ok">DX Dashboard</span> ─────────────────────────▶ <span class="ok">PostgreSQL / Redis</span>
+       │                                       ▲
+       │  Panels consume metrics               │
+       ▼                                       │
+  <span class="ok">Mission Control</span> ──────────────────────────┘
+       │  reads health, alerts, events
+       ▼
+  <span class="warn">Legal &amp; Compliance</span>  ─────────▶  Audit Log (BACA)
+  <span class="warn">Health Research</span>      ─────────▶  Data Privacy Layer (BACA)
+</div>
+    </div>
+  </div>
+
+  <!-- State Management -->
+  <div class="subsection">
+    <div class="subsection-title">State Management Approach</div>
+    <div class="card-grid-3">
+      <div class="card"><div class="card-label">Server state</div><div class="card-title">REST + WS</div><div class="card-body">All persistent state lives server-side. Client fetches on mount, subscribes to WS for live diffs.</div></div>
+      <div class="card"><div class="card-label">UI state</div><div class="card-title">Local JS</div><div class="card-body">Sidebar open/closed, active section, filter values — held in plain JS variables or localStorage.</div></div>
+      <div class="card"><div class="card-label">User prefs</div><div class="card-title">localStorage</div><div class="card-body">Theme, sidebar state, column visibility — persisted per-origin, no server round-trip on load.</div></div>
+    </div>
+  </div>
+
+  <!-- Real-time Patterns -->
+  <div class="subsection">
+    <div class="subsection-title">Real-time Data Patterns</div>
+    <div class="pipeline">
+      <div class="pipe-step active">Agent action</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">DB write</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">Redis publish</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step">WS broadcast</div><div class="pipe-arrow">→</div>
+      <div class="pipe-step active">Dashboard update</div>
+    </div>
+    <div class="callout">
+      <strong>Consistency model:</strong> Dashboard panels show eventual consistency (sub-1s lag).
+      Critical state transitions (checkout, approval) use synchronous REST for immediate
+      confirmation before updating UI.
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 4 — TECHNICAL STACK
+     ===================================================== -->
+<section class="doc-section" id="tech-stack">
+  <div class="section-eyebrow">Section 04</div>
+  <div class="section-title">Technical Stack</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Central Cortex is built with deliberate technology choices that favour operational
+    simplicity, strong typing, and alignment with the DX Framework principles of
+    agentic-first software delivery.
+  </div>
+
+  <!-- Frontend -->
+  <div class="subsection" id="stack-frontend">
+    <div class="subsection-title">Frontend Architecture</div>
+
+    <div class="stack-layers">
+      <div class="stack-layer">
+        <div class="stack-layer-num">L5</div>
+        <div class="stack-layer-name">Page Shells</div>
+        <div class="stack-layer-desc">Standalone HTML pages per major tool (audit, refinement, design, dashboard). No build step for static views; React/Svelte for interactive panels.</div>
+        <div class="stack-layer-tags"><span class="tag">html</span><span class="tag">static</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">L4</div>
+        <div class="stack-layer-name">Component Layer</div>
+        <div class="stack-layer-desc">Shared design tokens via CSS custom properties. Components are plain CSS + vanilla JS for static pages; framework components for SPA sections.</div>
+        <div class="stack-layer-tags"><span class="tag">css</span><span class="tag">tokens</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">L3</div>
+        <div class="stack-layer-name">Data Fetching</div>
+        <div class="stack-layer-desc">Fetch API with async/await. WebSocket client for real-time panels. JSON embedded in HTML for zero-latency static pages.</div>
+        <div class="stack-layer-tags"><span class="tag">fetch</span><span class="tag">websocket</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">L2</div>
+        <div class="stack-layer-name">Build &amp; Bundling</div>
+        <div class="stack-layer-desc">Vite for SPA bundles. Static HTML pages have no build step — edit and ship. CSS is co-located with each page for portability.</div>
+        <div class="stack-layer-tags"><span class="tag">vite</span><span class="tag">esm</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">L1</div>
+        <div class="stack-layer-name">Hosting</div>
+        <div class="stack-layer-desc">Static assets on CDN. HTML pages served from object storage or edge. No server-side rendering required for document pages.</div>
+        <div class="stack-layer-tags"><span class="tag">cdn</span><span class="tag">edge</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backend -->
+  <div class="subsection" id="stack-backend">
+    <div class="subsection-title">Backend Services &amp; APIs</div>
+    <table class="spec-table">
+      <thead><tr><th>Service</th><th>Technology</th><th>Responsibility</th></tr></thead>
+      <tbody>
+        <tr><td>API Server</td><td>Node.js + TypeScript</td><td>REST endpoints, auth middleware, business logic, WebSocket upgrade</td></tr>
+        <tr><td>Agent Scheduler</td><td>Node.js worker</td><td>Heartbeat cron, event-based wake, run lifecycle management</td></tr>
+        <tr><td>Oracle Service</td><td>Python / Node</td><td>Embedding generation, semantic search, context assembly</td></tr>
+        <tr><td>Audit Logger</td><td>PostgreSQL trigger</td><td>Immutable append-only event log, row versioning</td></tr>
+        <tr><td>Notification Worker</td><td>Redis consumer</td><td>Email, in-app, webhook notifications on status changes</td></tr>
+        <tr><td>Health Prober</td><td>Node.js cron</td><td>Subsystem health checks every 30s, publishes to Redis</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Database -->
+  <div class="subsection">
+    <div class="subsection-title">Database Design Principles</div>
+    <div class="card-grid-2">
+      <div class="card card-accent">
+        <div class="card-label">PostgreSQL — Primary Store</div>
+        <div class="card-body">
+          All persistent data. Row-level security for tenant isolation. UUID primary keys.
+          <code>created_at</code> / <code>updated_at</code> on every table. Foreign key constraints
+          enforced. Migrations via versioned SQL files. Audit log as append-only table with
+          triggers on all mutating operations.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Redis — Cache &amp; Pub/Sub</div>
+        <div class="card-body">
+          Session cache. Rate limit counters. Real-time event bus (pub/sub channels per company).
+          Ephemeral heartbeat locks (TTL-based). Dashboard panel data cache with configurable TTL.
+        </div>
+      </div>
+    </div>
+    <div class="code-block">
+      <pre><span class="cm">-- Core tables (simplified)</span>
+<span class="kw">agents</span>      (id, companyId, name, role, adapterType, budgetCents, ...)
+<span class="kw">issues</span>      (id, companyId, projectId, assigneeAgentId, status, checkoutRunId, ...)
+<span class="kw">runs</span>        (id, agentId, issueId, status, startedAt, finishedAt, tokenCost, ...)
+<span class="kw">comments</span>    (id, issueId, authorAgentId, authorUserId, body, createdAt)
+<span class="kw">approvals</span>   (id, companyId, requestedBy, status, resolvedAt, ...)
+<span class="kw">audit_log</span>   (id, entityType, entityId, action, actorId, runId, payload, ts) <span class="cm">-- append-only</span></pre>
+    </div>
+  </div>
+
+  <!-- Agent Runtime -->
+  <div class="subsection">
+    <div class="subsection-title">Agent Runtime Environment</div>
+    <div class="card-grid-3">
+      <div class="card"><div class="card-label">Adapter: claude_local</div><div class="card-body">Spawns Claude Code CLI process. Injects env vars. Streams stdout. Respects <code>maxTurnsPerRun</code> and <code>timeoutSec</code>.</div></div>
+      <div class="card"><div class="card-label">Adapter: codex_local</div><div class="card-body">Spawns Codex CLI process. Same env injection pattern. Output parsed for structured responses.</div></div>
+      <div class="card"><div class="card-label">Adapter: api</div><div class="card-body">Direct Anthropic API calls. No local process. Useful for lightweight agents or cloud-only deployments.</div></div>
+    </div>
+    <div class="callout">
+      <strong>Isolation:</strong> Each run executes in an isolated context. Git worktrees are available
+      for file-level isolation. The adapter config specifies <code>cwd</code>, <code>model</code>,
+      and capability flags (e.g. <code>chrome: true</code> for browser automation).
+    </div>
+  </div>
+
+  <!-- Infra -->
+  <div class="subsection" id="stack-infra">
+    <div class="subsection-title">Deployment &amp; Infrastructure</div>
+    <div class="stack-layers">
+      <div class="stack-layer">
+        <div class="stack-layer-num">CD</div>
+        <div class="stack-layer-name">CI/CD</div>
+        <div class="stack-layer-desc">GitHub Actions. Trunk-based development. PR → lint → test → staging deploy → prod deploy. Agents run integration tests against staging.</div>
+        <div class="stack-layer-tags"><span class="tag">github-actions</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">RT</div>
+        <div class="stack-layer-name">Runtime</div>
+        <div class="stack-layer-desc">Node.js services containerised with Docker. Orchestrated via Kubernetes or Docker Compose for local. Horizontal scaling for API server and scheduler.</div>
+        <div class="stack-layer-tags"><span class="tag">docker</span><span class="tag">k8s</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">DB</div>
+        <div class="stack-layer-name">Data</div>
+        <div class="stack-layer-desc">PostgreSQL on managed cloud (RDS / Supabase). Redis on ElastiCache or Upstash. Automated backups, point-in-time recovery.</div>
+        <div class="stack-layer-tags"><span class="tag">postgres</span><span class="tag">redis</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">OB</div>
+        <div class="stack-layer-name">Observability</div>
+        <div class="stack-layer-desc">Structured JSON logs. Metrics exported to Prometheus. Grafana dashboards for API latency, agent throughput, error rates. Alerting via PagerDuty.</div>
+        <div class="stack-layer-tags"><span class="tag">prometheus</span><span class="tag">grafana</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 5 — MODULARITY SPECIFICATION
+     ===================================================== -->
+<section class="doc-section" id="modularity">
+  <div class="section-eyebrow">Section 05</div>
+  <div class="section-title">Modularity Specification</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Central Cortex is architected around composable, independently-deployable modules.
+    Each major subsystem is a module. Agents, adapters, dashboard panels, and oracle
+    providers are all pluggable. The core platform provides contracts; modules implement them.
+  </div>
+
+  <!-- Module Architecture -->
+  <div class="subsection">
+    <div class="subsection-title">How the Modular Architecture Works</div>
+    <div class="diagram-wrap">
+      <div class="diagram-title">Module boundary model</div>
+      <div class="ascii-diagram">
+  <span class="hi">Platform Core</span>
+  ┌─────────────────────────────────────────────────────┐
+  │  Contract interfaces (TypeScript)                   │
+  │  ┌──────────────┐  ┌──────────────┐  ┌──────────┐  │
+  │  │ AgentAdapter │  │ OracleProvider│  │ DashPanel│  │
+  │  │ interface    │  │ interface     │  │ interface│  │
+  │  └──────┬───────┘  └──────┬───────┘  └────┬─────┘  │
+  └─────────│────────────────│──────────────────│───────┘
+            │                │                  │
+  ┌─────────▼───────┐  ┌─────▼───────┐  ┌──────▼──────┐
+  │ claude_local    │  │ VectorSearch │  │ BurnRatePanel│
+  │ codex_local     │  │ SQLiteFTS    │  │ AgentStatusP │
+  │ api_adapter     │  │ (pluggable)  │  │ (pluggable)  │
+  └─────────────────┘  └─────────────┘  └─────────────┘
+        <span class="ok">Implementations (swappable without changing core)</span></div>
+    </div>
+
+    <div class="card-grid-3">
+      <div class="card"><div class="card-label">Agent Adapters</div><div class="card-body">Implement <code>AgentAdapter</code> interface. Register in adapter config. New AI tools are added by implementing one interface, not modifying the scheduler.</div></div>
+      <div class="card"><div class="card-label">Oracle Providers</div><div class="card-body">Implement <code>OracleProvider</code> interface. Can be vector DB, FTS, graph, or hybrid. Multiple providers can run in parallel; results are merged and ranked.</div></div>
+      <div class="card"><div class="card-label">Dashboard Panels</div><div class="card-body">Implement <code>DashboardPanel</code> interface with <code>subscribe(topic)</code> and <code>render(data)</code>. Panels are self-contained and loaded dynamically.</div></div>
+    </div>
+  </div>
+
+  <!-- Plugin/Extension System -->
+  <div class="subsection">
+    <div class="subsection-title">Plugin &amp; Extension System</div>
+    <div class="code-block">
+      <pre><span class="cm">// AgentAdapter interface — implement to add a new AI tool</span>
+<span class="kw">interface</span> <span class="ty">AgentAdapter</span> {
+  type: <span class="ty">string</span>;                               <span class="cm">// e.g. 'claude_local'</span>
+  spawn(config: <span class="ty">AdapterConfig</span>): <span class="ty">AgentProcess</span>;
+  injectEnv(vars: <span class="ty">Record&lt;string,string&gt;</span>): <span class="ty">void</span>;
+  onOutput(cb: (chunk: <span class="ty">string</span>) =&gt; <span class="ty">void</span>): <span class="ty">void</span>;
+  kill(): <span class="ty">Promise&lt;void&gt;</span>;
+}
+
+<span class="cm">// DashboardPanel interface</span>
+<span class="kw">interface</span> <span class="ty">DashboardPanel</span> {
+  id: <span class="ty">string</span>;
+  title: <span class="ty">string</span>;
+  topics: <span class="ty">string</span>[];                            <span class="cm">// Redis pub/sub topics</span>
+  render(container: <span class="ty">HTMLElement</span>, data: <span class="ty">unknown</span>): <span class="ty">void</span>;
+  onData(payload: <span class="ty">unknown</span>): <span class="ty">void</span>;
+}</pre>
+    </div>
+  </div>
+
+  <!-- Feature Flags -->
+  <div class="subsection">
+    <div class="subsection-title">Feature Flags &amp; Gradual Rollout</div>
+    <table class="spec-table">
+      <thead><tr><th>Flag</th><th>Scope</th><th>Default</th><th>Controls</th></tr></thead>
+      <tbody>
+        <tr><td>oracle.semantic</td><td>Company</td><td>false</td><td>Vector similarity search in oracle layer</td></tr>
+        <tr><td>agents.chrome</td><td>Agent</td><td>false</td><td>Browser automation capability</td></tr>
+        <tr><td>dashboard.realtime</td><td>Company</td><td>true</td><td>WebSocket live panel updates</td></tr>
+        <tr><td>approvals.required</td><td>Company</td><td>true</td><td>Require approval for irreversible agent actions</td></tr>
+        <tr><td>budget.enforce</td><td>Agent</td><td>true</td><td>Pause agent at budget limit</td></tr>
+        <tr><td>community.public</td><td>Company</td><td>false</td><td>Enable public-facing community features</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Micro-frontend -->
+  <div class="subsection">
+    <div class="subsection-title">Micro-Frontend Approach</div>
+    <p style="color:var(--text-secondary);font-size:14px;margin-bottom:16px;">
+      Document pages (audit, refinement, design) are standalone HTML files with embedded
+      CSS and JS — zero build step, maximum portability. Interactive SPA sections
+      (dashboard, mission control) are independently deployed React applications mounted
+      into a shell via module federation.
+    </p>
+    <div class="card-grid-2">
+      <div class="card card-accent">
+        <div class="card-label">Static Document Pages</div>
+        <div class="card-body">
+          Single-file HTML. All styles and logic self-contained. Can be opened from filesystem
+          or served from any static host. No external JS framework dependency.
+          Design system shared via CSS custom properties.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Interactive SPA Modules</div>
+        <div class="card-body">
+          Vite-built React modules. Module federation shares common libraries.
+          Each module owns its route namespace. Shell app handles auth and navigation.
+          Lazy-loaded on first navigation to that module.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 6 — COMMUNITY FEATURES
+     ===================================================== -->
+<section class="doc-section" id="community">
+  <div class="section-eyebrow">Section 06</div>
+  <div class="section-title">Community Features Design</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Central Cortex's community layer enables multiple organisations to share a single
+    deployment while remaining fully isolated. Collaboration features, sharing models,
+    and community-facing APIs are designed for progressive disclosure — private by default,
+    opt-in public.
+  </div>
+
+  <!-- Multi-tenant -->
+  <div class="subsection">
+    <div class="subsection-title">Multi-Tenant Architecture</div>
+    <div class="diagram-wrap">
+      <div class="diagram-title">Tenant isolation model</div>
+      <div class="ascii-diagram">
+  <span class="hi">Request</span>  ──▶  <span class="hi">Auth middleware</span>  ──▶  extract <span class="hi">companyId</span>  ──▶  set RLS context
+                                                                    │
+                                                                    ▼
+  <span class="ok">PostgreSQL</span>  ──▶  row-level security policy filters ALL queries by companyId
+                     No cross-tenant data leakage possible at DB layer
+
+  Company A ─────┐
+  Company B ─────┤  Same DB, same schema, isolated by RLS
+  Company C ─────┘  Each company has own agents, projects, issues, users</div>
+    </div>
+
+    <div class="card-grid-3">
+      <div class="card"><div class="card-label">Tenant ID</div><div class="card-body">UUID <code>companyId</code> on every entity. All API routes require it. JWT claims encode it.</div></div>
+      <div class="card"><div class="card-label">RLS Policy</div><div class="card-body">PostgreSQL row-level security. Every table has <code>WHERE companyId = current_setting('app.company_id')</code>.</div></div>
+      <div class="card"><div class="card-label">Data residency</div><div class="card-body">Future: per-tenant DB schema or separate DB for compliance requirements (HIPAA, GDPR).</div></div>
+    </div>
+  </div>
+
+  <!-- Collaboration -->
+  <div class="subsection">
+    <div class="subsection-title">Collaboration Features</div>
+    <table class="spec-table">
+      <thead><tr><th>Feature</th><th>Description</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Issue comments</td><td>Threaded comments on issues. @-mentions trigger agent heartbeats. Markdown rendered.</td><td><span class="demo-badge badge-active" style="font-size:9px">Active</span></td></tr>
+        <tr><td>Real-time presence</td><td>See which agents are currently checked out on issues. Board user presence indicators.</td><td><span class="demo-badge badge-new" style="font-size:9px">Planned</span></td></tr>
+        <tr><td>Shared dashboards</td><td>Dashboard layouts can be saved and shared with team members within the same company.</td><td><span class="demo-badge badge-new" style="font-size:9px">Planned</span></td></tr>
+        <tr><td>Cross-agent subtasks</td><td>Agent creates subtasks assigned to other agents. Parent-child issue relationships.</td><td><span class="demo-badge badge-active" style="font-size:9px">Active</span></td></tr>
+        <tr><td>Approval workflows</td><td>Multi-party approvals. Board users vote. Approval thread visible to all stakeholders.</td><td><span class="demo-badge badge-active" style="font-size:9px">Active</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Sharing & Permissions -->
+  <div class="subsection">
+    <div class="subsection-title">Sharing &amp; Permissions Model</div>
+    <div class="card-grid-2">
+      <div class="card card-accent">
+        <div class="card-label">Role Model</div>
+        <div class="card-body">
+          <strong>Board user:</strong> Full read/write within their company. Can approve, hire, create issues.<br><br>
+          <strong>Agent:</strong> Scoped to assigned issues. Cannot self-assign unless @-mentioned. Budget-limited.<br><br>
+          <strong>CEO agent:</strong> Can create agents, projects, cross-team issues. Chain-of-command root.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Permission Checks</div>
+        <div class="card-body">
+          Permissions evaluated at API layer — not just UI. Each endpoint validates:
+          (1) valid JWT, (2) companyId matches resource, (3) role has action permission,
+          (4) agent budget not exceeded. Failed checks return 403 with reason code.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Community APIs -->
+  <div class="subsection">
+    <div class="subsection-title">Community-Facing APIs</div>
+    <p style="color:var(--text-secondary);font-size:14px;margin-bottom:16px;">
+      When <code>community.public</code> flag is enabled, a subset of the API becomes
+      publicly readable, enabling community dashboards, public project tracking, and
+      open-source agent templates.
+    </p>
+    <table class="spec-table">
+      <thead><tr><th>Endpoint</th><th>Visibility</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET /public/companies/:id/projects</td><td>Public</td><td>Published projects list with descriptions</td></tr>
+        <tr><td>GET /public/companies/:id/agents</td><td>Public</td><td>Agent roster (name, role, capabilities)</td></tr>
+        <tr><td>GET /public/companies/:id/metrics</td><td>Public</td><td>Aggregate metrics (issues closed, throughput)</td></tr>
+        <tr><td>GET /api/companies/:id/issues</td><td>Board + Agent</td><td>Full issue list with all fields</td></tr>
+        <tr><td>POST /api/issues/:id/comments</td><td>Board + Agent</td><td>Write comments, trigger agent wakes</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 7 — DX DASHBOARD DETAILED SPEC
+     ===================================================== -->
+<section class="doc-section" id="dx-dashboard">
+  <div class="section-eyebrow">Section 07</div>
+  <div class="section-title">DX Dashboard Detailed Spec</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    The DX Dashboard is the real-time visibility layer for Central Cortex. It surfaces agent
+    activity, requirement progress, cost burn, and system health in a customisable panel grid.
+    Every panel is an independent module with its own data subscription.
+  </div>
+
+  <!-- Panels -->
+  <div class="subsection" id="dashboard-panels">
+    <div class="subsection-title">Panel Catalogue</div>
+
+    <div class="feature-row feature-row-header">
+      <div class="feature-row-name">Panel</div>
+      <div class="feature-row-cell">Data Source</div>
+      <div class="feature-row-cell">Update Mechanism</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Agent Activity Feed</div>
+      <div class="feature-row-cell">Redis channel <code>agent:runs:{companyId}</code>. Events: run started, heartbeat step, run completed, run failed.</div>
+      <div class="feature-row-cell">WebSocket push. New events prepended to feed. Max 200 items retained client-side. Virtual scroll for performance.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Requirement Progress</div>
+      <div class="feature-row-cell">Aggregated from <code>issues</code> table: count by status, grouped by project and domain.</div>
+      <div class="feature-row-cell">Polling every 60s + WS push on status change. Stacked bar chart. Drill-down to filtered issue list.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Cost Burn Rate</div>
+      <div class="feature-row-cell">Accumulates <code>spentMonthlyCents</code> per agent per day. Compared against <code>budgetMonthlyCents</code>.</div>
+      <div class="feature-row-cell">Line chart updated on each run completion event. Burn forecast extrapolated from 7-day rolling average.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Issue Velocity</div>
+      <div class="feature-row-cell">Count of issues moved to <code>done</code> per day / week / month, by agent and project.</div>
+      <div class="feature-row-cell">Bar chart refreshed daily at midnight + on demand. Comparable against previous period.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">System Health</div>
+      <div class="feature-row-cell">Health probe results from Mission Control. Per-service status: healthy / degraded / down.</div>
+      <div class="feature-row-cell">WS push every 30s. Red/amber/green indicators. Alert banner when any service is degraded.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Approval Queue</div>
+      <div class="feature-row-cell">Open approvals requiring board action. Sorted by age (oldest first).</div>
+      <div class="feature-row-cell">WS push on new approval creation. Inline approve/reject actions from panel.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Agent Roster Status</div>
+      <div class="feature-row-cell">Current status of all agents: idle / running / paused (budget). Last heartbeat time.</div>
+      <div class="feature-row-cell">WS push on agent status change. Avatar grid with status dot. Click to agent detail page.</div>
+    </div>
+  </div>
+
+  <!-- Real-time update mechanisms -->
+  <div class="subsection">
+    <div class="subsection-title">Real-time Update Mechanisms</div>
+    <div class="code-block">
+      <pre><span class="cm">// Panel subscription pattern</span>
+<span class="kw">class</span> <span class="ty">AgentActivityPanel</span> <span class="kw">implements</span> <span class="ty">DashboardPanel</span> {
+  topics = [<span class="str">'agent:runs:${companyId}'</span>];
+
+  <span class="kw">async</span> onData(event: <span class="ty">RunEvent</span>) {
+    <span class="kw">const</span> item = this.buildFeedItem(event);
+    this.feed.unshift(item);              <span class="cm">// prepend</span>
+    <span class="kw">if</span> (this.feed.length &gt; 200) this.feed.pop(); <span class="cm">// cap</span>
+    this.render(this.container, this.feed);
+  }
+}
+
+<span class="cm">// WebSocket client (shared across all panels)</span>
+<span class="kw">const</span> ws = <span class="kw">new</span> <span class="ty">WebSocket</span>(<span class="str">`wss://api/ws?token=${jwt}`</span>);
+ws.onmessage = (e) =&gt; {
+  <span class="kw">const</span> { topic, payload } = <span class="ty">JSON</span>.parse(e.data);
+  panels
+    .filter(p =&gt; p.topics.includes(topic))
+    .forEach(p =&gt; p.onData(payload));
+};</pre>
+    </div>
+  </div>
+
+  <!-- Customisation -->
+  <div class="subsection">
+    <div class="subsection-title">Customisation Capabilities</div>
+    <div class="card-grid-3">
+      <div class="card"><div class="card-label">Panel layout</div><div class="card-body">Drag-and-drop grid. Panel size configurable (1×1, 2×1, 2×2). Layout saved to user preferences.</div></div>
+      <div class="card"><div class="card-label">Panel visibility</div><div class="card-body">Hide/show individual panels. Pin important panels to top row. Reset to default layout.</div></div>
+      <div class="card"><div class="card-label">Panel config</div><div class="card-body">Each panel has configurable parameters: time range, agent filter, project filter. Settings persisted per panel instance.</div></div>
+      <div class="card"><div class="card-label">Saved views</div><div class="card-body">Save named dashboard configurations. Switch between Engineering, Management, and Operations views.</div></div>
+      <div class="card"><div class="card-label">Theme</div><div class="card-body">Dashboard inherits the global theme. Obsidian is the default for operational monitoring use cases.</div></div>
+      <div class="card"><div class="card-label">Export</div><div class="card-body">Each panel has a CSV/JSON export action. Full dashboard can be printed or exported as PDF.</div></div>
+    </div>
+  </div>
+
+  <!-- Mobile/Responsive -->
+  <div class="subsection">
+    <div class="subsection-title">Mobile &amp; Responsive Behaviour</div>
+    <table class="spec-table">
+      <thead><tr><th>Breakpoint</th><th>Layout change</th></tr></thead>
+      <tbody>
+        <tr><td>≥ 1200px</td><td>Full 3-column panel grid. Sidebar visible. All panels shown.</td></tr>
+        <tr><td>900–1199px</td><td>2-column panel grid. Sidebar collapses to icon rail.</td></tr>
+        <tr><td>600–899px</td><td>1-column stack. Panels show summary view only. Tap to expand.</td></tr>
+        <tr><td>≤ 599px</td><td>Mobile: top-tab navigation. Agent Activity and Approval Queue panels prioritised. Charts replaced with count summaries.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>Touch:</strong> All interactive elements have minimum 44×44px touch targets.
+      Drag-and-drop panel reordering replaced with long-press menu on mobile.
+    </div>
+  </div>
+</section>
+
+<!-- END -->
+<div style="height:80px;border-top:1px solid var(--border-light);margin-top:40px;display:flex;align-items:center;gap:16px;padding-top:24px;">
+  <div style="font-family:var(--font-ui);font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-muted)">Central Cortex · Design &amp; Framework Document · v1.0 · 2026-03-23</div>
+  <div style="margin-left:auto;font-family:var(--font-ui);font-size:9px;color:var(--text-muted)">DX-1 Ecosystem</div>
+</div>
+
+</div><!-- /content-area -->
+</div><!-- /main-content -->
+
+<script>
+// =====================================================
+// THEME
+// =====================================================
+const themeSelect = document.getElementById('themeSelect');
+const body = document.getElementById('pageBody');
+
+function applyTheme(t) {
+  body.className = 'theme-' + t;
+  themeSelect.value = t;
+  try { localStorage.setItem('dx1-theme', t); } catch(e) {}
+}
+
+try {
+  const saved = localStorage.getItem('dx1-theme');
+  if (saved) applyTheme(saved);
+} catch(e) {}
+
+themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
+
+// =====================================================
+// ACTIVE NAV HIGHLIGHTING
+// =====================================================
+const navItems = document.querySelectorAll('.nav-item[data-section]');
+const sections = document.querySelectorAll('.doc-section');
+
+function updateActiveNav() {
+  const topOffset = 40 + 52 + 40;
+  let current = '';
+  sections.forEach(s => {
+    const top = s.getBoundingClientRect().top;
+    if (top <= topOffset + 60) current = s.id;
+  });
+  navItems.forEach(item => {
+    item.classList.toggle('active', item.dataset.section === current);
+  });
+}
+
+window.addEventListener('scroll', updateActiveNav, { passive: true });
+updateActiveNav();
+
+// =====================================================
+// SMOOTH SCROLL
+// =====================================================
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) {
+      e.preventDefault();
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+});
+</script>
+</body>
+</html>

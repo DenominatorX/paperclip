@@ -1,0 +1,7 @@
+name = "dx-hub-worker"
+main = "worker/src/index.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+FRONTEND_URL = "http://localhost:5180"

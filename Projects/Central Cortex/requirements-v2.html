@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central Cortex — Requirements v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================
+   ROOT & RESET
+   ===================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #111111;
+  --bg-tertiary: #1a1a1a;
+  --bg-card: #141414;
+  --bg-hover: #1e1e1e;
+  --text-primary: #e8e0d0;
+  --text-secondary: #a09880;
+  --text-muted: #6b6358;
+  --accent: #d4af37;
+  --accent-secondary: #b8952a;
+  --accent-glow: rgba(212, 175, 55, 0.15);
+  --border: rgba(212, 175, 55, 0.2);
+  --border-light: rgba(255,255,255,0.06);
+  --nav-bg: #050505;
+  --nav-text: #a09880;
+  --nav-active: #d4af37;
+  --font-heading: 'Playfair Display', 'Georgia', serif;
+  --font-body: 'Cormorant Garamond', 'Garamond', 'Georgia', serif;
+  --font-ui: 'Raleway', 'Gill Sans', sans-serif;
+  --font-mono: 'Courier New', monospace;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 10px;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.6);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.7);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.8);
+  --transition: 0.2s ease;
+  --top-nav-height: 40px;
+  --topbar-height: 52px;
+  --sidebar-width: 280px;
+}
+
+/* IVORY */
+body.theme-ivory {
+  --bg-primary: #f0ebe0; --bg-secondary: #e8e0d0; --bg-tertiary: #ddd5c5;
+  --bg-card: #f5f0e8; --bg-hover: #ece4d4;
+  --text-primary: #2a1f12; --text-secondary: #6b5540; --text-muted: #9e8a70;
+  --accent: #8b6914; --accent-secondary: #704f0a; --accent-glow: rgba(139,105,20,0.12);
+  --border: rgba(139,105,20,0.25); --border-light: rgba(0,0,0,0.08);
+  --nav-bg: #2a1f12; --nav-text: #c8b898; --nav-active: #d4a830;
+}
+/* CHAMPAGNE */
+body.theme-champagne {
+  --bg-primary: #f5edd8; --bg-secondary: #eee4cc; --bg-tertiary: #e5d8be;
+  --bg-card: #faf6ec; --bg-hover: #ede2ca;
+  --text-primary: #2c2012; --text-secondary: #7a6040; --text-muted: #b09070;
+  --accent: #c9a84c; --accent-secondary: #a88030; --accent-glow: rgba(201,168,76,0.15);
+  --border: rgba(180,148,60,0.3); --border-light: rgba(0,0,0,0.07);
+  --nav-bg: #1a1208; --nav-text: #d4c090; --nav-active: #f0c84a;
+  --radius-sm: 20px; --radius-md: 24px; --radius-lg: 28px; --radius-xl: 32px;
+}
+/* SLATE */
+body.theme-slate {
+  --bg-primary: #141e2a; --bg-secondary: #1a2535; --bg-tertiary: #202e40;
+  --bg-card: #182230; --bg-hover: #22304a;
+  --text-primary: #d8e4f0; --text-secondary: #8a9ab0; --text-muted: #546070;
+  --accent: #7eb8d8; --accent-secondary: #5a98c0; --accent-glow: rgba(126,184,216,0.12);
+  --border: rgba(126,184,216,0.2); --border-light: rgba(255,255,255,0.06);
+  --nav-bg: #0c1520; --nav-text: #788898; --nav-active: #a0c8e0;
+}
+/* ONYX */
+body.theme-onyx {
+  --bg-primary: #111111; --bg-secondary: #191919; --bg-tertiary: #222222;
+  --bg-card: #161616; --bg-hover: #202020;
+  --text-primary: #e8e0e0; --text-secondary: #887878; --text-muted: #554848;
+  --accent: #e05520; --accent-secondary: #c04010; --accent-glow: rgba(224,85,32,0.15);
+  --border: rgba(224,85,32,0.25); --border-light: rgba(255,255,255,0.05);
+  --nav-bg: #080808; --nav-text: #887878; --nav-active: #f06040;
+  --radius-sm: 0px; --radius-md: 1px; --radius-lg: 2px; --radius-xl: 4px;
+}
+/* EMBER */
+body.theme-ember {
+  --bg-primary: #1a0e04; --bg-secondary: #22140a; --bg-tertiary: #2c1c10;
+  --bg-card: #1e1006; --bg-hover: #2a180c;
+  --text-primary: #f0dcc0; --text-secondary: #c09060; --text-muted: #7a5030;
+  --accent: #e88820; --accent-secondary: #c06810; --accent-glow: rgba(232,136,32,0.18);
+  --border: rgba(232,136,32,0.25); --border-light: rgba(255,200,100,0.08);
+  --nav-bg: #0e0602; --nav-text: #9a7050; --nav-active: #f0a040;
+}
+/* ARCTIC */
+body.theme-arctic {
+  --bg-primary: #f0f6ff; --bg-secondary: #e4efff; --bg-tertiary: #d8e8ff;
+  --bg-card: #f8fbff; --bg-hover: #e8f2ff;
+  --text-primary: #0a1828; --text-secondary: #405878; --text-muted: #7898b8;
+  --accent: #2880c8; --accent-secondary: #1860a8; --accent-glow: rgba(40,128,200,0.1);
+  --border: rgba(40,128,200,0.2); --border-light: rgba(0,0,0,0.06);
+  --nav-bg: #f8fbff; --nav-text: #607888; --nav-active: #1870b8;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px;
+}
+/* BRONZE */
+body.theme-bronze {
+  --bg-primary: #140e06; --bg-secondary: #1c1408; --bg-tertiary: #261c0e;
+  --bg-card: #181008; --bg-hover: #201608;
+  --text-primary: #f0d8b0; --text-secondary: #c09868; --text-muted: #7a6038;
+  --accent: #cd7f32; --accent-secondary: #a86020; --accent-glow: rgba(205,127,50,0.18);
+  --border: rgba(205,127,50,0.3); --border-light: rgba(255,180,80,0.08);
+  --nav-bg: #0a0804; --nav-text: #907050; --nav-active: #e09040;
+  --radius-sm: 1px; --radius-md: 2px; --radius-lg: 3px;
+}
+/* COBALT */
+body.theme-cobalt {
+  --bg-primary: #071428; --bg-secondary: #0d1c38; --bg-tertiary: #122448;
+  --bg-card: #0a1830; --bg-hover: #162a50;
+  --text-primary: #e8f0f8; --text-secondary: #88a8c8; --text-muted: #486888;
+  --accent: #4a9cd8; --accent-secondary: #2a78b8; --accent-glow: rgba(74,156,216,0.15);
+  --border: rgba(74,156,216,0.25); --border-light: rgba(255,255,255,0.07);
+  --nav-bg: #040e1c; --nav-text: #608098; --nav-active: #70b8e8;
+  --radius-sm: 3px; --radius-md: 5px; --radius-lg: 8px;
+}
+/* MIDNIGHT */
+body.theme-midnight {
+  --bg-primary: #06040e; --bg-secondary: #0e0a1c; --bg-tertiary: #160e28;
+  --bg-card: #0a0818; --bg-hover: #120c22;
+  --text-primary: #e0d8f0; --text-secondary: #8878a8; --text-muted: #504870;
+  --accent: #8b5cf6; --accent-secondary: #7c3aed; --accent-glow: rgba(139,92,246,0.2);
+  --border: rgba(139,92,246,0.25); --border-light: rgba(200,180,255,0.07);
+  --nav-bg: #030208; --nav-text: #605878; --nav-active: #a888f8;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px;
+}
+
+/* =====================================================
+   BASE
+   ===================================================== */
+html { font-size: 15px; }
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+/* =====================================================
+   ECOSYSTEM TOP NAV
+   ===================================================== */
+.ecosystem-nav {
+  height: var(--top-nav-height);
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 0;
+}
+.eco-brand {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--nav-active);
+  white-space: nowrap;
+  margin-right: 28px;
+  flex-shrink: 0;
+}
+.eco-brand span {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: var(--nav-text);
+  margin-left: 6px;
+}
+.eco-divider { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; margin-right: 28px; }
+.eco-links { display: flex; align-items: center; gap: 4px; flex: 1; overflow-x: auto; }
+.eco-link {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nav-text);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.eco-link:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+.eco-link.active { color: var(--nav-active); background: var(--accent-glow); border-bottom: 1px solid var(--accent); }
+.eco-link.disabled { color: var(--text-muted); cursor: not-allowed; opacity: 0.5; pointer-events: none; }
+
+/* =====================================================
+   LEFT SIDEBAR
+   ===================================================== */
+.sidebar {
+  width: var(--sidebar-width);
+  position: fixed;
+  top: var(--top-nav-height);
+  bottom: 0;
+  left: 0;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.sidebar-header {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border-light);
+  flex-shrink: 0;
+}
+.sidebar-title {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sidebar-subtitle {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+
+.nav-section {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+.nav-section-label {
+  font-family: var(--font-ui);
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 6px 20px 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 20px;
+  cursor: pointer;
+  transition: background var(--transition);
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  border-left: 2px solid transparent;
+}
+.nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-item.active { color: var(--accent); background: var(--accent-glow); border-left-color: var(--accent); }
+.nav-item-num {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+  min-width: 16px;
+}
+.nav-sub-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 20px 5px 46px;
+  cursor: pointer;
+  transition: background var(--transition);
+  text-decoration: none;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+.nav-sub-item:hover { background: var(--bg-hover); color: var(--text-secondary); }
+.nav-sub-item.active { color: var(--accent); }
+
+/* =====================================================
+   TOPBAR
+   ===================================================== */
+.topbar {
+  height: var(--topbar-height);
+  position: fixed;
+  top: var(--top-nav-height);
+  left: var(--sidebar-width);
+  right: 0;
+  z-index: 100;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 16px;
+}
+.topbar-title {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+.topbar-title span { color: var(--accent); }
+.topbar-search {
+  flex: 1;
+  max-width: 400px;
+  position: relative;
+}
+.topbar-search input {
+  width: 100%;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  padding: 7px 14px 7px 32px;
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: border-color var(--transition);
+}
+.topbar-search input:focus { border-color: var(--accent); }
+.topbar-search input::placeholder { color: var(--text-muted); }
+.topbar-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.theme-switcher { margin-left: auto; }
+.theme-select {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding: 5px 10px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  outline: none;
+}
+.theme-select:focus { border-color: var(--accent); }
+
+/* =====================================================
+   MAIN CONTENT
+   ===================================================== */
+.main-content {
+  margin-left: var(--sidebar-width);
+  padding-top: calc(var(--top-nav-height) + var(--topbar-height));
+  min-height: 100vh;
+}
+.content-area {
+  padding: 40px 48px;
+  max-width: 1100px;
+}
+
+/* =====================================================
+   SECTIONS
+   ===================================================== */
+.doc-section {
+  margin-bottom: 80px;
+  scroll-margin-top: calc(var(--top-nav-height) + var(--topbar-height) + 24px);
+}
+.section-eyebrow {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.section-title {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.section-divider {
+  height: 1px;
+  background: linear-gradient(to right, var(--accent), transparent);
+  margin: 16px 0 28px;
+}
+.section-intro {
+  font-size: 17px;
+  color: var(--text-secondary);
+  max-width: 720px;
+  line-height: 1.8;
+  margin-bottom: 32px;
+}
+
+/* =====================================================
+   SUBSECTIONS
+   ===================================================== */
+.subsection {
+  margin-bottom: 48px;
+}
+.subsection-title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.subsection-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-light);
+}
+
+/* =====================================================
+   REQUIREMENT ROWS
+   ===================================================== */
+.req-table {
+  width: 100%;
+  margin-bottom: 24px;
+}
+.req-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 80px 60px 70px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  margin-bottom: 6px;
+  transition: border-color var(--transition);
+}
+.req-row:hover { border-color: var(--border); }
+.req-id {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.req-desc {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+.req-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.status-planned { background: rgba(212,175,55,0.15); color: #d4af37; }
+.status-progress { background: rgba(74,156,216,0.15); color: #4a9cd8; }
+.status-complete { background: rgba(61,90,61,0.4); color: #b0d8b0; }
+.req-priority {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+.p0 { color: #ff6b6b; }
+.p1 { color: #ffa94d; }
+.p2 { color: #d4af37; }
+.p3 { color: var(--text-muted); }
+.req-phase {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* =====================================================
+   CARDS & GRIDS
+   ===================================================== */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.card-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.card-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: border-color var(--transition);
+}
+.card:hover { border-color: var(--border); }
+.card-accent { border-left: 3px solid var(--accent); }
+.card-label {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.card-title {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.card-body {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* =====================================================
+   ROADMAP TIMELINE
+   ===================================================== */
+.roadmap {
+  position: relative;
+  padding-left: 40px;
+  margin-bottom: 40px;
+}
+.roadmap::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--accent), var(--border-light));
+}
+.roadmap-phase {
+  position: relative;
+  margin-bottom: 40px;
+}
+.roadmap-dot {
+  position: absolute;
+  left: -33px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg-primary);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.roadmap-dot.future {
+  background: var(--bg-tertiary);
+  border-color: var(--text-muted);
+  box-shadow: none;
+}
+.roadmap-label {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.roadmap-title {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.roadmap-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.roadmap-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.roadmap-tag {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+}
+
+/* =====================================================
+   DIAGRAM BOXES
+   ===================================================== */
+.diagram-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+}
+.diagram-title {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 20px;
+  text-align: center;
+}
+.arch-grid {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.arch-box {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 20px;
+  text-align: center;
+  min-width: 140px;
+  transition: background var(--transition);
+}
+.arch-box:hover { background: var(--bg-hover); }
+.arch-box-label {
+  font-family: var(--font-ui);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.arch-box-name {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.arch-box-desc {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.arch-connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 18px;
+  padding: 4px;
+}
+.arch-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* =====================================================
+   COLLAPSIBLE SECTIONS
+   ===================================================== */
+.collapsible {
+  margin-bottom: 8px;
+}
+.collapsible-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition);
+  user-select: none;
+}
+.collapsible-header:hover { border-color: var(--border); background: var(--bg-hover); }
+.collapsible-header.open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-color: var(--border); }
+.collapsible-arrow {
+  font-size: 10px;
+  color: var(--text-muted);
+  transition: transform var(--transition);
+  flex-shrink: 0;
+}
+.collapsible-header.open .collapsible-arrow { transform: rotate(90deg); }
+.collapsible-title {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  color: var(--text-primary);
+  flex: 1;
+}
+.collapsible-meta {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+.collapsible-body {
+  display: none;
+  padding: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+.collapsible-body.open { display: block; }
+
+/* =====================================================
+   METRIC & REVIEW CARDS
+   ===================================================== */
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+.metric-label {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.metric-value {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.metric-detail {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.review-note {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 12px;
+}
+.review-note-label {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.review-note-body {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+.review-note-body strong { color: var(--text-primary); }
+
+/* =====================================================
+   SEARCH RESULTS OVERLAY
+   ===================================================== */
+.search-results {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-top: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+  display: none;
+  z-index: 300;
+  box-shadow: var(--shadow-lg);
+}
+.search-results.visible { display: block; }
+.search-result-item {
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background var(--transition);
+  border-bottom: 1px solid var(--border-light);
+}
+.search-result-item:hover { background: var(--bg-hover); }
+.search-result-item:last-child { border-bottom: none; }
+.search-result-id {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent);
+}
+.search-result-text {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* =====================================================
+   TABLE
+   ===================================================== */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 24px;
+}
+.data-table th {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-light);
+}
+.data-table tr:hover td { background: var(--bg-hover); }
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media (max-width: 1024px) {
+  .sidebar { display: none; }
+  .topbar { left: 0; }
+  .main-content { margin-left: 0; }
+  .card-grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .req-row { grid-template-columns: 100px 1fr 70px 50px; }
+  .req-phase { display: none; }
+}
+@media (max-width: 768px) {
+  .content-area { padding: 24px 16px; }
+  .section-title { font-size: 24px; }
+  .card-grid-3, .card-grid-2 { grid-template-columns: 1fr; }
+  .req-row { grid-template-columns: 1fr; gap: 6px; }
+  .req-id { font-size: 10px; }
+  .eco-links { display: none; }
+  .arch-row { flex-direction: column; align-items: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- =====================================================
+     ECOSYSTEM TOP NAV
+     ===================================================== -->
+<nav class="ecosystem-nav">
+  <div class="eco-brand">DX-1 <span>Ecosystem</span></div>
+  <div class="eco-divider"></div>
+  <div class="eco-links">
+    <a href="audit-requirements.html" class="eco-link">Requirements Audit</a>
+    <a href="requirements-refinement.html" class="eco-link">Requirements Refinement</a>
+    <a href="design-framework.html" class="eco-link">Design &amp; Framework</a>
+    <a href="user-guide.html" class="eco-link">User Guide</a>
+    <a href="requirements-v2.html" class="eco-link active">Requirements v2</a>
+    <a href="design-v2.html" class="eco-link disabled">Design v2</a>
+    <a href="user-guide-v2.html" class="eco-link disabled">User Guide v2</a>
+  </div>
+</nav>
+
+<!-- =====================================================
+     LEFT SIDEBAR
+     ===================================================== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">Central Cortex</div>
+    <div class="sidebar-subtitle">Requirements v2</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Document</div>
+    <a class="nav-item" data-target="ch0" href="#ch0"><span class="nav-item-num">0</span> Executive Summary</a>
+    <a class="nav-item" data-target="ch1" href="#ch1"><span class="nav-item-num">1</span> Platform Architecture</a>
+    <a class="nav-sub-item" data-target="s1-1" href="#s1-1">1.1 Central Cortex API</a>
+    <a class="nav-sub-item" data-target="s1-2" href="#s1-2">1.2 Agent Runtime</a>
+    <a class="nav-sub-item" data-target="s1-3" href="#s1-3">1.3 Agentic Chat</a>
+    <a class="nav-sub-item" data-target="s1-4" href="#s1-4">1.4 Administration</a>
+    <a class="nav-sub-item" data-target="s1-5" href="#s1-5">1.5 DX Dashboard</a>
+    <a class="nav-sub-item" data-target="s1-6" href="#s1-6">1.6 Project Management</a>
+    <a class="nav-sub-item" data-target="s1-7" href="#s1-7">1.7 Intelligence Layer</a>
+    <a class="nav-sub-item" data-target="s1-8" href="#s1-8">1.8 Integrations</a>
+    <a class="nav-sub-item" data-target="s1-9" href="#s1-9">1.9 Security</a>
+    <a class="nav-sub-item" data-target="s1-10" href="#s1-10">1.10 Marketing</a>
+    <a class="nav-item" data-target="ch2" href="#ch2"><span class="nav-item-num">2</span> Prioritized Roadmap</a>
+    <a class="nav-item" data-target="ch3" href="#ch3"><span class="nav-item-num">3</span> Component Topology</a>
+    <a class="nav-item" data-target="ch4" href="#ch4"><span class="nav-item-num">4</span> Non-Functional Reqs</a>
+    <a class="nav-item" data-target="ch5" href="#ch5"><span class="nav-item-num">5</span> Engineering Review</a>
+    <a class="nav-item" data-target="ch6" href="#ch6"><span class="nav-item-num">6</span> UX Review</a>
+    <a class="nav-item" data-target="ch7" href="#ch7"><span class="nav-item-num">7</span> Marketing Review</a>
+  </div>
+
+  <div class="nav-section" style="padding: 12px 20px;">
+    <div class="nav-section-label" style="padding-left: 0;">Statistics</div>
+    <div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); margin-top: 8px;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+        <span style="color: var(--text-muted);">Requirements</span>
+        <span style="color: var(--accent);">93</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+        <span style="color: var(--text-muted);">Domains</span>
+        <span>10</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+        <span style="color: var(--text-muted);">Phases</span>
+        <span>6</span>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span style="color: var(--text-muted);">Chapters</span>
+        <span>8</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- =====================================================
+     TOPBAR
+     ===================================================== -->
+<div class="topbar">
+  <div class="topbar-title">Requirements <span>v2</span></div>
+  <div class="topbar-search">
+    <span class="topbar-search-icon">&#9906;</span>
+    <input type="text" id="searchInput" placeholder="Search requirements (CC-REQ-001, API, agent...)">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <div class="theme-switcher">
+    <select class="theme-select" id="themeSelect">
+      <option value="">Obsidian</option>
+      <option value="theme-ivory">Ivory</option>
+      <option value="theme-champagne">Champagne</option>
+      <option value="theme-slate">Slate</option>
+      <option value="theme-onyx">Onyx</option>
+      <option value="theme-ember">Ember</option>
+      <option value="theme-arctic">Arctic</option>
+      <option value="theme-bronze">Bronze</option>
+      <option value="theme-cobalt">Cobalt</option>
+      <option value="theme-midnight">Midnight</option>
+    </select>
+  </div>
+</div>
+
+<!-- =====================================================
+     MAIN CONTENT
+     ===================================================== -->
+<main class="main-content">
+<div class="content-area">
+
+<!-- =========================================================
+     CHAPTER 0: EXECUTIVE SUMMARY
+     ========================================================= -->
+<section class="doc-section" id="ch0">
+  <div class="section-eyebrow">Chapter 0</div>
+  <h1 class="section-title">Executive Summary</h1>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Central Cortex is the intelligence operating system that unifies agent orchestration, conversational AI, project management, and real-time monitoring into a single cohesive platform. Built on the OpenClaw ecosystem with its own independent API layer, Central Cortex represents a fundamental evolution beyond traditional task-queue systems.
+  </div>
+
+  <div class="card-grid-3">
+    <div class="card card-accent">
+      <div class="card-label">Vision</div>
+      <div class="card-title">The Agent OS</div>
+      <div class="card-body">Central Cortex combines agentic chat, autonomous task execution, and real-time collaboration into a unified operating system for AI agents. It is designed to be the command center for all AI-driven development workflows.</div>
+    </div>
+    <div class="card card-accent">
+      <div class="card-label">Key Differentiator</div>
+      <div class="card-title">Beyond Task Queues</div>
+      <div class="card-body">Unlike Paperclip (task-queue only), Central Cortex merges conversational AI with autonomous execution and governance. Agents are not just workers; they are collaborative participants with oversight and approval chains.</div>
+    </div>
+    <div class="card card-accent">
+      <div class="card-label">Foundation</div>
+      <div class="card-title">OpenClaw Ecosystem</div>
+      <div class="card-body">Built on the proven OpenClaw agent infrastructure (agents, channels, exec-approvals, gateway) with its own API layer. Central Cortex extends, not replaces, the existing ecosystem. A Paperclip bridge adapter ensures backward compatibility.</div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Target Users</div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">Solo Developers</div>
+        <div class="card-body">Individual developers using AI agents to amplify their output. Central Cortex gives them a single pane of glass for managing agents, tracking costs, and reviewing autonomous work.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Small Teams</div>
+        <div class="card-body">Teams of 2 to 10 developers who need shared agent management, collaborative chat with agents, and unified project tracking across human and AI contributors.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">AI-First Companies</div>
+        <div class="card-body">Organizations building with AI as a core competency. Central Cortex provides the governance, observability, and cost controls needed to operate AI agents at scale with confidence.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Platform Pillars</div>
+    <div class="card-grid-2">
+      <div class="metric-card">
+        <div class="metric-label">Pillar 1</div>
+        <div class="metric-value" style="font-size: 20px;">Agent Orchestration</div>
+        <div class="metric-detail">Lifecycle management, scheduling, budget enforcement, multi-adapter support, agent-to-agent communication</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Pillar 2</div>
+        <div class="metric-value" style="font-size: 20px;">Agentic Chat</div>
+        <div class="metric-detail">Real-time conversational interface, multi-agent rooms, streaming responses, voice integration, chat-to-task conversion</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Pillar 3</div>
+        <div class="metric-value" style="font-size: 20px;">Project Intelligence</div>
+        <div class="metric-detail">Issue management, knowledge base, semantic search, auto-context injection, learning from agent outcomes</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Pillar 4</div>
+        <div class="metric-value" style="font-size: 20px;">Governance &amp; Control</div>
+        <div class="metric-detail">Exec-approvals, RBAC, audit trails, budget controls, sandboxed tool access, data retention policies</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     CHAPTER 1: PLATFORM ARCHITECTURE REQUIREMENTS
+     ========================================================= -->
+<section class="doc-section" id="ch1">
+  <div class="section-eyebrow">Chapter 1</div>
+  <h1 class="section-title">Platform Architecture Requirements</h1>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    93 requirements across 10 domains, each with a unique identifier (CC-REQ-NNN), priority level, status, and roadmap phase assignment. Requirements are organized by functional domain and reflect the complete scope of Central Cortex.
+  </div>
+
+  <!-- 1.1 Central Cortex API -->
+  <div class="subsection" id="s1-1">
+    <div class="subsection-title">1.1 Central Cortex API (Own API)</div>
+    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.7;">
+      Central Cortex exposes its own REST and WebSocket API, independent of Paperclip. This API is the primary interface for all platform operations, with a backward-compatible bridge adapter for legacy Paperclip integrations.
+    </p>
+    <div class="req-table">
+      <div class="req-row">
+        <div class="req-id">CC-REQ-001</div>
+        <div class="req-desc">REST API with OpenAPI 3.1 spec, auto-generated documentation, and versioned endpoints</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-002</div>
+        <div class="req-desc">WebSocket real-time event bus for live updates, agent status changes, and chat streaming</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-003</div>
+        <div class="req-desc">JWT authentication with refresh tokens, token rotation, and configurable expiry</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-004</div>
+        <div class="req-desc">API key management with create, rotate, revoke, and scoped access control</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-005</div>
+        <div class="req-desc">Rate limiting per agent and per user with configurable thresholds and backoff</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-006</div>
+        <div class="req-desc">Row-level multi-tenant isolation ensuring strict data separation between organizations</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-007</div>
+        <div class="req-desc">Immutable audit log with append-only storage, tamper detection, and retention policies</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-008</div>
+        <div class="req-desc">GraphQL gateway (optional) for flexible dashboard queries and composite data fetching</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 3</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-009</div>
+        <div class="req-desc">Event-driven architecture with pub/sub for all mutations, enabling reactive workflows</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-010</div>
+        <div class="req-desc">Paperclip bridge adapter providing backward compatibility layer for existing integrations</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.2 Agent Runtime -->
+  <div class="subsection" id="s1-2">
+    <div class="subsection-title">1.2 Agent Runtime (OpenClaw-based)</div>
+    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.7;">
+      The agent runtime is the execution engine built on OpenClaw. It manages agent lifecycles, scheduling, budget enforcement, inter-agent communication, and model routing. Every agent runs in an isolated sandbox with declared capabilities.
+    </p>
+    <div class="req-table">
+      <div class="req-row">
+        <div class="req-id">CC-REQ-011</div>
+        <div class="req-desc">Agent lifecycle management: create, configure, start, stop, archive with state persistence</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-012</div>
+        <div class="req-desc">Multi-adapter support: claude_local, codex_local, gemini_local, and generic API adapters</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-013</div>
+        <div class="req-desc">Heartbeat scheduling via cron expressions, event triggers, and on-demand invocation</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-014</div>
+        <div class="req-desc">Budget enforcement per agent with monthly caps, 80% warning threshold, and auto-pause at 100%</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-015</div>
+        <div class="req-desc">Exec-approval system for autonomous tool use with configurable approval policies</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-016</div>
+        <div class="req-desc">Session management with idle timeout, max entries, and configurable prune policies</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-017</div>
+        <div class="req-desc">Agent-to-agent communication: delegation, subtask creation, and result propagation</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-018</div>
+        <div class="req-desc">Agent capability declarations defining tools, APIs, and permissions each agent can access</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-019</div>
+        <div class="req-desc">Model routing with per-agent model selection, fallback chains, and cost-aware routing</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-020</div>
+        <div class="req-desc">Run isolation using git worktrees and sandboxed environments for safe execution</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.3 Agentic Chat -->
+  <div class="subsection" id="s1-3">
+    <div class="subsection-title">1.3 Agentic Chat (New Capability)</div>
+    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.7;">
+      Agentic Chat is the defining new capability of Central Cortex, absent from Paperclip. It enables real-time conversational interaction with any agent, multi-agent chat rooms, and seamless conversion of conversations into actionable tasks.
+    </p>
+    <div class="req-table">
+      <div class="req-row">
+        <div class="req-id">CC-REQ-021</div>
+        <div class="req-desc">Real-time conversational interface with any registered agent, with typing indicators</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-022</div>
+        <div class="req-desc">Multi-agent chat rooms where multiple agents participate in a single conversation</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-023</div>
+        <div class="req-desc">Message threading with context preservation across conversation branches</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-024</div>
+        <div class="req-desc">Rich message types: text, code blocks, images, file attachments, charts, and tables</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-025</div>
+        <div class="req-desc">Chat-to-task conversion: turn any conversation into an assigned issue with one action</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-026</div>
+        <div class="req-desc">@-mention agent invocation allowing users to summon specific agents mid-conversation</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-027</div>
+        <div class="req-desc">Chat history with full-text search, date filtering, and agent-specific views</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-028</div>
+        <div class="req-desc">Streaming responses with real-time token display and progressive rendering</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-029</div>
+        <div class="req-desc">Chat personas: agents maintain consistent personality and context across conversations</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-030</div>
+        <div class="req-desc">Voice input/output integration with ElevenLabs TTS and Whisper STT support</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.4 Administration -->
+  <div class="subsection" id="s1-4">
+    <div class="subsection-title">1.4 Administration</div>
+    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.7;">
+      The admin layer provides centralized control over users, agents, system configuration, billing, and operational oversight. It is the first thing built in Phase 0 alongside the API, forming the foundation for everything else.
+    </p>
+    <div class="req-table">
+      <div class="req-row">
+        <div class="req-id">CC-REQ-031</div>
+        <div class="req-desc">Admin dashboard with system health overview, user management, and agent provisioning</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-032</div>
+        <div class="req-desc">User roles: owner, admin, member, viewer, and agent with hierarchical permissions</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-033</div>
+        <div class="req-desc">Agent provisioning wizard with guided setup, adapter selection, and capability configuration</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-034</div>
+        <div class="req-desc">API key lifecycle: create, scope, rotate, revoke with full audit trail</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-035</div>
+        <div class="req-desc">System configuration UI for model providers, channels, and exec-approval policies</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-036</div>
+        <div class="req-desc">Billing and usage dashboard showing cost per agent, per project, and per model</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-037</div>
+        <div class="req-desc">Audit log viewer with filtering by user, agent, action type, and date range with export</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-038</div>
+        <div class="req-desc">Plugin/integration marketplace: install, configure, and remove third-party extensions</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 4</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-039</div>
+        <div class="req-desc">Backup and restore for database, agent configurations, and workspace files</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-040</div>
+        <div class="req-desc">Multi-environment support: local development, staging, and production configurations</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.5 DX Dashboard -->
+  <div class="subsection" id="s1-5">
+    <div class="subsection-title">1.5 DX Dashboard</div>
+    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.7;">
+      The developer experience dashboard is the primary visual interface for monitoring agent activity, cost tracking, issue velocity, and system health. It provides real-time WebSocket-driven updates with customizable panel layouts.
+    </p>
+    <div class="req-table">
+      <div class="req-row">
+        <div class="req-id">CC-REQ-041</div>
+        <div class="req-desc">Customizable panel grid with drag-and-drop layout, resize, and persistence</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-042</div>
+        <div class="req-desc">Real-time WebSocket-driven data updates with automatic reconnection</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-043</div>
+        <div class="req-desc">Agent activity feed showing live execution stream with expandable detail views</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-044</div>
+        <div class="req-desc">Cost burn rate charts with trend analysis and budget forecasting</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-045</div>
+        <div class="req-desc">Issue velocity metrics: throughput, cycle time, lead time, and completion rates</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-046</div>
+        <div class="req-desc">System health overview with service status indicators (green, amber, red)</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-047</div>
+        <div class="req-desc">Approval queue with inline approve/reject actions and batch operations</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-048</div>
+        <div class="req-desc">Saved dashboard views with per-user presets and shareable configurations</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 3</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-049</div>
+        <div class="req-desc">Export functionality: CSV, JSON, and PDF for reports and data extraction</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 3</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-050</div>
+        <div class="req-desc">Mobile-responsive dashboard with touch-optimized interactions</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 4</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.6 Project Management -->
+  <div class="subsection" id="s1-6">
+    <div class="subsection-title">1.6 Project Management (BACA Evolution)</div>
+    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.7;">
+      Project management in Central Cortex evolves the BACA issue tracker into a full-featured system with hierarchy, sprint planning, agent auto-assignment, and cross-project dependencies. Both humans and agents operate as first-class participants.
+    </p>
+    <div class="req-table">
+      <div class="req-row">
+        <div class="req-id">CC-REQ-051</div>
+        <div class="req-desc">Issue CRUD with rich metadata: labels, assignees, estimates, due dates, and custom fields</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-052</div>
+        <div class="req-desc">Kanban board with configurable swimlanes, WIP limits, and drag-and-drop</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-053</div>
+        <div class="req-desc">Sprint and milestone planning with capacity estimation and velocity tracking</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-054</div>
+        <div class="req-desc">Parent-child issue hierarchy: epics, stories, tasks, and subtasks with rollup</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-055</div>
+        <div class="req-desc">Approval gates for high-impact actions: deployments, deletions, and config changes</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-056</div>
+        <div class="req-desc">Agent auto-assignment based on declared capabilities and current workload</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-057</div>
+        <div class="req-desc">Priority-based queue management with SLA-aware scheduling</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-058</div>
+        <div class="req-desc">Time tracking and estimates with actual-vs-estimated comparison</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 3</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-059</div>
+        <div class="req-desc">Cross-project dependencies with blocking/blocked-by relationships and visual graph</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 3</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-060</div>
+        <div class="req-desc">Templates for recurring task types with pre-filled metadata and subtask trees</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 3</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.7 Intelligence Layer -->
+  <div class="subsection" id="s1-7">
+    <div class="subsection-title">1.7 Intelligence Layer (Oracle Evolution)</div>
+    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.7;">
+      The intelligence layer provides the contextual backbone for all agent operations. It evolves Oracle into a 3-tier retrieval system, manages knowledge bases, and enables agents to learn from past successes and failures.
+    </p>
+    <div class="req-table">
+      <div class="req-row">
+        <div class="req-id">CC-REQ-061</div>
+        <div class="req-desc">3-tier context retrieval: exact match, semantic similarity, and graph-adjacent discovery</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 3</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-062</div>
+        <div class="req-desc">Vector embedding store for semantic search across all platform content</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 3</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-063</div>
+        <div class="req-desc">Codebase indexing and search with symbol resolution and cross-reference navigation</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 3</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-064</div>
+        <div class="req-desc">Conversation memory: cross-session context that persists and evolves over time</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 3</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-065</div>
+        <div class="req-desc">Knowledge base with versioning, access control, and collaborative editing</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 3</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-066</div>
+        <div class="req-desc">Auto-context injection into agent prompts based on task, project, and history</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 3</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-067</div>
+        <div class="req-desc">RAG pipeline with source attribution, confidence scoring, and citation rendering</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 3</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-068</div>
+        <div class="req-desc">Learning from agent successes and failures to improve future task routing and prompts</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 4</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.8 Integrations -->
+  <div class="subsection" id="s1-8">
+    <div class="subsection-title">1.8 Integrations &amp; Channels</div>
+    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.7;">
+      Central Cortex connects to agents and users through multiple channels. The channel system is extensible, allowing new integrations without modifying the core platform.
+    </p>
+    <div class="req-table">
+      <div class="req-row">
+        <div class="req-id">CC-REQ-069</div>
+        <div class="req-desc">Telegram channel: DMs, group chats, and agent pairing with bot API integration</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-070</div>
+        <div class="req-desc">Discord channel: guilds, threads, and @-mention with Discord bot integration</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-071</div>
+        <div class="req-desc">Web UI: Central Cortex frontend as the primary visual interface</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-072</div>
+        <div class="req-desc">API access via REST, WebSocket, and optional GraphQL for programmatic control</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-073</div>
+        <div class="req-desc">GitHub integration: issue sync, PR creation, webhook listeners, and commit tracking</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-074</div>
+        <div class="req-desc">Slack integration: channels, threads, and slash commands (future)</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p3">P3</div>
+        <div class="req-phase">Phase 4</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-075</div>
+        <div class="req-desc">Email integration: inbound/outbound with template system (future)</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p3">P3</div>
+        <div class="req-phase">Phase 4</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-076</div>
+        <div class="req-desc">Webhook system for custom integrations with configurable event subscriptions</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-077</div>
+        <div class="req-desc">MCP server support for tool-use interoperability across the ecosystem</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-078</div>
+        <div class="req-desc">ACP connections for Claude Code, Codex CLI, and Gemini CLI agents</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 2</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.9 Security -->
+  <div class="subsection" id="s1-9">
+    <div class="subsection-title">1.9 Security &amp; Compliance</div>
+    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.7;">
+      Security is embedded at every layer. Agent sandboxing, RBAC, encryption, and audit trails ensure that autonomous agent operations remain safe, traceable, and compliant with data protection regulations.
+    </p>
+    <div class="req-table">
+      <div class="req-row">
+        <div class="req-id">CC-REQ-079</div>
+        <div class="req-desc">End-to-end encryption for sensitive data at rest and in transit</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-080</div>
+        <div class="req-desc">RBAC with fine-grained permissions at resource, action, and field level</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-081</div>
+        <div class="req-desc">Immutable audit trail with cryptographic hash chaining for tamper evidence</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-082</div>
+        <div class="req-desc">Secret management: API keys and tokens never appear in logs, redacted in UI</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 0</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-083</div>
+        <div class="req-desc">Agent sandboxing with controlled tool access and configurable permission boundaries</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p0">P0</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-084</div>
+        <div class="req-desc">Data retention policies with configurable TTL and automated cleanup</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 1</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-085</div>
+        <div class="req-desc">GDPR/CCPA compliance framework with data export, deletion, and consent management</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 5</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.10 Marketing -->
+  <div class="subsection" id="s1-10">
+    <div class="subsection-title">1.10 Marketing &amp; Marketability</div>
+    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.7;">
+      Market-facing requirements ensure Central Cortex can attract, convert, and retain users. This includes the landing page, pricing tiers, documentation, and community strategy.
+    </p>
+    <div class="req-table">
+      <div class="req-row">
+        <div class="req-id">CC-REQ-086</div>
+        <div class="req-desc">Landing page with interactive demo, feature highlights, and conversion funnels</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 5</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-087</div>
+        <div class="req-desc">Pricing tiers: free (limited agents), pro (full features), enterprise (custom)</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 5</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-088</div>
+        <div class="req-desc">Public agent marketplace for sharing and discovering community-built agents</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 4</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-089</div>
+        <div class="req-desc">Template library with pre-built workflows for common development scenarios</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 4</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-090</div>
+        <div class="req-desc">Documentation site with tutorials, API reference, and quickstart guides</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 5</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-091</div>
+        <div class="req-desc">Community forum and Discord server for support, feedback, and agent sharing</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 5</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-092</div>
+        <div class="req-desc">Open-source core with commercial extensions model (dual licensing)</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p2">P2</div>
+        <div class="req-phase">Phase 5</div>
+      </div>
+      <div class="req-row">
+        <div class="req-id">CC-REQ-093</div>
+        <div class="req-desc">Self-hosted and cloud deployment options with identical feature parity</div>
+        <div><span class="req-status status-planned">Planned</span></div>
+        <div class="req-priority p1">P1</div>
+        <div class="req-phase">Phase 5</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     CHAPTER 2: PRIORITIZED ROADMAP
+     ========================================================= -->
+<section class="doc-section" id="ch2">
+  <div class="section-eyebrow">Chapter 2</div>
+  <h1 class="section-title">Prioritized Roadmap</h1>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    The roadmap is organized into six phases, each building on the previous. Phase 0 establishes the foundation that everything else depends on. No phase begins until its predecessor is substantially complete.
+  </div>
+
+  <div class="card-grid-3" style="margin-bottom: 32px;">
+    <div class="metric-card">
+      <div class="metric-label">Total Requirements</div>
+      <div class="metric-value">93</div>
+      <div class="metric-detail">Across 10 functional domains</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">P0 Critical</div>
+      <div class="metric-value">31</div>
+      <div class="metric-detail">Must-have for platform viability</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Phases</div>
+      <div class="metric-value">6</div>
+      <div class="metric-detail">Foundation through Market Launch</div>
+    </div>
+  </div>
+
+  <div class="roadmap">
+    <div class="roadmap-phase">
+      <div class="roadmap-dot"></div>
+      <div class="roadmap-label">Phase 0 &mdash; Foundation</div>
+      <div class="roadmap-title">Admin + API</div>
+      <div class="roadmap-desc">Build the foundation first. The Central Cortex API is the backbone: REST + WebSocket, authentication, multi-tenancy, and the admin dashboard. The Paperclip bridge adapter ensures existing workflows remain operational during migration.</div>
+      <div class="roadmap-items">
+        <span class="roadmap-tag">REST API (CC-REQ-001)</span>
+        <span class="roadmap-tag">WebSocket (CC-REQ-002)</span>
+        <span class="roadmap-tag">JWT Auth (CC-REQ-003)</span>
+        <span class="roadmap-tag">API Keys (CC-REQ-004)</span>
+        <span class="roadmap-tag">Rate Limiting (CC-REQ-005)</span>
+        <span class="roadmap-tag">Multi-tenant (CC-REQ-006)</span>
+        <span class="roadmap-tag">Audit Log (CC-REQ-007)</span>
+        <span class="roadmap-tag">Pub/Sub (CC-REQ-009)</span>
+        <span class="roadmap-tag">Paperclip Bridge (CC-REQ-010)</span>
+        <span class="roadmap-tag">Admin Dashboard (CC-REQ-031)</span>
+        <span class="roadmap-tag">User Roles (CC-REQ-032)</span>
+        <span class="roadmap-tag">API Key Lifecycle (CC-REQ-034)</span>
+        <span class="roadmap-tag">Encryption (CC-REQ-079)</span>
+        <span class="roadmap-tag">RBAC (CC-REQ-080)</span>
+        <span class="roadmap-tag">Audit Trail (CC-REQ-081)</span>
+        <span class="roadmap-tag">Secret Mgmt (CC-REQ-082)</span>
+      </div>
+    </div>
+
+    <div class="roadmap-phase">
+      <div class="roadmap-dot"></div>
+      <div class="roadmap-label">Phase 1 &mdash; Core Platform</div>
+      <div class="roadmap-title">Agents + Issues + Dashboard</div>
+      <div class="roadmap-desc">Bring the agent runtime online with lifecycle management, scheduling, and budget enforcement. Stand up issue management (BACA evolution), the DX dashboard, and external channel integrations.</div>
+      <div class="roadmap-items">
+        <span class="roadmap-tag">Agent Lifecycle (CC-REQ-011)</span>
+        <span class="roadmap-tag">Multi-adapter (CC-REQ-012)</span>
+        <span class="roadmap-tag">Heartbeat (CC-REQ-013)</span>
+        <span class="roadmap-tag">Budget (CC-REQ-014)</span>
+        <span class="roadmap-tag">Exec-approval (CC-REQ-015)</span>
+        <span class="roadmap-tag">Issue CRUD (CC-REQ-051)</span>
+        <span class="roadmap-tag">Kanban (CC-REQ-052)</span>
+        <span class="roadmap-tag">Activity Feed (CC-REQ-043)</span>
+        <span class="roadmap-tag">Health Overview (CC-REQ-046)</span>
+        <span class="roadmap-tag">Approval Queue (CC-REQ-047)</span>
+        <span class="roadmap-tag">Web UI (CC-REQ-071)</span>
+        <span class="roadmap-tag">GitHub (CC-REQ-073)</span>
+      </div>
+    </div>
+
+    <div class="roadmap-phase">
+      <div class="roadmap-dot future"></div>
+      <div class="roadmap-label">Phase 2 &mdash; Agentic Chat</div>
+      <div class="roadmap-title">Conversational Intelligence</div>
+      <div class="roadmap-desc">The defining feature of Central Cortex. Real-time chat with agents, multi-agent rooms, streaming responses, and the critical chat-to-task conversion bridge. Voice integration brings a new modality.</div>
+      <div class="roadmap-items">
+        <span class="roadmap-tag">Real-time Chat (CC-REQ-021)</span>
+        <span class="roadmap-tag">Multi-agent Rooms (CC-REQ-022)</span>
+        <span class="roadmap-tag">Threading (CC-REQ-023)</span>
+        <span class="roadmap-tag">Rich Messages (CC-REQ-024)</span>
+        <span class="roadmap-tag">Chat-to-Task (CC-REQ-025)</span>
+        <span class="roadmap-tag">@-mentions (CC-REQ-026)</span>
+        <span class="roadmap-tag">Streaming (CC-REQ-028)</span>
+        <span class="roadmap-tag">Voice (CC-REQ-030)</span>
+        <span class="roadmap-tag">MCP (CC-REQ-077)</span>
+        <span class="roadmap-tag">ACP (CC-REQ-078)</span>
+      </div>
+    </div>
+
+    <div class="roadmap-phase">
+      <div class="roadmap-dot future"></div>
+      <div class="roadmap-label">Phase 3 &mdash; Intelligence</div>
+      <div class="roadmap-title">Oracle Layer &amp; Knowledge</div>
+      <div class="roadmap-desc">Deploy the 3-tier context retrieval system, vector search, knowledge base, and auto-context injection. This phase transforms agents from reactive executors into contextually aware collaborators.</div>
+      <div class="roadmap-items">
+        <span class="roadmap-tag">3-tier Retrieval (CC-REQ-061)</span>
+        <span class="roadmap-tag">Vector Search (CC-REQ-062)</span>
+        <span class="roadmap-tag">Code Index (CC-REQ-063)</span>
+        <span class="roadmap-tag">Memory (CC-REQ-064)</span>
+        <span class="roadmap-tag">Knowledge Base (CC-REQ-065)</span>
+        <span class="roadmap-tag">Auto-context (CC-REQ-066)</span>
+        <span class="roadmap-tag">RAG Pipeline (CC-REQ-067)</span>
+        <span class="roadmap-tag">GraphQL (CC-REQ-008)</span>
+      </div>
+    </div>
+
+    <div class="roadmap-phase">
+      <div class="roadmap-dot future"></div>
+      <div class="roadmap-label">Phase 4 &mdash; Advanced Features</div>
+      <div class="roadmap-title">Marketplace &amp; Extensions</div>
+      <div class="roadmap-desc">Plugin marketplace, agent learning from outcomes, mobile dashboard, and community features. This phase extends the platform from a tool into an ecosystem.</div>
+      <div class="roadmap-items">
+        <span class="roadmap-tag">Plugin Marketplace (CC-REQ-038)</span>
+        <span class="roadmap-tag">Agent Learning (CC-REQ-068)</span>
+        <span class="roadmap-tag">Mobile Dashboard (CC-REQ-050)</span>
+        <span class="roadmap-tag">Agent Marketplace (CC-REQ-088)</span>
+        <span class="roadmap-tag">Templates (CC-REQ-089)</span>
+        <span class="roadmap-tag">Slack (CC-REQ-074)</span>
+        <span class="roadmap-tag">Email (CC-REQ-075)</span>
+      </div>
+    </div>
+
+    <div class="roadmap-phase">
+      <div class="roadmap-dot future"></div>
+      <div class="roadmap-label">Phase 5 &mdash; Market Launch</div>
+      <div class="roadmap-title">Go-to-Market</div>
+      <div class="roadmap-desc">Landing page, documentation site, pricing tiers, public beta, and community infrastructure. The platform transitions from internal tool to market-ready product.</div>
+      <div class="roadmap-items">
+        <span class="roadmap-tag">Landing Page (CC-REQ-086)</span>
+        <span class="roadmap-tag">Pricing (CC-REQ-087)</span>
+        <span class="roadmap-tag">Docs Site (CC-REQ-090)</span>
+        <span class="roadmap-tag">Community (CC-REQ-091)</span>
+        <span class="roadmap-tag">Open Source (CC-REQ-092)</span>
+        <span class="roadmap-tag">Self-hosted (CC-REQ-093)</span>
+        <span class="roadmap-tag">GDPR/CCPA (CC-REQ-085)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     CHAPTER 3: COMPONENT TOPOLOGY
+     ========================================================= -->
+<section class="doc-section" id="ch3">
+  <div class="section-eyebrow">Chapter 3</div>
+  <h1 class="section-title">Component Topology</h1>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Visual representations of the Central Cortex system architecture, data flows, and component relationships. All diagrams are rendered in styled HTML/CSS for portability.
+  </div>
+
+  <!-- System Component Diagram -->
+  <div class="diagram-wrap">
+    <div class="diagram-title">System Component Architecture</div>
+    <div class="arch-grid" style="grid-template-columns: 1fr;">
+
+      <!-- Client Layer -->
+      <div style="width: 100%; text-align: center; margin-bottom: 8px;">
+        <div style="font-family: var(--font-ui); font-size: 8px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">Client Layer</div>
+        <div class="arch-row">
+          <div class="arch-box"><div class="arch-box-label">Channel</div><div class="arch-box-name">Web UI</div><div class="arch-box-desc">Central Cortex Frontend</div></div>
+          <div class="arch-box"><div class="arch-box-label">Channel</div><div class="arch-box-name">Telegram</div><div class="arch-box-desc">Bot API</div></div>
+          <div class="arch-box"><div class="arch-box-label">Channel</div><div class="arch-box-name">Discord</div><div class="arch-box-desc">Bot Gateway</div></div>
+          <div class="arch-box"><div class="arch-box-label">Channel</div><div class="arch-box-name">CLI / API</div><div class="arch-box-desc">REST + WS + GQL</div></div>
+        </div>
+      </div>
+
+      <div class="arch-connector">&#8595; &#8595; &#8595; &#8595;</div>
+
+      <!-- Gateway Layer -->
+      <div style="width: 100%; text-align: center; margin-bottom: 8px;">
+        <div style="font-family: var(--font-ui); font-size: 8px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">Gateway Layer</div>
+        <div class="arch-row">
+          <div class="arch-box" style="border-color: var(--accent); min-width: 200px;">
+            <div class="arch-box-label">Core</div>
+            <div class="arch-box-name">Central Cortex API</div>
+            <div class="arch-box-desc">REST + WebSocket + Auth + Rate Limiting</div>
+          </div>
+          <div class="arch-box">
+            <div class="arch-box-label">Bridge</div>
+            <div class="arch-box-name">Paperclip Adapter</div>
+            <div class="arch-box-desc">Backward Compatibility</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-connector">&#8595; &#8595; &#8595;</div>
+
+      <!-- Service Layer -->
+      <div style="width: 100%; text-align: center; margin-bottom: 8px;">
+        <div style="font-family: var(--font-ui); font-size: 8px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">Service Layer</div>
+        <div class="arch-row">
+          <div class="arch-box"><div class="arch-box-label">Service</div><div class="arch-box-name">Agent Runtime</div><div class="arch-box-desc">OpenClaw Engine</div></div>
+          <div class="arch-box"><div class="arch-box-label">Service</div><div class="arch-box-name">Chat Service</div><div class="arch-box-desc">Agentic Chat</div></div>
+          <div class="arch-box"><div class="arch-box-label">Service</div><div class="arch-box-name">Issue Tracker</div><div class="arch-box-desc">BACA Evolution</div></div>
+          <div class="arch-box"><div class="arch-box-label">Service</div><div class="arch-box-name">Oracle</div><div class="arch-box-desc">Intelligence Layer</div></div>
+          <div class="arch-box"><div class="arch-box-label">Service</div><div class="arch-box-name">Admin</div><div class="arch-box-desc">Users + Config</div></div>
+        </div>
+      </div>
+
+      <div class="arch-connector">&#8595; &#8595; &#8595;</div>
+
+      <!-- Infrastructure Layer -->
+      <div style="width: 100%; text-align: center;">
+        <div style="font-family: var(--font-ui); font-size: 8px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">Infrastructure Layer</div>
+        <div class="arch-row">
+          <div class="arch-box"><div class="arch-box-label">Store</div><div class="arch-box-name">PostgreSQL</div><div class="arch-box-desc">Primary Data</div></div>
+          <div class="arch-box"><div class="arch-box-label">Cache</div><div class="arch-box-name">Redis</div><div class="arch-box-desc">Sessions + Pub/Sub</div></div>
+          <div class="arch-box"><div class="arch-box-label">Analytics</div><div class="arch-box-name">ClickHouse</div><div class="arch-box-desc">Time-series + Metrics</div></div>
+          <div class="arch-box"><div class="arch-box-label">Search</div><div class="arch-box-name">Vector DB</div><div class="arch-box-desc">Embeddings</div></div>
+          <div class="arch-box"><div class="arch-box-label">Events</div><div class="arch-box-name">Event Bus</div><div class="arch-box-desc">Pub/Sub Queue</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Flow Diagram -->
+  <div class="diagram-wrap">
+    <div class="diagram-title">Request Lifecycle &mdash; Agent Task Execution</div>
+    <div style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 16px 0;">
+      <div class="arch-box" style="min-width: 100px;"><div class="arch-box-name" style="font-size: 12px;">User</div></div>
+      <div style="color: var(--accent); font-family: var(--font-mono); font-size: 12px;">&#8594;</div>
+      <div class="arch-box" style="min-width: 100px;"><div class="arch-box-name" style="font-size: 12px;">API Gateway</div></div>
+      <div style="color: var(--accent); font-family: var(--font-mono); font-size: 12px;">&#8594;</div>
+      <div class="arch-box" style="min-width: 100px;"><div class="arch-box-name" style="font-size: 12px;">Auth + RBAC</div></div>
+      <div style="color: var(--accent); font-family: var(--font-mono); font-size: 12px;">&#8594;</div>
+      <div class="arch-box" style="min-width: 100px;"><div class="arch-box-name" style="font-size: 12px;">Issue Tracker</div></div>
+      <div style="color: var(--accent); font-family: var(--font-mono); font-size: 12px;">&#8594;</div>
+      <div class="arch-box" style="min-width: 100px;"><div class="arch-box-name" style="font-size: 12px;">Agent Runtime</div></div>
+      <div style="color: var(--accent); font-family: var(--font-mono); font-size: 12px;">&#8594;</div>
+      <div class="arch-box" style="min-width: 100px;"><div class="arch-box-name" style="font-size: 12px;">Exec Approval</div></div>
+      <div style="color: var(--accent); font-family: var(--font-mono); font-size: 12px;">&#8594;</div>
+      <div class="arch-box" style="min-width: 100px;"><div class="arch-box-name" style="font-size: 12px;">Tool Exec</div></div>
+      <div style="color: var(--accent); font-family: var(--font-mono); font-size: 12px;">&#8594;</div>
+      <div class="arch-box" style="min-width: 100px;"><div class="arch-box-name" style="font-size: 12px;">Result + Audit</div></div>
+    </div>
+  </div>
+
+  <!-- Agent Communication Pattern -->
+  <div class="diagram-wrap">
+    <div class="diagram-title">Agent Communication Patterns</div>
+    <div class="card-grid-3" style="margin-bottom: 0;">
+      <div class="card">
+        <div class="card-label">Pattern 1</div>
+        <div class="card-title">Direct Invocation</div>
+        <div class="card-body">User sends a message or creates a task. A single agent picks it up, executes, and returns the result. The simplest and most common pattern.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Pattern 2</div>
+        <div class="card-title">Delegation Chain</div>
+        <div class="card-body">Primary agent decomposes work into subtasks and delegates to specialist agents. Results are aggregated and synthesized by the primary agent before delivery.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Pattern 3</div>
+        <div class="card-title">Collaborative Room</div>
+        <div class="card-body">Multiple agents participate in a shared chat room. Each responds based on capability. A coordinator agent (or the user) orchestrates the flow of conversation.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Gateway Architecture -->
+  <div class="diagram-wrap">
+    <div class="diagram-title">API Gateway Architecture</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; text-align: center;">
+      <div>
+        <div style="font-family: var(--font-ui); font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">Inbound</div>
+        <div class="arch-box" style="margin-bottom: 8px;"><div class="arch-box-name" style="font-size: 12px;">HTTPS / WSS</div></div>
+        <div class="arch-box" style="margin-bottom: 8px;"><div class="arch-box-name" style="font-size: 12px;">JWT Validation</div></div>
+        <div class="arch-box"><div class="arch-box-name" style="font-size: 12px;">Rate Limiter</div></div>
+      </div>
+      <div>
+        <div style="font-family: var(--font-ui); font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">Routing</div>
+        <div class="arch-box" style="margin-bottom: 8px; border-color: var(--accent);"><div class="arch-box-name" style="font-size: 12px;">Route Matcher</div></div>
+        <div class="arch-box" style="margin-bottom: 8px;"><div class="arch-box-name" style="font-size: 12px;">RBAC Check</div></div>
+        <div class="arch-box"><div class="arch-box-name" style="font-size: 12px;">Tenant Isolation</div></div>
+      </div>
+      <div>
+        <div style="font-family: var(--font-ui); font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">Outbound</div>
+        <div class="arch-box" style="margin-bottom: 8px;"><div class="arch-box-name" style="font-size: 12px;">Response Transform</div></div>
+        <div class="arch-box" style="margin-bottom: 8px;"><div class="arch-box-name" style="font-size: 12px;">Audit Append</div></div>
+        <div class="arch-box"><div class="arch-box-name" style="font-size: 12px;">Event Publish</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     CHAPTER 4: NON-FUNCTIONAL REQUIREMENTS
+     ========================================================= -->
+<section class="doc-section" id="ch4">
+  <div class="section-eyebrow">Chapter 4</div>
+  <h1 class="section-title">Non-Functional Requirements</h1>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Performance, scalability, availability, observability, and testing requirements that apply across the entire platform. These define the operational quality bar.
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Performance Targets</div>
+    <div class="card-grid-3">
+      <div class="metric-card">
+        <div class="metric-label">API Latency (p95)</div>
+        <div class="metric-value">&lt; 100ms</div>
+        <div class="metric-detail">For all REST endpoints under normal load</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">WebSocket Latency</div>
+        <div class="metric-value">&lt; 50ms</div>
+        <div class="metric-detail">Message delivery from publish to receipt</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Chat First Token</div>
+        <div class="metric-value">&lt; 500ms</div>
+        <div class="metric-detail">Time to first streamed token in chat</div>
+      </div>
+    </div>
+    <div class="card-grid-3">
+      <div class="metric-card">
+        <div class="metric-label">Search Latency</div>
+        <div class="metric-value">&lt; 200ms</div>
+        <div class="metric-detail">Full-text and semantic search queries</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Dashboard Load</div>
+        <div class="metric-value">&lt; 2s</div>
+        <div class="metric-detail">Initial dashboard render with all panels</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Agent Boot</div>
+        <div class="metric-value">&lt; 3s</div>
+        <div class="metric-detail">Cold start of agent with context loading</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Scalability</div>
+    <div class="card-grid-2">
+      <div class="review-note">
+        <div class="review-note-label">Concurrent Agents</div>
+        <div class="review-note-body">Support <strong>100+ concurrent agents</strong> executing in parallel with independent resource isolation. Each agent runs in its own process context with configurable memory and CPU limits.</div>
+      </div>
+      <div class="review-note">
+        <div class="review-note-label">Horizontal Scaling</div>
+        <div class="review-note-body">All services must be <strong>stateless and horizontally scalable</strong>. Session state lives in Redis, persistent data in PostgreSQL. Services can be scaled independently based on load.</div>
+      </div>
+      <div class="review-note">
+        <div class="review-note-label">Connection Limits</div>
+        <div class="review-note-body">Support <strong>10,000 concurrent WebSocket connections</strong> per gateway instance. Connections are load-balanced using sticky sessions for subscription continuity.</div>
+      </div>
+      <div class="review-note">
+        <div class="review-note-label">Data Volume</div>
+        <div class="review-note-body">Handle <strong>1M+ audit log entries per month</strong> with query performance maintained. ClickHouse handles time-series analytics; PostgreSQL handles transactional data.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Availability &amp; Observability</div>
+    <div class="card-grid-2">
+      <div class="card card-accent">
+        <div class="card-label">Uptime Target</div>
+        <div class="card-title">99.9% Availability</div>
+        <div class="card-body">Translates to a maximum of 8.76 hours of downtime per year. Achieved through redundant services, health checks, and automated failover. Database uses streaming replication with automatic promotion.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Observability Stack</div>
+        <div class="card-title">Structured Logging + Metrics + Traces</div>
+        <div class="card-body">All services emit structured JSON logs, Prometheus-compatible metrics, and OpenTelemetry traces. Correlation IDs propagate across service boundaries for end-to-end request tracing.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Testing Strategy</div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>Scope</th>
+          <th>Target Coverage</th>
+          <th>Tools</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color: var(--text-primary); font-weight: 500;">Unit Tests</td>
+          <td>Individual functions, utilities, validators</td>
+          <td style="color: var(--accent);">90%+</td>
+          <td>Vitest / Jest</td>
+        </tr>
+        <tr>
+          <td style="color: var(--text-primary); font-weight: 500;">Integration Tests</td>
+          <td>API endpoints, database queries, service interactions</td>
+          <td style="color: var(--accent);">80%+</td>
+          <td>Supertest + TestContainers</td>
+        </tr>
+        <tr>
+          <td style="color: var(--text-primary); font-weight: 500;">E2E Tests</td>
+          <td>Critical user flows: auth, chat, issue creation</td>
+          <td style="color: var(--accent);">Key flows</td>
+          <td>Playwright</td>
+        </tr>
+        <tr>
+          <td style="color: var(--text-primary); font-weight: 500;">Agent Simulation</td>
+          <td>Agent behavior under various scenarios and edge cases</td>
+          <td style="color: var(--accent);">All adapters</td>
+          <td>Custom harness</td>
+        </tr>
+        <tr>
+          <td style="color: var(--text-primary); font-weight: 500;">Load Tests</td>
+          <td>API throughput, WebSocket connections, concurrent agents</td>
+          <td style="color: var(--accent);">Targets met</td>
+          <td>k6</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- =========================================================
+     CHAPTER 5: ENGINEERING REVIEW NOTES
+     ========================================================= -->
+<section class="doc-section" id="ch5">
+  <div class="section-eyebrow">Chapter 5</div>
+  <h1 class="section-title">Engineering Review Notes</h1>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Technical perspectives on key architectural decisions, technology choices, and the rationale for building Central Cortex as an independent platform rather than extending Paperclip.
+  </div>
+
+  <div class="collapsible">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="collapsible-arrow">&#9654;</span>
+      <span class="collapsible-title">Why Build Your Own API vs. Extending Paperclip</span>
+      <span class="collapsible-meta">Architecture Decision</span>
+    </div>
+    <div class="collapsible-body">
+      <div class="review-note" style="margin-bottom: 12px;">
+        <div class="review-note-label">Core Argument</div>
+        <div class="review-note-body">Paperclip was designed as a task-queue system. Its data model, API surface, and runtime assumptions are all oriented around sequential task execution. Central Cortex requires <strong>real-time bidirectional communication</strong> (chat), <strong>concurrent multi-agent orchestration</strong>, and <strong>event-driven reactivity</strong> that fundamentally conflict with Paperclip's request-response model.</div>
+      </div>
+      <div class="review-note" style="margin-bottom: 12px;">
+        <div class="review-note-label">Technical Debt Risk</div>
+        <div class="review-note-body">Extending Paperclip would require retrofitting WebSocket support, adding multi-tenant isolation to an existing schema, and bolting on real-time features. The resulting system would carry <strong>architectural debt from day one</strong>, making iteration slower and bugs harder to trace.</div>
+      </div>
+      <div class="review-note">
+        <div class="review-note-label">Migration Strategy</div>
+        <div class="review-note-body">The <strong>Paperclip Bridge Adapter (CC-REQ-010)</strong> ensures zero disruption. Existing Paperclip clients can continue operating while new features are built natively on the Central Cortex API. Migration happens gradually, endpoint by endpoint.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="collapsible">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="collapsible-arrow">&#9654;</span>
+      <span class="collapsible-title">Technology Stack Recommendations</span>
+      <span class="collapsible-meta">Stack Selection</span>
+    </div>
+    <div class="collapsible-body">
+      <table class="data-table">
+        <thead>
+          <tr><th>Component</th><th>Recommendation</th><th>Rationale</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color: var(--text-primary);">API Server</td>
+            <td style="color: var(--accent);">Node.js + TypeScript</td>
+            <td>Shared language with frontend, excellent WebSocket support, large ecosystem. Hono or Fastify for HTTP framework.</td>
+          </tr>
+          <tr>
+            <td style="color: var(--text-primary);">Primary Database</td>
+            <td style="color: var(--accent);">PostgreSQL 16+</td>
+            <td>Confirmed. JSONB for flexible metadata, row-level security for multi-tenancy, excellent migration tooling (Drizzle ORM).</td>
+          </tr>
+          <tr>
+            <td style="color: var(--text-primary);">Cache + Pub/Sub</td>
+            <td style="color: var(--accent);">Redis 7+</td>
+            <td>Confirmed. Session storage, rate limiting, real-time pub/sub for WebSocket fan-out. Consider Valkey for license flexibility.</td>
+          </tr>
+          <tr>
+            <td style="color: var(--text-primary);">Analytics</td>
+            <td style="color: var(--accent);">ClickHouse</td>
+            <td>Time-series audit logs, cost tracking, and agent metrics. Columnar storage provides sub-second analytical queries on billions of rows.</td>
+          </tr>
+          <tr>
+            <td style="color: var(--text-primary);">Vector Store</td>
+            <td style="color: var(--accent);">pgvector or Qdrant</td>
+            <td>pgvector for simplicity (same database), Qdrant for dedicated performance at scale. Start with pgvector, migrate if needed.</td>
+          </tr>
+          <tr>
+            <td style="color: var(--text-primary);">Frontend</td>
+            <td style="color: var(--accent);">SvelteKit or Next.js</td>
+            <td>SvelteKit for performance and developer ergonomics. Next.js if team prefers React ecosystem. Both support SSR and streaming.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="collapsible">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="collapsible-arrow">&#9654;</span>
+      <span class="collapsible-title">Deployment Strategy</span>
+      <span class="collapsible-meta">Infrastructure</span>
+    </div>
+    <div class="collapsible-body">
+      <div class="review-note" style="margin-bottom: 12px;">
+        <div class="review-note-label">Phase 0-2: Docker Compose</div>
+        <div class="review-note-body">Start with Docker Compose for local development and early staging. All services containerized from day one. Use <strong>docker-compose.yml</strong> profiles for local/staging/production configuration. Simple, debuggable, and sufficient for early user counts.</div>
+      </div>
+      <div class="review-note" style="margin-bottom: 12px;">
+        <div class="review-note-label">Phase 3-4: Kubernetes</div>
+        <div class="review-note-body">Migrate to Kubernetes when horizontal scaling becomes necessary. Use <strong>Helm charts</strong> for deployment. Horizontal Pod Autoscaling based on WebSocket connection count and CPU. Consider managed K8s (GKE, EKS) to reduce operational overhead.</div>
+      </div>
+      <div class="review-note">
+        <div class="review-note-label">Self-hosted Option</div>
+        <div class="review-note-body">Maintain Docker Compose as the primary self-hosted deployment method. Users who need scale can deploy to their own K8s cluster. Provide a single <strong>install.sh</strong> script that bootstraps all dependencies.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     CHAPTER 6: UX REVIEW NOTES
+     ========================================================= -->
+<section class="doc-section" id="ch6">
+  <div class="section-eyebrow">Chapter 6</div>
+  <h1 class="section-title">UX Review Notes</h1>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    User experience guidelines to ensure Central Cortex is approachable for new users while remaining powerful for experts. The platform serves developers first, but must not require a learning curve to accomplish basic tasks.
+  </div>
+
+  <div class="card-grid-2">
+    <div class="review-note">
+      <div class="review-note-label">Progressive Disclosure</div>
+      <div class="review-note-body">New users see a <strong>simplified interface</strong> with the essential actions: create an agent, start a chat, view tasks. Advanced features (budget controls, approval policies, custom heartbeats) are accessible but not prominent. Configuration surfaces progressively as users demonstrate readiness.</div>
+    </div>
+    <div class="review-note">
+      <div class="review-note-label">Guided Onboarding</div>
+      <div class="review-note-body">First-run experience walks users through: <strong>(1)</strong> creating their first agent, <strong>(2)</strong> having their first agentic conversation, <strong>(3)</strong> converting a chat message into a task, and <strong>(4)</strong> reviewing their agent's autonomous work. Each step has a clear completion indicator.</div>
+    </div>
+    <div class="review-note">
+      <div class="review-note-label">Mobile-First Responsive</div>
+      <div class="review-note-body">Dashboard layout adapts from <strong>desktop grid to mobile stack</strong>. Agentic Chat is fully usable on mobile. Approval queue supports swipe gestures. All critical workflows (approve, reject, chat, view status) are one-tap accessible on mobile devices.</div>
+    </div>
+    <div class="review-note">
+      <div class="review-note-label">Accessibility (WCAG 2.1 AA)</div>
+      <div class="review-note-body">Full keyboard navigation for all interactive elements. <strong>ARIA labels</strong> on dynamic content. Color contrast ratios meet AA standards across all themes. Screen reader support for the agent activity feed and chat interface. Focus management during streaming responses.</div>
+    </div>
+    <div class="review-note">
+      <div class="review-note-label">Dark Mode Default</div>
+      <div class="review-note-body">Developer audience strongly prefers dark interfaces. <strong>Obsidian theme is the default.</strong> Theme switcher provides 10 options including light themes (Ivory, Arctic, Champagne) for preference. Theme selection persists across sessions via localStorage.</div>
+    </div>
+    <div class="review-note">
+      <div class="review-note-label">Smart Defaults</div>
+      <div class="review-note-body">Reduce cognitive load by <strong>pre-selecting sensible defaults</strong> for every configuration: budget caps, heartbeat intervals, model selection, approval policies. Users can customize but never need to. "Zero-config to first value" is the goal.</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     CHAPTER 7: MARKETING REVIEW NOTES
+     ========================================================= -->
+<section class="doc-section" id="ch7">
+  <div class="section-eyebrow">Chapter 7</div>
+  <h1 class="section-title">Marketing Review Notes</h1>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Positioning, competitive analysis, and go-to-market strategy for Central Cortex as a commercial product. The platform must differentiate clearly from existing tools and establish a defensible market position.
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Positioning</div>
+    <div class="card card-accent" style="margin-bottom: 24px; padding: 28px;">
+      <div class="card-label">Tagline</div>
+      <div class="card-title" style="font-size: 24px; margin-bottom: 12px;">The Operating System for AI Agents</div>
+      <div class="card-body" style="font-size: 15px; max-width: 700px; line-height: 1.8;">Central Cortex is not another AI framework. It is a complete operating system for managing, chatting with, and governing autonomous AI agents. Where others provide libraries, Central Cortex provides a platform. Where others focus on execution, Central Cortex adds conversation, oversight, and intelligence.</div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Competitive Landscape</div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Competitor</th>
+          <th>Category</th>
+          <th>Strengths</th>
+          <th>Central Cortex Edge</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color: var(--text-primary); font-weight: 500;">Paperclip</td>
+          <td>Task Queue</td>
+          <td>Simple, proven task execution</td>
+          <td style="color: var(--accent);">+ Agentic chat, real-time, governance</td>
+        </tr>
+        <tr>
+          <td style="color: var(--text-primary); font-weight: 500;">CrewAI</td>
+          <td>Agent Framework</td>
+          <td>Multi-agent orchestration</td>
+          <td style="color: var(--accent);">+ Full platform, UI, persistence, chat</td>
+        </tr>
+        <tr>
+          <td style="color: var(--text-primary); font-weight: 500;">AutoGen</td>
+          <td>Agent Framework</td>
+          <td>Microsoft backing, research quality</td>
+          <td style="color: var(--accent);">+ Production-ready, project management</td>
+        </tr>
+        <tr>
+          <td style="color: var(--text-primary); font-weight: 500;">LangGraph</td>
+          <td>Orchestration</td>
+          <td>Graph-based workflows, LangChain ecosystem</td>
+          <td style="color: var(--accent);">+ Conversational interface, admin tools</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Unique Selling Points</div>
+    <div class="card-grid-3">
+      <div class="card card-accent">
+        <div class="card-label">USP 1</div>
+        <div class="card-title">Agentic Chat</div>
+        <div class="card-body">No competitor offers real-time conversational interaction with autonomous agents in the same platform where those agents execute tasks. Chat is not a bolt-on; it is a first-class feature.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">USP 2</div>
+        <div class="card-title">Autonomous + Governed</div>
+        <div class="card-body">Agents operate autonomously but within governance boundaries. Exec-approval gates, budget enforcement, and audit trails mean users can trust agents to work without constant supervision.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">USP 3</div>
+        <div class="card-title">Platform, Not Framework</div>
+        <div class="card-body">Central Cortex ships with UI, admin tools, project management, and monitoring built in. Users do not need to assemble a platform from parts. Value is immediate upon deployment.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Pricing Model Considerations</div>
+    <div class="card-grid-3">
+      <div class="card">
+        <div class="card-label">Free Tier</div>
+        <div class="card-title">Starter</div>
+        <div class="card-body">Up to 3 agents, 1 user, community support. Full feature access with usage caps. Designed to let solo developers experience the platform without commitment.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Paid Tier</div>
+        <div class="card-title">Pro</div>
+        <div class="card-body">Unlimited agents, 10 users, priority support. Advanced features: custom heartbeats, multi-agent chat, knowledge base, and API access. Target price: $29-49/user/month.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Enterprise</div>
+        <div class="card-title">Enterprise</div>
+        <div class="card-body">Unlimited everything. SSO/SAML, dedicated support, SLA guarantees, custom integrations, on-premises deployment option. Custom pricing based on scale.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Community Strategy</div>
+    <div class="card-grid-2">
+      <div class="review-note">
+        <div class="review-note-label">Open Source Core</div>
+        <div class="review-note-body">The core platform (API, agent runtime, basic chat) is <strong>open source under a permissive license</strong>. Commercial features (advanced analytics, SSO, marketplace) are part of the pro/enterprise tiers. This builds trust, enables self-hosting, and drives community contributions.</div>
+      </div>
+      <div class="review-note">
+        <div class="review-note-label">Developer Community</div>
+        <div class="review-note-body">Discord server as the primary community hub. <strong>Weekly office hours</strong> with the development team. Agent template sharing, plugin development guides, and a showcase of community-built agents. Contributor recognition program for meaningful PRs.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /content-area -->
+</main>
+
+<!-- =====================================================
+     JAVASCRIPT
+     ===================================================== -->
+<script>
+// Theme switcher
+const themeSelect = document.getElementById('themeSelect');
+const savedTheme = localStorage.getItem('cc-theme') || '';
+if (savedTheme) {
+  document.body.className = savedTheme;
+  themeSelect.value = savedTheme;
+}
+themeSelect.addEventListener('change', function() {
+  document.body.className = this.value;
+  localStorage.setItem('cc-theme', this.value);
+});
+
+// Collapsible sections
+function toggleCollapsible(header) {
+  header.classList.toggle('open');
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+// Sidebar active state on scroll
+const sections = document.querySelectorAll('.doc-section, .subsection[id]');
+const navItems = document.querySelectorAll('.nav-item, .nav-sub-item');
+
+function updateActiveNav() {
+  let current = '';
+  const offset = 160;
+  sections.forEach(section => {
+    const top = section.getBoundingClientRect().top;
+    if (top < offset) {
+      current = section.id;
+    }
+  });
+  navItems.forEach(item => {
+    item.classList.remove('active');
+    if (item.getAttribute('data-target') === current) {
+      item.classList.add('active');
+    }
+  });
+}
+
+window.addEventListener('scroll', updateActiveNav);
+updateActiveNav();
+
+// Smooth scroll for sidebar links
+navItems.forEach(item => {
+  item.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = document.getElementById(this.getAttribute('data-target'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+// Search functionality
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+
+const requirements = [
+  { id: 'CC-REQ-001', desc: 'REST API with OpenAPI 3.1 spec', section: 's1-1' },
+  { id: 'CC-REQ-002', desc: 'WebSocket real-time event bus', section: 's1-1' },
+  { id: 'CC-REQ-003', desc: 'JWT authentication with refresh tokens', section: 's1-1' },
+  { id: 'CC-REQ-004', desc: 'API key management', section: 's1-1' },
+  { id: 'CC-REQ-005', desc: 'Rate limiting per agent and per user', section: 's1-1' },
+  { id: 'CC-REQ-006', desc: 'Row-level multi-tenant isolation', section: 's1-1' },
+  { id: 'CC-REQ-007', desc: 'Immutable audit log', section: 's1-1' },
+  { id: 'CC-REQ-008', desc: 'GraphQL gateway', section: 's1-1' },
+  { id: 'CC-REQ-009', desc: 'Event-driven architecture pub/sub', section: 's1-1' },
+  { id: 'CC-REQ-010', desc: 'Paperclip bridge adapter', section: 's1-1' },
+  { id: 'CC-REQ-011', desc: 'Agent lifecycle management', section: 's1-2' },
+  { id: 'CC-REQ-012', desc: 'Multi-adapter support', section: 's1-2' },
+  { id: 'CC-REQ-013', desc: 'Heartbeat scheduling', section: 's1-2' },
+  { id: 'CC-REQ-014', desc: 'Budget enforcement per agent', section: 's1-2' },
+  { id: 'CC-REQ-015', desc: 'Exec-approval system', section: 's1-2' },
+  { id: 'CC-REQ-016', desc: 'Session management', section: 's1-2' },
+  { id: 'CC-REQ-017', desc: 'Agent-to-agent communication', section: 's1-2' },
+  { id: 'CC-REQ-018', desc: 'Agent capability declarations', section: 's1-2' },
+  { id: 'CC-REQ-019', desc: 'Model routing', section: 's1-2' },
+  { id: 'CC-REQ-020', desc: 'Run isolation git worktrees', section: 's1-2' },
+  { id: 'CC-REQ-021', desc: 'Real-time conversational interface', section: 's1-3' },
+  { id: 'CC-REQ-022', desc: 'Multi-agent chat rooms', section: 's1-3' },
+  { id: 'CC-REQ-023', desc: 'Message threading', section: 's1-3' },
+  { id: 'CC-REQ-024', desc: 'Rich message types', section: 's1-3' },
+  { id: 'CC-REQ-025', desc: 'Chat-to-task conversion', section: 's1-3' },
+  { id: 'CC-REQ-026', desc: '@-mention agent invocation', section: 's1-3' },
+  { id: 'CC-REQ-027', desc: 'Chat history with full-text search', section: 's1-3' },
+  { id: 'CC-REQ-028', desc: 'Streaming responses', section: 's1-3' },
+  { id: 'CC-REQ-029', desc: 'Chat personas', section: 's1-3' },
+  { id: 'CC-REQ-030', desc: 'Voice input/output integration', section: 's1-3' },
+  { id: 'CC-REQ-031', desc: 'Admin dashboard', section: 's1-4' },
+  { id: 'CC-REQ-032', desc: 'User roles', section: 's1-4' },
+  { id: 'CC-REQ-033', desc: 'Agent provisioning wizard', section: 's1-4' },
+  { id: 'CC-REQ-034', desc: 'API key lifecycle management', section: 's1-4' },
+  { id: 'CC-REQ-035', desc: 'System configuration UI', section: 's1-4' },
+  { id: 'CC-REQ-036', desc: 'Billing and usage dashboard', section: 's1-4' },
+  { id: 'CC-REQ-037', desc: 'Audit log viewer', section: 's1-4' },
+  { id: 'CC-REQ-038', desc: 'Plugin/integration marketplace', section: 's1-4' },
+  { id: 'CC-REQ-039', desc: 'Backup and restore', section: 's1-4' },
+  { id: 'CC-REQ-040', desc: 'Multi-environment support', section: 's1-4' },
+  { id: 'CC-REQ-041', desc: 'Customizable panel grid', section: 's1-5' },
+  { id: 'CC-REQ-042', desc: 'Real-time WebSocket data updates', section: 's1-5' },
+  { id: 'CC-REQ-043', desc: 'Agent activity feed', section: 's1-5' },
+  { id: 'CC-REQ-044', desc: 'Cost burn rate charts', section: 's1-5' },
+  { id: 'CC-REQ-045', desc: 'Issue velocity metrics', section: 's1-5' },
+  { id: 'CC-REQ-046', desc: 'System health overview', section: 's1-5' },
+  { id: 'CC-REQ-047', desc: 'Approval queue', section: 's1-5' },
+  { id: 'CC-REQ-048', desc: 'Saved dashboard views', section: 's1-5' },
+  { id: 'CC-REQ-049', desc: 'Export CSV JSON PDF', section: 's1-5' },
+  { id: 'CC-REQ-050', desc: 'Mobile-responsive dashboard', section: 's1-5' },
+  { id: 'CC-REQ-051', desc: 'Issue CRUD with rich metadata', section: 's1-6' },
+  { id: 'CC-REQ-052', desc: 'Kanban board with swimlanes', section: 's1-6' },
+  { id: 'CC-REQ-053', desc: 'Sprint/milestone planning', section: 's1-6' },
+  { id: 'CC-REQ-054', desc: 'Parent-child issue hierarchy', section: 's1-6' },
+  { id: 'CC-REQ-055', desc: 'Approval gates', section: 's1-6' },
+  { id: 'CC-REQ-056', desc: 'Agent auto-assignment', section: 's1-6' },
+  { id: 'CC-REQ-057', desc: 'Priority-based queue management', section: 's1-6' },
+  { id: 'CC-REQ-058', desc: 'Time tracking and estimates', section: 's1-6' },
+  { id: 'CC-REQ-059', desc: 'Cross-project dependencies', section: 's1-6' },
+  { id: 'CC-REQ-060', desc: 'Templates for recurring task types', section: 's1-6' },
+  { id: 'CC-REQ-061', desc: '3-tier context retrieval', section: 's1-7' },
+  { id: 'CC-REQ-062', desc: 'Vector embedding store', section: 's1-7' },
+  { id: 'CC-REQ-063', desc: 'Codebase indexing and search', section: 's1-7' },
+  { id: 'CC-REQ-064', desc: 'Conversation memory', section: 's1-7' },
+  { id: 'CC-REQ-065', desc: 'Knowledge base with versioning', section: 's1-7' },
+  { id: 'CC-REQ-066', desc: 'Auto-context injection', section: 's1-7' },
+  { id: 'CC-REQ-067', desc: 'RAG pipeline with source attribution', section: 's1-7' },
+  { id: 'CC-REQ-068', desc: 'Learning from agent successes/failures', section: 's1-7' },
+  { id: 'CC-REQ-069', desc: 'Telegram channel', section: 's1-8' },
+  { id: 'CC-REQ-070', desc: 'Discord channel', section: 's1-8' },
+  { id: 'CC-REQ-071', desc: 'Web UI Central Cortex frontend', section: 's1-8' },
+  { id: 'CC-REQ-072', desc: 'API access REST WebSocket GraphQL', section: 's1-8' },
+  { id: 'CC-REQ-073', desc: 'GitHub integration', section: 's1-8' },
+  { id: 'CC-REQ-074', desc: 'Slack integration', section: 's1-8' },
+  { id: 'CC-REQ-075', desc: 'Email integration', section: 's1-8' },
+  { id: 'CC-REQ-076', desc: 'Webhook system', section: 's1-8' },
+  { id: 'CC-REQ-077', desc: 'MCP server support', section: 's1-8' },
+  { id: 'CC-REQ-078', desc: 'ACP connections', section: 's1-8' },
+  { id: 'CC-REQ-079', desc: 'End-to-end encryption', section: 's1-9' },
+  { id: 'CC-REQ-080', desc: 'RBAC fine-grained permissions', section: 's1-9' },
+  { id: 'CC-REQ-081', desc: 'Immutable audit trail', section: 's1-9' },
+  { id: 'CC-REQ-082', desc: 'Secret management', section: 's1-9' },
+  { id: 'CC-REQ-083', desc: 'Agent sandboxing', section: 's1-9' },
+  { id: 'CC-REQ-084', desc: 'Data retention policies', section: 's1-9' },
+  { id: 'CC-REQ-085', desc: 'GDPR/CCPA compliance', section: 's1-9' },
+  { id: 'CC-REQ-086', desc: 'Landing page with interactive demo', section: 's1-10' },
+  { id: 'CC-REQ-087', desc: 'Pricing tiers', section: 's1-10' },
+  { id: 'CC-REQ-088', desc: 'Public agent marketplace', section: 's1-10' },
+  { id: 'CC-REQ-089', desc: 'Template library', section: 's1-10' },
+  { id: 'CC-REQ-090', desc: 'Documentation site with tutorials', section: 's1-10' },
+  { id: 'CC-REQ-091', desc: 'Community forum/Discord', section: 's1-10' },
+  { id: 'CC-REQ-092', desc: 'Open-source core', section: 's1-10' },
+  { id: 'CC-REQ-093', desc: 'Self-hosted and cloud deployment', section: 's1-10' }
+];
+
+searchInput.addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  if (q.length < 2) {
+    searchResults.classList.remove('visible');
+    return;
+  }
+  const matches = requirements.filter(r =>
+    r.id.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q)
+  ).slice(0, 12);
+
+  if (matches.length === 0) {
+    searchResults.classList.remove('visible');
+    return;
+  }
+
+  searchResults.innerHTML = matches.map(r =>
+    `<div class="search-result-item" onclick="navigateToReq('${r.section}')">
+      <div class="search-result-id">${r.id}</div>
+      <div class="search-result-text">${r.desc}</div>
+    </div>`
+  ).join('');
+  searchResults.classList.add('visible');
+});
+
+searchInput.addEventListener('blur', function() {
+  setTimeout(() => searchResults.classList.remove('visible'), 200);
+});
+
+function navigateToReq(sectionId) {
+  const target = document.getElementById(sectionId);
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  searchResults.classList.remove('visible');
+  searchInput.value = '';
+}
+</script>
+
+</body>
+</html>

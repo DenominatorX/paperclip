@@ -1,0 +1,1020 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2867
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 import React, \{ useState, useEffect, useRef \} from 'react';\
+import \{ Book, Search, ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Bookmark, X, Sparkles, BookOpen, ArrowLeft, Send, Loader2, Save, History, Settings, Plus, List, Lock, Unlock, Crown, AlertCircle, Library, Download, Cloud, Home, Check, CheckCircle, ExternalLink, User, LogIn, LogOut, Sun, Moon, CloudRain, Award, Star, MoreVertical, Menu, Archive, HelpCircle, Eye \} from 'lucide-react';\
+import \{ initializeApp \} from 'firebase/app';\
+import \{ getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken \} from 'firebase/auth';\
+import \{ getFirestore, collection, doc, setDoc, onSnapshot, deleteDoc, query, orderBy, limit, serverTimestamp, addDoc \} from 'firebase/firestore';\
+\
+// --- Configuration ---\
+const apiKey = ""; // API Key injected by environment\
+const firebaseConfig = JSON.parse(__firebase_config);\
+const app = initializeApp(firebaseConfig);\
+const auth = getAuth(app);\
+const db = getFirestore(app);\
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'lumina-bible-app';\
+\
+// --- Metadata & Structure ---\
+const INITIAL_LIBRARY = [\
+    // --- Biblical Canon ---\
+    \{ name: "Genesis", chapters: 50, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Genesis+1&version=KJV" \},\
+    \{ name: "Exodus", chapters: 40, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Exodus+1&version=KJV" \},\
+    \{ name: "Leviticus", chapters: 27, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Leviticus+1&version=KJV" \},\
+    \{ name: "Numbers", chapters: 36, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Numbers+1&version=KJV" \},\
+    \{ name: "Deuteronomy", chapters: 34, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Deuteronomy+1&version=KJV" \},\
+    \{ name: "Joshua", chapters: 24, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Joshua+1&version=KJV" \},\
+    \{ name: "Judges", chapters: 21, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Judges+1&version=KJV" \},\
+    \{ name: "Ruth", chapters: 4, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Ruth+1&version=KJV" \},\
+    \{ name: "1 Samuel", chapters: 31, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=1+Samuel+1&version=KJV" \},\
+    \{ name: "2 Samuel", chapters: 24, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=2+Samuel+1&version=KJV" \},\
+    \{ name: "1 Kings", chapters: 22, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=1+Kings+1&version=KJV" \},\
+    \{ name: "2 Kings", chapters: 25, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=2+Kings+1&version=KJV" \},\
+    \{ name: "1 Chronicles", chapters: 29, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=1+Chronicles+1&version=KJV" \},\
+    \{ name: "2 Chronicles", chapters: 36, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=2+Chronicles+1&version=KJV" \},\
+    \{ name: "Ezra", chapters: 10, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Ezra+1&version=KJV" \},\
+    \{ name: "Nehemiah", chapters: 13, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Nehemiah+1&version=KJV" \},\
+    \{ name: "Esther", chapters: 10, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Esther+1&version=KJV" \},\
+    \{ name: "Job", chapters: 42, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Job+1&version=KJV" \},\
+    \{ name: "Psalms", chapters: 150, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Psalm+1&version=KJV" \},\
+    \{ name: "Proverbs", chapters: 31, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Proverbs+1&version=KJV" \},\
+    \{ name: "Ecclesiastes", chapters: 12, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Ecclesiastes+1&version=KJV" \},\
+    \{ name: "Song of Solomon", chapters: 8, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Song+of+Solomon+1&version=KJV" \},\
+    \{ name: "Isaiah", chapters: 66, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Isaiah+1&version=KJV" \},\
+    \{ name: "Jeremiah", chapters: 52, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Jeremiah+1&version=KJV" \},\
+    \{ name: "Lamentations", chapters: 5, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Lamentations+1&version=KJV" \},\
+    \{ name: "Ezekiel", chapters: 48, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Ezekiel+1&version=KJV" \},\
+    \{ name: "Daniel", chapters: 12, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Daniel+1&version=KJV" \},\
+    \{ name: "Hosea", chapters: 14, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Hosea+1&version=KJV" \},\
+    \{ name: "Joel", chapters: 3, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Joel+1&version=KJV" \},\
+    \{ name: "Amos", chapters: 9, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Amos+1&version=KJV" \},\
+    \{ name: "Obadiah", chapters: 1, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Obadiah+1&version=KJV" \},\
+    \{ name: "Jonah", chapters: 4, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Jonah+1&version=KJV" \},\
+    \{ name: "Micah", chapters: 7, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Micah+1&version=KJV" \},\
+    \{ name: "Nahum", chapters: 3, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Nahum+1&version=KJV" \},\
+    \{ name: "Habakkuk", chapters: 3, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Habakkuk+1&version=KJV" \},\
+    \{ name: "Zephaniah", chapters: 3, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Zephaniah+1&version=KJV" \},\
+    \{ name: "Haggai", chapters: 2, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Haggai+1&version=KJV" \},\
+    \{ name: "Zechariah", chapters: 14, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Zechariah+1&version=KJV" \},\
+    \{ name: "Malachi", chapters: 4, testament: "Old", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Malachi+1&version=KJV" \},\
+    \{ name: "Matthew", chapters: 28, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Matthew+1&version=KJV" \},\
+    \{ name: "Mark", chapters: 16, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Mark+1&version=KJV" \},\
+    \{ name: "Luke", chapters: 24, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Luke+1&version=KJV" \},\
+    \{ name: "John", chapters: 21, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=John+1&version=KJV" \},\
+    \{ name: "Acts", chapters: 28, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Acts+1&version=KJV" \},\
+    \{ name: "Romans", chapters: 16, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Romans+1&version=KJV" \},\
+    \{ name: "1 Corinthians", chapters: 16, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=1+Corinthians+1&version=KJV" \},\
+    \{ name: "2 Corinthians", chapters: 13, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=2+Corinthians+1&version=KJV" \},\
+    \{ name: "Galatians", chapters: 6, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Galatians+1&version=KJV" \},\
+    \{ name: "Ephesians", chapters: 6, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Ephesians+1&version=KJV" \},\
+    \{ name: "Philippians", chapters: 4, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Philippians+1&version=KJV" \},\
+    \{ name: "Colossians", chapters: 4, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Colossians+1&version=KJV" \},\
+    \{ name: "1 Thessalonians", chapters: 5, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=1+Thessalonians+1&version=KJV" \},\
+    \{ name: "2 Thessalonians", chapters: 3, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=2+Thessalonians+1&version=KJV" \},\
+    \{ name: "1 Timothy", chapters: 6, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=1+Timothy+1&version=KJV" \},\
+    \{ name: "2 Timothy", chapters: 4, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=2+Timothy+1&version=KJV" \},\
+    \{ name: "Titus", chapters: 3, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Titus+1&version=KJV" \},\
+    \{ name: "Philemon", chapters: 1, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Philemon+1&version=KJV" \},\
+    \{ name: "Hebrews", chapters: 13, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Hebrews+1&version=KJV" \},\
+    \{ name: "James", chapters: 5, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=James+1&version=KJV" \},\
+    \{ name: "1 Peter", chapters: 5, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=1+Peter+1&version=KJV" \},\
+    \{ name: "2 Peter", chapters: 3, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=2+Peter+1&version=KJV" \},\
+    \{ name: "1 John", chapters: 5, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=1+John+1&version=KJV" \},\
+    \{ name: "2 John", chapters: 1, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=2+John+1&version=KJV" \},\
+    \{ name: "3 John", chapters: 1, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=3+John+1&version=KJV" \},\
+    \{ name: "Jude", chapters: 1, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Jude+1&version=KJV" \},\
+    \{ name: "Revelation", chapters: 22, testament: "New", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Revelation+1&version=KJV" \},\
+    \
+    // --- Apocrypha ---\
+    \{ name: "Tobit", chapters: 14, testament: "Apocrypha", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Tobit+1&version=NRSV" \},\
+    \{ name: "Judith", chapters: 16, testament: "Apocrypha", available: true, hasAlts: true, sourceUrl: "https://www.biblegateway.com/passage/?search=Judith+1&version=NRSV" \},\
+    \{ name: "Book of Enoch", chapters: 108, testament: "Apocrypha", available: true, hasAlts: false, sourceUrl: "https://sacred-texts.com/bib/boe/" \},\
+    \{ name: "Book of Mormon", chapters: 239, testament: "LDS", available: true, hasAlts: false, sourceUrl: "https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=eng" \},\
+\
+    // --- Ancient Mesopotamian ---\
+    \{ name: "Epic of Gilgamesh", chapters: 12, testament: "Mesopotamian", available: true, hasAlts: false, sourceUrl: "https://sacred-texts.com/ane/eog/index.htm" \},\
+    \{ name: "Enuma Elish", chapters: 7, testament: "Mesopotamian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/ane/stc/index.htm" \},\
+    \{ name: "Atrahasis Epic", chapters: 3, testament: "Mesopotamian", available: false, hasAlts: false, sourceUrl: "https://www.sacred-texts.com/ane/" \},\
+    \{ name: "Code of Hammurabi", chapters: 282, testament: "Mesopotamian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/ane/ham/index.htm" \},\
+    \{ name: "Sumerian King List", chapters: 1, testament: "Mesopotamian", available: false, hasAlts: false, sourceUrl: "https://etcsl.orinst.ox.ac.uk/" \},\
+    \{ name: "Hymns to Inanna", chapters: 1, testament: "Mesopotamian", available: false, hasAlts: false, sourceUrl: "https://etcsl.orinst.ox.ac.uk/" \},\
+\
+    // --- Ancient Egyptian ---\
+    \{ name: "Book of the Dead", chapters: 192, testament: "Egyptian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/egy/ebod/index.htm" \},\
+    \{ name: "Pyramid Texts", chapters: 1, testament: "Egyptian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/egy/pyt/index.htm" \},\
+    \{ name: "Coffin Texts", chapters: 1, testament: "Egyptian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/egy/index.htm" \},\
+    \{ name: "Amduat", chapters: 12, testament: "Egyptian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/egy/index.htm" \},\
+    \{ name: "Book of Gates", chapters: 12, testament: "Egyptian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/egy/index.htm" \},\
+    \{ name: "Book of Heavenly Cow", chapters: 1, testament: "Egyptian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/egy/index.htm" \},\
+\
+    // --- Canaanite & Phoenician ---\
+    \{ name: "Baal Cycle", chapters: 6, testament: "Canaanite", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/ane/index.htm" \},\
+    \{ name: "Epic of Keret", chapters: 3, testament: "Canaanite", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/ane/index.htm" \},\
+    \{ name: "Legend of Aqhat", chapters: 3, testament: "Canaanite", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/ane/index.htm" \},\
+    \{ name: "Phoenician Inscriptions", chapters: 1, testament: "Canaanite", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/ane/index.htm" \},\
+\
+    // --- Greek & Roman ---\
+    \{ name: "Iliad", chapters: 24, testament: "Greek", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/cla/homer/ili/index.htm" \},\
+    \{ name: "Odyssey", chapters: 24, testament: "Greek", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/cla/homer/ody/index.htm" \},\
+    \{ name: "Theogony", chapters: 1, testament: "Greek", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/cla/hesiod/theogony.htm" \},\
+    \{ name: "Orphic Hymns", chapters: 87, testament: "Greek", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/cla/orph/index.htm" \},\
+    \{ name: "Aeneid", chapters: 12, testament: "Greek", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/cla/virgil/aeneid/index.htm" \},\
+    \{ name: "Metamorphoses", chapters: 15, testament: "Greek", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/cla/ovid/meta/index.htm" \},\
+\
+    // --- Zoroastrianism ---\
+    \{ name: "Avesta", chapters: 1, testament: "Zoroastrian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/zor/index.htm" \},\
+    \{ name: "Vendidad", chapters: 22, testament: "Zoroastrian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/zor/sbe04/index.htm" \},\
+    \{ name: "Yasna", chapters: 72, testament: "Zoroastrian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/zor/sbe31/index.htm" \},\
+\
+    // --- Indian Subcontinent ---\
+    \{ name: "Rigveda", chapters: 10, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/hin/rigveda/index.htm" \},\
+    \{ name: "Samaveda", chapters: 1, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/hin/sv.htm" \},\
+    \{ name: "Yajurveda", chapters: 1, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/hin/yv/index.htm" \},\
+    \{ name: "Atharvaveda", chapters: 20, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/hin/av/index.htm" \},\
+    \{ name: "Upanishads", chapters: 108, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/hin/upan/index.htm" \},\
+    \{ name: "Mahabharata", chapters: 18, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/hin/maha/index.htm" \},\
+    \{ name: "Bhagavad Gita", chapters: 18, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/hin/gita/index.htm" \},\
+    \{ name: "Ramayana", chapters: 7, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/hin/rama/index.htm" \},\
+    \{ name: "Puranas", chapters: 18, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/hin/index.htm#puranas" \},\
+    \{ name: "Tripitaka", chapters: 3, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/bud/index.htm" \},\
+    \{ name: "Mahayana Sutras", chapters: 1, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/bud/index.htm" \},\
+    \{ name: "Dhammapada", chapters: 26, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/bud/sbe10/index.htm" \},\
+    \{ name: "Agamas", chapters: 1, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/jai/index.htm" \},\
+    \{ name: "Tattvartha Sutra", chapters: 10, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/jai/index.htm" \},\
+    \{ name: "Guru Granth Sahib", chapters: 1, testament: "Indian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/skh/granth/index.htm" \},\
+\
+    // --- East Asian ---\
+    \{ name: "Analects", chapters: 20, testament: "EastAsian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/cfu/conf1.htm" \},\
+    \{ name: "Five Classics", chapters: 5, testament: "EastAsian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/cfu/index.htm" \},\
+    \{ name: "Tao Te Ching", chapters: 81, testament: "EastAsian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/tao/taote.htm" \},\
+    \{ name: "Zhuangzi", chapters: 33, testament: "EastAsian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/tao/zhuangzi.htm" \},\
+    \{ name: "Kojiki", chapters: 3, testament: "EastAsian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/shi/kojiki.htm" \},\
+    \{ name: "Nihon Shoki", chapters: 30, testament: "EastAsian", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/shi/nihon.htm" \},\
+\
+    // --- Abrahamic (Non-Biblical) ---\
+    \{ name: "Tanakh", chapters: 24, testament: "Abrahamic", available: false, hasAlts: false, sourceUrl: "https://www.sefaria.org/texts" \},\
+    \{ name: "Talmud", chapters: 63, testament: "Abrahamic", available: false, hasAlts: false, sourceUrl: "https://www.sefaria.org/texts/Talmud" \},\
+    \{ name: "Midrash", chapters: 1, testament: "Abrahamic", available: false, hasAlts: false, sourceUrl: "https://www.sefaria.org/texts/Midrash" \},\
+    \{ name: "Quran", chapters: 114, testament: "Abrahamic", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/isl/quran/index.htm" \},\
+    \{ name: "Hadith", chapters: 1, testament: "Abrahamic", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/isl/hadith/index.htm" \},\
+    \{ name: "Tafsir", chapters: 1, testament: "Abrahamic", available: false, hasAlts: false, sourceUrl: "https://www.altafsir.com/" \},\
+    \{ name: "Kit\'e1b-i-Aqdas", chapters: 1, testament: "Abrahamic", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/bhi/aqdas.htm" \},\
+    \{ name: "Writings of the Bab", chapters: 1, testament: "Abrahamic", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/bhi/index.htm" \},\
+\
+    // --- Other & Indigenous ---\
+    \{ name: "Popol Vuh", chapters: 4, testament: "Other", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/nam/maya/pv/index.htm" \},\
+    \{ name: "Poetic Edda", chapters: 30, testament: "Other", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/neu/poe/index.htm" \},\
+    \{ name: "Prose Edda", chapters: 1, testament: "Other", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/neu/pre/index.htm" \},\
+    \{ name: "Mabinogion", chapters: 11, testament: "Other", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/neu/celt/mab/index.htm" \},\
+    \{ name: "Ifa Divination", chapters: 1, testament: "Other", available: false, hasAlts: false, sourceUrl: "https://sacred-texts.com/afr/index.htm" \},\
+    \{ name: "Manichaean Psalms", chapters: 1, testament: "Other", available: false, hasAlts: false, sourceUrl: "https://gnosis.org/library/manis.htm" \},\
+    \{ name: "Book of Giants", chapters: 1, testament: "Other", available: false, hasAlts: false, sourceUrl: "https://gnosis.org/library/dss/dss_book_of_giants.htm" \},\
+    \{ name: "Ginza Rabba", chapters: 1, testament: "Other", available: false, hasAlts: false, sourceUrl: "https://gnosis.org/library/ginzarba.htm" \},\
+    \{ name: "Epistles of Wisdom", chapters: 1, testament: "Other", available: false, hasAlts: false, sourceUrl: "https://www.druze.org.au/" \},\
+\
+    // --- Modern ---\
+    \{ name: "Dianetics", chapters: 26, testament: "Modern", available: false, hasAlts: false, sourceUrl: "https://www.scientology.org/" \}\
+];\
+\
+const COLLECTIONS = [\
+    \{ id: 'Old', title: 'Old Testament', subtitle: 'The Hebrew Bible', color: 'bg-[#2c3e50]', text: 'text-stone-100' \},\
+    \{ id: 'New', title: 'New Testament', subtitle: 'Christian Canon', color: 'bg-[#8e44ad]', text: 'text-stone-100' \},\
+    \{ id: 'Apocrypha', title: 'Apocrypha', subtitle: 'Deuterocanonical Texts', color: 'bg-[#c0392b]', text: 'text-stone-100' \},\
+    \{ id: 'LDS', title: 'Latter-Day Saints', subtitle: 'Book of Mormon', color: 'bg-[#f1c40f]', text: 'text-stone-800' \},\
+    \{ id: 'Mesopotamian', title: 'Mesopotamian', subtitle: 'Sumerian, Babylonian', color: 'bg-[#d35400]', text: 'text-stone-100' \},\
+    \{ id: 'Egyptian', title: 'Egyptian', subtitle: 'Book of the Dead', color: 'bg-[#f39c12]', text: 'text-stone-100' \},\
+    \{ id: 'Greek', title: 'Greek & Roman', subtitle: 'Classical Mythology', color: 'bg-[#27ae60]', text: 'text-stone-100' \},\
+    \{ id: 'Zoroastrian', title: 'Zoroastrianism', subtitle: 'Persian Avesta', color: 'bg-[#16a085]', text: 'text-stone-100' \},\
+    \{ id: 'Indian', title: 'Indian', subtitle: 'Vedas, Gita, Sutras', color: 'bg-[#e74c3c]', text: 'text-stone-100' \},\
+    \{ id: 'EastAsian', title: 'East Asian', subtitle: 'Tao, Confucian, Shinto', color: 'bg-[#8e44ad]', text: 'text-stone-100' \},\
+    \{ id: 'Abrahamic', title: 'Abrahamic', subtitle: 'Islam, Judaism, Bahai', color: 'bg-[#34495e]', text: 'text-stone-100' \},\
+    \{ id: 'Other', title: 'Indigenous & Gnostic', subtitle: 'Norse, Mayan, Mandaean', color: 'bg-[#95a5a6]', text: 'text-stone-800' \},\
+    \{ id: 'Canaanite', title: 'Canaanite', subtitle: 'Baal, Phoenician', color: 'bg-[#7f8c8d]', text: 'text-stone-100' \},\
+    \{ id: 'Modern', title: 'Modern', subtitle: 'Scientology, etc.', color: 'bg-[#bdc3c7]', text: 'text-stone-800' \}\
+];\
+\
+const PERSPECTIVES = [\
+    \{ id: 'Standard', name: 'Standard (Neutral)' \},\
+    \{ id: 'Jewish', name: 'Jewish (Rabbinic)' \},\
+    \{ id: 'Christian', name: 'Christian' \},\
+    \{ id: 'Islamic', name: 'Islamic' \},\
+    \{ id: 'Hindu', name: 'Hindu (Vedic)' \},\
+    \{ id: 'Buddhist', name: 'Buddhist' \},\
+    \{ id: 'Taoist', name: 'Taoist' \},\
+    \{ id: 'Zoroastrian', name: 'Zoroastrian' \},\
+    \{ id: 'AncientNearEast', name: 'Ancient Near East' \},\
+    \{ id: 'LDS', name: 'Latter-Day Saint' \},\
+    \{ id: 'Secular', name: 'Secular Historical' \},\
+    \{ id: 'Gnostic', name: 'Gnostic' \}\
+];\
+\
+const VERSIONS = [\
+    \{ id: 'kjv', name: 'King James Version' \},\
+    \{ id: 'web', name: 'World English Bible' \},\
+    \{ id: 'bbe', name: 'Bible in Basic English' \},\
+    \{ id: 'asv', name: 'American Standard Version' \},\
+    \{ id: 'simple', name: 'Simple (AI)' \}\
+];\
+\
+const BADGES = [\
+    \{ id: 'seeker', title: 'Seeker', req: 1, icon: Book \},\
+    \{ id: 'disciple', title: 'Disciple', req: 10, icon: Sparkles \},\
+    \{ id: 'scholar', title: 'Scholar', req: 50, icon: List \},\
+    \{ id: 'sage', title: 'Sage', req: 100, icon: Star \},\
+    \{ id: 'master', title: 'Master', req: 500, icon: Crown \}\
+];\
+\
+const THEMES = \{\
+    light: \{ bg: 'bg-[#fcfbf9]', text: 'text-[#2d2a26]', nav: 'bg-white border-stone-200', card: 'bg-white border-stone-100', highlight: 'text-amber-600', input: 'bg-white border-stone-200' \},\
+    dark: \{ bg: 'bg-stone-950', text: 'text-stone-300', nav: 'bg-stone-900 border-stone-800', card: 'bg-stone-900 border-stone-800', highlight: 'text-amber-500', input: 'bg-stone-800 border-stone-700' \},\
+    grey: \{ bg: 'bg-slate-800', text: 'text-slate-200', nav: 'bg-slate-900 border-slate-700', card: 'bg-slate-700 border-slate-600', highlight: 'text-blue-300', input: 'bg-slate-600 border-slate-500' \}\
+\};\
+\
+const LOCAL_TEXTS = \{\
+    "Epic of Gilgamesh": \{ 1: [\{ v: 1, text: "He who saw the Deep, the country's foundation, who knew the proper ways, was wise in all matters." \}] \},\
+    "Book of Enoch": \{ 1: [\{ v: 1, text: "The words of the blessing of Enoch, wherewith he blessed the elect and righteous..." \}] \},\
+    "Book of Mormon": \{ 1: [\{ v: 1, text: "I, Nephi, having been born of goodly parents, therefore I was taught somewhat in all the learning of my father." \}] \}\
+\};\
+\
+// --- API Helpers ---\
+const callGeminiChat = async (history, currentInput, context, perspective = "Standard") => \{\
+    const systemPrompt = `You are a study assistant for $\{context.reference\}. Verse: "$\{context.text\}". \
+    Perspective: $\{perspective\}.\
+    Analyze the verse primarily from this perspective/tradition, comparing it if necessary.\
+    Be conversational, concise, and insightful. Format with markdown (bold, list, italic).`;\
+    \
+    const contents = history.slice(1).map(msg => (\{ role: msg.role === 'user' ? 'user' : 'model', parts: [\{ text: typeof msg.content === 'string' ? msg.content : JSON.stringify(msg.content) \}] \}));\
+    contents.push(\{ role: 'user', parts: [\{ text: currentInput \}] \});\
+    try \{\
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=$\{apiKey\}`, \{\
+            method: 'POST', headers: \{ 'Content-Type': 'application/json' \},\
+            body: JSON.stringify(\{ contents, systemInstruction: \{ parts: [\{ text: systemPrompt \}] \} \})\
+        \});\
+        const data = await response.json();\
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || "Connection issue.";\
+    \} catch (error) \{ return "Connection error."; \}\
+\};\
+\
+const callGeminiExplain = async (book, chapter, verse) => \{\
+    const systemPrompt = `Explain $\{book\} $\{chapter\}:$\{verse\} simply for a non-religious person. Return ONLY the plain text explanation.`;\
+    try \{\
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=$\{apiKey\}`, \{\
+            method: 'POST', headers: \{ 'Content-Type': 'application/json' \},\
+            body: JSON.stringify(\{ contents: [\{ role: 'user', parts: [\{ text: "Explain simply." \}] \}], systemInstruction: \{ parts: [\{ text: systemPrompt \}] \} \})\
+        \});\
+        const data = await response.json();\
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || "Explanation unavailable.";\
+    \} catch (error) \{ return "Error connecting to explanation service."; \}\
+\};\
+\
+const callGeminiAcquire = async (bookName) => \{\
+    const systemPrompt = `Archive AI: Generate Ch 1 of "$\{bookName\}". JSON: \{ "verses": [ \{ "v": 1, "text": "..." \} ] \}. Summary if unknown.`;\
+    try \{\
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=$\{apiKey\}`, \{\
+            method: 'POST', headers: \{ 'Content-Type': 'application/json' \},\
+            body: JSON.stringify(\{ contents: [\{ role: 'user', parts: [\{ text: `Acquire $\{bookName\}` \}] \}], systemInstruction: \{ parts: [\{ text: systemPrompt \}] \}, generationConfig: \{ responseMimeType: "application/json" \} \})\
+        \});\
+        const data = await response.json();\
+        return JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text);\
+    \} catch (error) \{ return \{ verses: [\{ v: 1, text: "Error acquiring text." \}] \}; \}\
+\};\
+\
+const callGeminiSearch = async (query, availableBooks) => \{\
+    const systemPrompt = `Search AI. Books: $\{JSON.stringify(availableBooks)\}. Return JSON: \{ "type": "result" | "missing_book", "results": [ \{ "reference": "Book Chapter:Verse", "text": "...", "reason": "..." \} ], "bookTitle": "Name" \}.`;\
+    try \{\
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=$\{apiKey\}`, \{\
+            method: 'POST', headers: \{ 'Content-Type': 'application/json' \},\
+            body: JSON.stringify(\{ contents: [\{ role: 'user', parts: [\{ text: query \}] \}], systemInstruction: \{ parts: [\{ text: systemPrompt \}] \}, generationConfig: \{ responseMimeType: "application/json" \} \})\
+        \});\
+        const data = await response.json();\
+        return JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text);\
+    \} catch (error) \{ return \{ type: 'error' \}; \}\
+\};\
+\
+const callGeminiAnalyzeChapter = async (book, chapter, lens) => \{\
+    const systemPrompt = `Analyze $\{book\} Chapter $\{chapter\} entirely through the lens of $\{lens\}. Be insightful and concise. Return text.`;\
+    try \{\
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=$\{apiKey\}`, \{\
+            method: 'POST', headers: \{ 'Content-Type': 'application/json' \},\
+            body: JSON.stringify(\{ contents: [\{ role: 'user', parts: [\{ text: "Analyze chapter." \}] \}], systemInstruction: \{ parts: [\{ text: systemPrompt \}] \} \})\
+        \});\
+        const data = await response.json();\
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || "Analysis unavailable.";\
+    \} catch (error) \{ return "Error analyzing chapter."; \}\
+\};\
+\
+// --- Hooks ---\
+const useUserData = () => \{\
+    const [user, setUser] = useState(null);\
+    const [notes, setNotes] = useState(\{\});\
+    const [library, setLibrary] = useState(INITIAL_LIBRARY);\
+    const [subscription, setSubscription] = useState(\{ isPremium: true, activeBook: null \});\
+    const [lastRead, setLastRead] = useState(null);\
+    const [readChapters, setReadChapters] = useState(\{\});\
+    const [backlog, setBacklog] = useState([]);\
+    const [history, setHistory] = useState([]);\
+    const [profile, setProfile] = useState(\{ title: 'Seeker' \});\
+\
+    useEffect(() => \{\
+        const init = async () => \{ if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token); else await signInAnonymously(auth); \};\
+        init(); return onAuthStateChanged(auth, setUser);\
+    \}, []);\
+\
+    useEffect(() => \{\
+        if (!user) return;\
+        const notesUnsub = onSnapshot(collection(db, 'artifacts', appId, 'users', user.uid, 'notes'), (s) => \{ const d = \{\}; s.forEach(doc => d[doc.id] = doc.data()); setNotes(d); \});\
+        const libUnsub = onSnapshot(collection(db, 'artifacts', appId, 'users', user.uid, 'library'), (s) => \{\
+            const acquired = s.docs.map(d => d.id);\
+            setLibrary(prev => prev.map(b => acquired.includes(b.name) ? \{ ...b, available: true \} : b));\
+        \});\
+        const subUnsub = onSnapshot(doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'subscription'), (d) => \{ if (d.exists()) setSubscription(d.data()); else setDoc(d.ref, \{ isPremium: true, activeBook: null \}); \});\
+        const lastReadUnsub = onSnapshot(doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'lastRead'), (d) => \{ if (d.exists()) setLastRead(d.data()); \});\
+        const readUnsub = onSnapshot(collection(db, 'artifacts', appId, 'users', user.uid, 'readChapters'), (s) => \{ const r = \{\}; s.forEach(doc => r[doc.id] = true); setReadChapters(r); \});\
+        const backlogUnsub = onSnapshot(query(collection(db, 'artifacts', appId, 'users', user.uid, 'backlog'), orderBy('timestamp', 'desc')), (s) => \{ setBacklog(s.docs.map(d => (\{ id: d.id, ...d.data() \}))); \});\
+        const historyUnsub = onSnapshot(query(collection(db, 'artifacts', appId, 'users', user.uid, 'history'), orderBy('timestamp', 'desc'), limit(10)), (s) => \{ setHistory(s.docs.map(d => d.data())); \});\
+        const profileUnsub = onSnapshot(doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'profile'), (d) => \{ if (d.exists()) setProfile(d.data()); else setDoc(d.ref, \{ title: 'Seeker' \}); \});\
+\
+        return () => \{ notesUnsub(); libUnsub(); subUnsub(); lastReadUnsub(); readUnsub(); backlogUnsub(); historyUnsub(); profileUnsub(); \};\
+    \}, [user]);\
+\
+    const saveNote = async (verseId, text, book, chapter, verseNum) => \{ const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'notes', verseId); if (!text.trim()) await deleteDoc(ref); else await setDoc(ref, \{ text, book, chapter, verse: verseNum, updatedAt: serverTimestamp(), verseId \}); \};\
+    const acquireBook = async (bookName) => \{\
+        await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'library', bookName), \{ acquiredAt: serverTimestamp() \});\
+        // Refresh local library state\
+        setLibrary(prev => prev.map(b => b.name === bookName ? \{ ...b, available: true \} : b));\
+    \};\
+    const releaseBook = async (bookName) => \{\
+        await deleteDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'library', bookName));\
+        setLibrary(prev => prev.map(b => b.name === bookName ? \{ ...b, available: false \} : b));\
+    \};\
+    const togglePremium = async () => await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'subscription'), \{ ...subscription, isPremium: !subscription.isPremium \});\
+    const swapActiveBook = async (bookName) => await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'subscription'), \{ ...subscription, activeBook: bookName \});\
+    const updateLastRead = async (book, chapter) => \{ const ts = serverTimestamp(); await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'lastRead'), \{ book, chapter, timestamp: ts \}); await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'history', `$\{book\}_$\{chapter\}`), \{ book, chapter, timestamp: ts \}); \};\
+    const toggleChapterRead = async (book, chapter) => \{ const id = `$\{book\}_$\{chapter\}`; const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'readChapters', id); if (readChapters[id]) await deleteDoc(ref); else await setDoc(ref, \{ timestamp: serverTimestamp() \}); \};\
+    const addToBacklog = async (t) => \{ if (!user) return; await addDoc(collection(db, 'artifacts', appId, 'users', user.uid, 'backlog'), \{ title: t, timestamp: serverTimestamp() \}); \};\
+    const removeFromBacklog = async (id) => \{ if (!user) return; await deleteDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'backlog', id)); \};\
+    const updateTitle = async (t) => await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'profile'), \{ title: t \}, \{ merge: true \});\
+\
+    return \{ user, notes, library, subscription, lastRead, readChapters, backlog, history, profile, saveNote, acquireBook, releaseBook, togglePremium, swapActiveBook, updateLastRead, toggleChapterRead, addToBacklog, removeFromBacklog, updateTitle \};\
+\};\
+\
+const useBibleContent = (book, chapter, version) => \{\
+    const [data, setData] = useState(null);\
+    const [loading, setLoading] = useState(false);\
+    useEffect(() => \{\
+        let active = true;\
+        if (!book || !chapter) return;\
+        const fetchIt = async () => \{\
+            setLoading(true);\
+            if (LOCAL_TEXTS[book] && LOCAL_TEXTS[book][chapter]) \{\
+                if(active) \{\
+                    setData(LOCAL_TEXTS[book][chapter].map(v => (\{...v, book_name: book\})));\
+                    setLoading(false);\
+                \}\
+                return;\
+            \}\
+            try \{\
+                const targetBook = INITIAL_LIBRARY.find(b => b.name === book);\
+                if (!targetBook?.hasAlts) throw new Error("Local/AI Only");\
+                const isApocrypha = targetBook?.testament === "Apocrypha";\
+                const qVer = isApocrypha ? 'web' : version;\
+                const res = await fetch(`https://bible-api.com/$\{book\}+$\{chapter\}?translation=$\{qVer\}`);\
+                if (!res.ok) throw new Error();\
+                const json = await res.json();\
+                if(active) setData(json.verses.map(v => (\{ v: v.verse, text: v.text, book_name: json.reference \})));\
+            \} catch (e) \{ \
+                const aiData = await callGeminiAcquire(book);\
+                if(active && aiData.verses) setData(aiData.verses.map(v => (\{...v, book_name: book\})));\
+                else if (active) setData([\{ v: 1, text: "Unable to load chapter content." \}]);\
+            \} finally \{ if (active) setLoading(false); \}\
+        \};\
+        fetchIt();\
+        return () => \{ active = false; \};\
+    \}, [book, chapter, version]);\
+    return \{ data, loading \};\
+\};\
+\
+const useVerseFetch = (book, chapter, verse, version) => \{\
+    const [text, setText] = useState(null);\
+    const [loading, setLoading] = useState(false);\
+    useEffect(() => \{\
+        let active = true;\
+        const fetchText = async () => \{\
+            setLoading(true);\
+            if (version === 'simple') \{\
+                const simpleText = await callGeminiExplain(book, chapter, verse);\
+                if(active) \{ setText(simpleText); setLoading(false); \}\
+                return;\
+            \}\
+            if (LOCAL_TEXTS?.[book]?.[chapter]) \{\
+                const tablet = LOCAL_TEXTS[book][chapter];\
+                const line = tablet ? tablet.find(l => l.v === verse) : null;\
+                if(active) \{\
+                    setText(line ? line.text : "Text unavailable");\
+                    setLoading(false);\
+                \}\
+                return;\
+            \}\
+            try \{\
+                const targetBook = INITIAL_LIBRARY.find(b => b.name === book);\
+                const isApocrypha = targetBook?.testament === "Apocrypha";\
+                const queryVersion = isApocrypha ? 'web' : version;\
+                const response = await fetch(`https://bible-api.com/$\{book\}+$\{chapter\}:$\{verse\}?translation=$\{queryVersion\}`);\
+                const json = await response.json();\
+                if(active) setText(json.text);\
+            \} catch (e) \{\
+                if(active) setText("Text unavailable.");\
+            \} finally \{\
+                if(active) setLoading(false);\
+            \}\
+        \};\
+        if (book && chapter && verse && version) fetchText();\
+        return () => \{ active = false; \};\
+    \}, [book, chapter, verse, version]);\
+    return \{ text, loading \};\
+\};\
+\
+const useVerseCache = (book, chapter, verse) => \{\
+    const [cache, setCache] = useState(\{\});\
+    const [loading, setLoading] = useState(false);\
+    useEffect(() => \{\
+        let active = true;\
+        const targetBook = INITIAL_LIBRARY.find(b => b.name === book);\
+        if (!book || !chapter || !verse || !targetBook || !targetBook.hasAlts) return;\
+        const load = async () => \{\
+            setLoading(true); const c = \{\};\
+            // Filter out 'simple' version from API fetch list\
+            const apiVersions = VERSIONS.filter(v => v.id !== 'simple');\
+            await Promise.all(apiVersions.map(async (ver) => \{ try \{ const qVer = targetBook.testament === "Apocrypha" ? 'web' : ver.id; const res = await fetch(`https://bible-api.com/$\{book\}+$\{chapter\}:$\{verse\}?translation=$\{qVer\}`); const json = await res.json(); c[ver.id] = json.text; \} catch (e) \{ c[ver.id] = "Unavailable"; \} \}));\
+            if(active) \{ setCache(c); setLoading(false); \}\
+        \};\
+        load();\
+        return () => \{ active = false; \};\
+    \}, [book, chapter, verse]);\
+    return \{ cache, loading \};\
+\};\
+\
+// --- Components ---\
+const Navigation = (\{ view, onNavigate, currentBook, currentChapter, currentCollection, onChapterChange, isPremium, selectedVersion, onVersionChange, theme, onToggleTheme \}) => \{\
+    const isReading = view === 'read';\
+    const isSumerian = currentBook?.testament === 'Sumerian';\
+    const t = THEMES[theme];\
+    const [showMenu, setShowMenu] = useState(false);\
+\
+    return (\
+        <nav className=\{`h-14 $\{t.nav\} flex items-center justify-between px-3 sticky top-0 z-50 shadow-sm transition-colors duration-300`\}>\
+            \{/* Left Section */\}\
+            <div className="flex items-center gap-2 shrink-0">\
+                <button onClick=\{() => onNavigate('home')\} className=\{`p-2 -ml-2 rounded-full transition-colors $\{theme === 'dark' ? 'hover:bg-stone-800 text-stone-400' : 'hover:bg-stone-100 text-stone-600'\}`\}><Home size=\{20\} /></button>\
+                \{view !== 'home' && (\
+                    <button onClick=\{() => \{\
+                        if (isReading) onNavigate('chapters'); \
+                        else if (view === 'chapters') onNavigate('collection', \{ id: currentBook?.testament \});\
+                        else if (view === 'collection') onNavigate('shelf');\
+                        else onNavigate('home');\
+                    \}\} className=\{`p-2 rounded-full transition-colors $\{theme === 'dark' ? 'hover:bg-stone-800 text-stone-400' : 'hover:bg-stone-100 text-stone-600'\}`\}><ArrowLeft size=\{20\} /></button>\
+                )\}\
+            </div>\
+\
+            \{/* Center Section */\}\
+            <div className="flex-1 flex justify-center min-w-0 px-2">\
+                \{isReading ? (\
+                    <div className=\{`flex items-center gap-1 md:gap-3 rounded-full px-1 py-1 border $\{theme === 'dark' ? 'bg-stone-800 border-stone-700' : 'bg-stone-50 border-stone-100'\}`\}>\
+                        <button onClick=\{() => onChapterChange(currentChapter - 1)\} disabled=\{currentChapter <= 1\} className=\{`p-1.5 rounded-full disabled:opacity-30 transition-all $\{theme === 'dark' ? 'text-stone-300 hover:bg-stone-700' : 'text-stone-600 hover:bg-white'\}`\}><ChevronLeft size=\{16\} /></button>\
+                        <button onClick=\{() => onNavigate('chapters')\} className="flex flex-col items-center justify-center px-2 min-w-[80px]"><span className=\{`font-header font-bold text-sm truncate leading-none $\{t.text\}`\}>\{currentBook?.name\} \{isSumerian ? 'Tab' : 'Ch'\} \{currentChapter\}</span></button>\
+                        <button onClick=\{() => onChapterChange(currentChapter + 1)\} disabled=\{!currentBook || currentChapter >= currentBook.chapters\} className=\{`p-1.5 rounded-full disabled:opacity-30 transition-all $\{theme === 'dark' ? 'text-stone-300 hover:bg-stone-700' : 'text-stone-600 hover:bg-white'\}`\}><ChevronRight size=\{16\} /></button>\
+                    </div>\
+                ) : (\
+                    <h1 className=\{`font-header font-bold text-lg truncate flex items-center gap-2 $\{t.text\}`\}>\
+                        \{view === 'chapters' ? currentBook?.name : view === 'collection' ? currentCollection : view === 'shelf' ? "Library" : view === 'search' ? "Search" : view === 'settings' ? "Settings" : view === 'notes' ? "My Notes" : "Lumina"\}\
+                        \{isPremium && (view === 'home' || view === 'settings' || view === 'shelf') && <Crown size=\{14\} className="text-amber-500" fill="currentColor" />\}\
+                    </h1>\
+                )\}\
+            </div>\
+\
+            \{/* Right Section */\}\
+            <div className="flex items-center gap-1 shrink-0 justify-end">\
+                \{isReading && currentBook?.hasAlts && (\
+                    <select value=\{selectedVersion\} onChange=\{(e) => onVersionChange(e.target.value)\} className=\{`text-[10px] font-bold rounded-lg py-1.5 px-1 font-sans focus:outline-none focus:ring-1 mr-1 cursor-pointer w-14 $\{theme === 'dark' ? 'bg-stone-800 text-stone-300 border-stone-700' : 'bg-stone-100 text-stone-600 border-none'\}`\}>\
+                        \{VERSIONS.filter(v => v.id !== 'simple').map(v => <option key=\{v.id\} value=\{v.id\}>\{v.id.toUpperCase()\}</option>)\}\
+                    </select>\
+                )\}\
+                \
+                \{/* Desktop Menu */\}\
+                <div className="hidden md:flex items-center gap-1">\
+                    <button onClick=\{() => onNavigate('notes')\} className=\{`p-2 rounded-lg transition-colors $\{view === 'notes' ? (theme === 'dark' ? 'bg-stone-800 text-stone-200' : 'bg-stone-100 text-stone-900') : (theme === 'dark' ? 'text-stone-400 hover:text-stone-200' : 'text-stone-400 hover:text-stone-600')\}`\}><Bookmark size=\{20\} /></button>\
+                    <button onClick=\{() => onNavigate('search')\} className=\{`p-2 rounded-lg transition-colors $\{view === 'search' ? (theme === 'dark' ? 'bg-stone-800 text-stone-200' : 'bg-stone-100 text-stone-900') : (theme === 'dark' ? 'text-stone-400 hover:text-stone-200' : 'text-stone-400 hover:text-stone-600')\}`\}><Search size=\{20\} /></button>\
+                    <button onClick=\{onToggleTheme\} className=\{`p-2 rounded-lg transition-colors $\{theme === 'dark' ? 'text-stone-400 hover:text-stone-200' : 'text-stone-400 hover:text-stone-600'\}`\}>\{theme === 'light' ? <Sun size=\{20\} /> : theme === 'dark' ? <Moon size=\{20\} /> : <CloudRain size=\{20\} />\}</button>\
+                    <button onClick=\{() => onNavigate('settings')\} className=\{`p-2 rounded-lg transition-colors $\{view === 'settings' ? (theme === 'dark' ? 'bg-stone-800 text-stone-200' : 'bg-stone-100 text-stone-900') : (theme === 'dark' ? 'text-stone-400 hover:text-stone-200' : 'text-stone-400 hover:text-stone-600')\}`\}><Settings size=\{20\} /></button>\
+                </div>\
+\
+                \{/* Mobile Menu */\}\
+                <div className="md:hidden relative">\
+                    <button onClick=\{() => setShowMenu(!showMenu)\} className=\{`p-2 rounded-lg transition-colors $\{theme === 'dark' ? 'text-stone-400 hover:text-stone-200' : 'text-stone-600 hover:bg-stone-100'\}`\}>\
+                        <Menu size=\{20\} />\
+                    </button>\
+                    \{showMenu && (\
+                        <div className=\{`absolute right-0 top-12 w-48 shadow-xl rounded-xl border p-2 z-50 animate-fade-in $\{t.card\}`\}>\
+                            <button onClick=\{() => \{ onNavigate('notes'); setShowMenu(false); \}\} className=\{`flex items-center gap-3 w-full p-3 rounded-lg text-sm font-bold $\{theme === 'dark' ? 'hover:bg-stone-800' : 'hover:bg-stone-50'\}`\}><Bookmark size=\{16\} /> Notes</button>\
+                            <button onClick=\{() => \{ onNavigate('search'); setShowMenu(false); \}\} className=\{`flex items-center gap-3 w-full p-3 rounded-lg text-sm font-bold $\{theme === 'dark' ? 'hover:bg-stone-800' : 'hover:bg-stone-50'\}`\}><Search size=\{16\} /> Search</button>\
+                            <button onClick=\{() => \{ onToggleTheme(); setShowMenu(false); \}\} className=\{`flex items-center gap-3 w-full p-3 rounded-lg text-sm font-bold $\{theme === 'dark' ? 'hover:bg-stone-800' : 'hover:bg-stone-50'\}`\}>\{theme === 'light' ? <Sun size=\{16\} /> : theme === 'dark' ? <Moon size=\{16\} /> : <CloudRain size=\{16\} />\} Theme</button>\
+                            <button onClick=\{() => \{ onNavigate('settings'); setShowMenu(false); \}\} className=\{`flex items-center gap-3 w-full p-3 rounded-lg text-sm font-bold $\{theme === 'dark' ? 'hover:bg-stone-800' : 'hover:bg-stone-50'\}`\}><Settings size=\{16\} /> Settings</button>\
+                        </div>\
+                    )\}\
+                </div>\
+            </div>\
+        </nav>\
+    );\
+\};\
+\
+const SettingsView = (\{ backlog, onRemove, sub, onToggle, user, readCount, profile, onUpdateTitle, theme \}) => \{\
+    const t = THEMES[theme];\
+    return (\
+        <div className="p-6 max-w-3xl mx-auto animate-slide-in">\
+            <h2 className=\{`font-header text-2xl mb-6 $\{t.text\}`\}>Settings</h2>\
+            \
+            \{/* Help & Guide */\}\
+            <div className=\{`rounded-2xl border shadow-sm overflow-hidden mb-6 $\{t.card\}`\}>\
+                 <div className="p-6">\
+                    <div className="flex items-center gap-3 mb-4">\
+                        <div className=\{`w-10 h-10 rounded-full flex items-center justify-center $\{theme === 'light' ? 'bg-stone-100 text-stone-600' : 'bg-white/10 text-stone-400'\}`\}><HelpCircle size=\{20\} /></div>\
+                        <div><h3 className=\{`font-bold font-sans $\{t.text\}`\}>User Guide</h3><p className="text-xs text-stone-500">How to use Lumina</p></div>\
+                    </div>\
+                    <div className="space-y-4">\
+                        <div className="text-sm">\
+                             <h4 className="font-bold mb-1 opacity-80">Library & Bookshelf</h4>\
+                             <p className="text-stone-500 text-xs">Browse collections in the Library. Use the 'Plus' button on book cards to add them to your Bookshelf.</p>\
+                        </div>\
+                         <div className="text-sm">\
+                             <h4 className="font-bold mb-1 opacity-80">Reading & Analysis</h4>\
+                             <p className="text-stone-500 text-xs">Tap a verse to open the Study Tile. Use the 'Lens' dropdown (Premium) to analyze text from different religious perspectives.</p>\
+                        </div>\
+                        <div className="text-sm">\
+                             <h4 className="font-bold mb-1 opacity-80">Notes & Progress</h4>\
+                             <p className="text-stone-500 text-xs">Mark chapters as read to earn badges. Save notes on specific verses for later review.</p>\
+                        </div>\
+                    </div>\
+                </div>\
+            </div>\
+            \
+            \{/* Profile & Badges */\}\
+            <div className=\{`rounded-2xl border shadow-sm overflow-hidden mb-6 $\{t.card\}`\}>\
+                <div className="p-6">\
+                    <div className="flex justify-between items-start mb-4"><div><h3 className=\{`font-bold font-sans $\{t.text\}`\}>Profile</h3><p className="text-xs text-stone-500">Total Chapters Read: \{readCount\}</p></div><div className="flex items-center gap-2 px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-bold uppercase tracking-wider"><Award size=\{14\} /> \{profile.title\}</div></div>\
+                    <div className="mb-2 text-xs font-bold text-stone-400 uppercase tracking-wider">Unlocked Titles</div>\
+                    <div className="flex flex-wrap gap-2">\{BADGES.map(badge => \{ const unlocked = readCount >= badge.req; const isActive = profile.title === badge.title; return (<button key=\{badge.id\} disabled=\{!unlocked\} onClick=\{() => onUpdateTitle(badge.title)\} className=\{`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 border transition-all $\{isActive ? 'bg-amber-500 text-white border-amber-600' : unlocked ? (theme === 'light' ? 'bg-white text-stone-600 border-stone-200 hover:border-stone-400' : 'bg-white/5 text-stone-300 border-white/10 hover:border-white/20') : 'opacity-40 bg-transparent border-transparent text-stone-400 cursor-not-allowed'\}`\}><badge.icon size=\{14\} /> \{badge.title\}</button>); \})\}</div>\
+                </div>\
+            </div>\
+            \
+            \{/* Account & Sub */\}\
+            <div className=\{`rounded-2xl border shadow-sm overflow-hidden mb-6 $\{t.card\}`\}><div className="p-6 flex justify-between items-center"><div><div className="flex items-center gap-2 mb-1"><span className=\{`font-bold font-sans text-lg $\{t.text\}`\}>Subscription</span>\{sub.isPremium && <Crown size=\{16\} className="text-amber-500" fill="currentColor" />\}</div><p className="text-sm text-stone-500 font-sans">\{sub.isPremium ? "Premium (Unlimited)" : "Free (1 Active Book)"\}</p></div><button onClick=\{onToggle\} className=\{`px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wide $\{sub.isPremium ? (theme === 'light' ? 'bg-stone-100 text-stone-600' : 'bg-white/10 text-stone-300') : 'bg-amber-500 text-white'\}`\}>\{sub.isPremium ? "Downgrade" : "Upgrade"\}</button></div></div>\
+        </div>\
+    );\
+\};\
+\
+const HomeView = (\{ lastRead, onNavigate, theme, history \}) => \{\
+    const t = THEMES[theme];\
+    const renderHistoryItem = (item) => (\
+        <div key=\{`$\{item.book\}_$\{item.chapter\}`\} onClick=\{() => onNavigate('read', \{ book: item.book, chapter: item.chapter \})\} className=\{`flex-shrink-0 w-40 p-3 rounded-xl border shadow-sm mr-3 hover:shadow-md cursor-pointer transition-all $\{t.card\}`\}>\
+            <h4 className=\{`font-header font-bold text-sm truncate $\{t.text\}`\}>\{item.book\}</h4>\
+            <p className="text-xs text-stone-500 font-sans">\{item.book.includes("Gilgamesh") ? "Tablet" : "Ch"\} \{item.chapter\}</p>\
+            <div className=\{`mt-2 h-1 w-full rounded-full overflow-hidden $\{theme === 'light' ? 'bg-stone-100' : 'bg-white/10'\}`\}><div className="h-full bg-stone-400 w-2/3"></div></div>\
+        </div>\
+    );\
+\
+    return (\
+        <div className="p-6 max-w-lg mx-auto flex flex-col animate-slide-in">\
+            <div className="w-full text-center py-8"><h2 className=\{`font-header text-3xl mb-2 $\{t.text\}`\}>Welcome</h2><p className="font-serif text-stone-500 italic text-sm">"Thy word is a lamp unto my feet..."</p></div>\
+            \{lastRead && lastRead.book ? (\
+                <div className=\{`w-full rounded-2xl p-6 text-white shadow-xl mb-8 transform transition-all hover:scale-[1.02] cursor-pointer $\{theme === 'light' ? 'bg-stone-900' : 'bg-stone-800'\}`\} onClick=\{() => onNavigate('read', \{ book: lastRead.book, chapter: lastRead.chapter \})\}>\
+                    <div className="flex items-center gap-2 text-stone-400 text-xs font-bold uppercase tracking-wider mb-2"><History size=\{12\} /> Continue Reading</div>\
+                    <h3 className="font-header text-2xl font-bold mb-1">\{lastRead.book\}</h3>\
+                    <p className="font-sans text-stone-300">\{(lastRead.book === "Epic of Gilgamesh" || lastRead.book === "Book of Enoch") ? "Tablet/Chapter" : "Chapter"\} \{lastRead.chapter\}</p>\
+                </div>\
+            ) : (\
+                <div className=\{`w-full rounded-2xl p-8 text-center mb-8 border border-dashed cursor-pointer transition-colors $\{t.card\}`\} onClick=\{() => onNavigate('shelf')\}><BookOpen className="mx-auto text-stone-400 mb-2" size=\{32\} /><p className="font-sans text-stone-500 text-sm">Start Reading</p></div>\
+            )\}\
+            \{history.length > 0 && <div className="w-full mb-8"><h3 className="font-sans text-xs font-bold text-stone-400 uppercase tracking-wider mb-3 pl-1">Recently Viewed</h3><div className="flex overflow-x-auto pb-4 -mx-6 px-6 scrollbar-hide">\{history.map(item => renderHistoryItem(item))\}</div></div>\}\
+            <div className="w-full grid grid-cols-2 gap-4"><button onClick=\{() => onNavigate('shelf')\} className=\{`flex flex-col items-center justify-center border p-6 rounded-2xl shadow-sm transition-all gap-3 $\{t.card\} hover:border-stone-400`\}><Library size=\{32\} className="text-stone-500" /><span className=\{`font-sans font-bold $\{t.text\}`\}>Library</span></button><button onClick=\{() => onNavigate('notes')\} className=\{`flex flex-col items-center justify-center border p-6 rounded-2xl shadow-sm transition-all gap-3 $\{t.card\} hover:border-stone-400`\}><Bookmark size=\{32\} className="text-stone-500" /><span className=\{`font-sans font-bold $\{t.text\}`\}>Notes</span></button></div>\
+        </div>\
+    );\
+\};\
+\
+const ShelfView = (\{ onSelectCollection, theme, myBooks, onNavigate \}) => \{\
+    const t = THEMES[theme];\
+    return (\
+        <div className="p-4 max-w-2xl mx-auto animate-slide-in">\
+            \{myBooks && myBooks.length > 0 && (\
+                <div className="mb-8">\
+                    <h2 className=\{`font-header text-2xl mb-4 ml-1 $\{t.text\}`\}>My Bookshelf</h2>\
+                    <div className="flex overflow-x-auto gap-4 pb-4 scrollbar-hide">\
+                        \{myBooks.map((book) => (\
+                            <button key=\{book.name\} onClick=\{() => onNavigate('chapters', \{ book: book.name \})\} className=\{`flex-shrink-0 w-32 aspect-[3/4] rounded-xl border flex flex-col items-center justify-center text-center p-3 shadow-sm hover:shadow-md transition-all $\{t.card\}`\}>\
+                                <div className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center mb-2 font-header font-bold text-stone-400">\{book.name.charAt(0)\}</div>\
+                                <span className=\{`font-bold font-sans text-xs line-clamp-2 $\{t.text\}`\}>\{book.name\}</span>\
+                            </button>\
+                        ))\}\
+                    </div>\
+                </div>\
+            )\}\
+            <h2 className=\{`font-header text-2xl mb-4 ml-1 $\{t.text\}`\}>Collections</h2>\
+            <div className="flex flex-col gap-4">\
+                \{COLLECTIONS.map(c => (\
+                    <button key=\{c.id\} onClick=\{() => onSelectCollection(c.id)\} className=\{`$\{c.color\} $\{c.text\} w-full rounded-2xl p-6 md:p-8 flex items-center justify-between shadow-lg hover:shadow-xl transition-all transform hover:scale-[1.01] relative overflow-hidden group min-h-[140px]`\}>\
+                        <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-12 w-48 h-48 bg-white/5 rounded-full group-hover:scale-110 transition-transform duration-500"></div>\
+                        <div className="text-left z-10 relative"><span className="text-[10px] font-bold uppercase tracking-widest opacity-70 block mb-1">Collection</span><h3 className="font-header text-2xl md:text-3xl font-bold leading-tight">\{c.title\}</h3><p className="font-sans text-xs md:text-sm opacity-80 mt-1 max-w-[150px]">\{c.subtitle\}</p></div>\
+                        <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm shrink-0 ml-4 group-hover:bg-white/30 transition-colors z-10 relative"><ChevronRight size=\{20\} /></div>\
+                    </button>\
+                ))\}\
+            </div>\
+        </div>\
+    );\
+\};\
+\
+const CollectionView = (\{ collectionId, onSelectBook, isPremium, activeBook, onRequestAccess, theme, library, onToggleBook \}) => \{\
+    const t = THEMES[theme];\
+    const books = library.filter(b => b.testament === collectionId);\
+    const collectionInfo = COLLECTIONS.find(c => c.id === collectionId);\
+\
+    return (\
+        <div className="p-4 max-w-5xl mx-auto animate-slide-in"><div className=\{`mb-6 p-6 rounded-2xl border $\{t.card\}`\}><h2 className=\{`font-header text-2xl $\{t.text\}`\}>\{collectionInfo?.title\}</h2></div><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">\{books.map(b => (<button key=\{b.name\} onClick=\{() => onSelectBook(b)\} className=\{`group p-5 rounded-xl border transition-all text-left flex justify-between items-center relative overflow-hidden $\{t.card\} $\{!b.available ? 'opacity-60 grayscale' : 'shadow-sm hover:shadow-md'\}`\}><div className="flex items-center gap-4"><div className=\{`w-10 h-10 rounded-lg flex items-center justify-center font-header font-bold text-lg transition-colors $\{theme === 'light' ? 'bg-stone-100 text-stone-400' : 'bg-white/10 text-stone-400'\}`\}>\{!b.available ? <Cloud size=\{16\} /> : (!isPremium && activeBook !== b.name ? <Lock size=\{16\} /> : b.name.charAt(0))\}</div><div><span className=\{`font-header font-bold text-lg block $\{t.text\}`\}>\{b.name\}</span><span className="text-xs text-stone-400 font-sans">\{b.chapters\} Ch</span></div></div>\
+        \
+        \{/* Toggle Button */\}\
+        <div \
+            onClick=\{(e) => \{\
+                e.stopPropagation();\
+                onToggleBook(b);\
+            \}\}\
+            className=\{`absolute top-2 right-2 p-2 rounded-full z-20 transition-colors $\{b.available ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-stone-100 text-stone-400 hover:bg-stone-200'\}`\}\
+        >\
+            \{b.available ? <Check size=\{16\} /> : <Plus size=\{16\} />\}\
+        </div>\
+        \
+        \{!b.available && <div className="absolute inset-0 bg-white/10 backdrop-blur-[1px]" />\}</button>))\}</div></div>\
+    );\
+\};\
+\
+const ChapterView = (\{ currentBook, onSelectChapter, readChapters, onToggleRead, theme, onAnalyzeChapter \}) => \{\
+    const t = THEMES[theme];\
+    return (\
+        <div className="max-w-5xl mx-auto p-4 md:p-8 animate-slide-in">\
+            <div className=\{`mb-8 text-center py-6 rounded-2xl border $\{t.card\}`\}>\
+                <h2 className=\{`font-header text-3xl mb-2 $\{t.text\}`\}>\{currentBook.name\}</h2>\
+                <p className="text-xs font-sans text-stone-400 uppercase tracking-widest">Select a Chapter</p>\
+            </div>\
+            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3">\{Array.from(\{ length: currentBook.chapters \}, (_, i) => i + 1).map(n => \{\
+                const isRead = readChapters[`$\{currentBook.name\}_$\{n\}`];\
+                return (\
+                    <div key=\{n\} className="relative group">\
+                        <button onClick=\{() => onSelectChapter(n)\} className=\{`w-full aspect-square flex items-center justify-center border rounded-xl font-header font-bold text-lg transition-all shadow-sm hover:shadow-md $\{isRead ? (theme === 'light' ? 'bg-stone-100 border-stone-200 text-stone-400' : 'bg-white/5 border-white/10 text-stone-600') : t.card\}`\}>\{n\}</button>\
+                        <button onClick=\{(e) => \{ e.stopPropagation(); onToggleRead(currentBook.name, n); \}\} className=\{`absolute -top-1 -right-1 p-1 rounded-full shadow-sm border transition-colors $\{isRead ? 'bg-green-100 text-green-600 border-green-200' : (theme === 'light' ? 'bg-white text-stone-300 border-stone-200 hover:text-stone-500' : 'bg-stone-800 text-stone-500 border-stone-700')\}`\}>\{isRead ? <CheckCircle size=\{14\} fill="currentColor" /> : <Check size=\{12\} />\}</button>\
+                    </div>\
+                );\
+            \})\}</div>\
+            <div className="mt-12 text-center"><a href=\{currentBook.hasAlts ? `https://www.biblegateway.com/quicksearch/?quicksearch=$\{currentBook.name\}&version=KJV` : `https://sacred-texts.com/search.htm?q=$\{currentBook.name\}`\} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs text-stone-400 hover:text-amber-600 transition-colors px-4 py-2 rounded-full border border-stone-200 opacity-50 hover:opacity-100"><ExternalLink size=\{12\} /> Verify Source Content</a></div>\
+        </div>\
+    );\
+\};\
+\
+const ReaderView = (\{ currentBook, currentChapter, content, loading, onSelectVerse, notes, theme, ver, onChapterChange, onNavigate, readChapters, onToggleRead, onAnalyzeChapter \}) => \{\
+    const t = THEMES[theme];\
+    const isLast = currentChapter === currentBook.chapters;\
+    const isRead = readChapters[`$\{currentBook.name\}_$\{currentChapter\}`];\
+\
+    const handleNext = () => \{\
+        if (!isRead) onToggleRead(currentBook.name, currentChapter);\
+        if (isLast) onNavigate('chapters');\
+        else onChapterChange(currentChapter + 1);\
+    \};\
+\
+    const renderText = (text) => \{\
+        const parts = text.split(/(_.*?_)/g);\
+        return parts.map((part, i) => part.startsWith('_') && part.endsWith('_') ? <em key=\{i\} className="text-stone-500">\{part.slice(1, -1)\}</em> : part);\
+    \};\
+\
+    return (\
+        <div className="max-w-3xl mx-auto p-4 md:p-8 pb-32 animate-slide-in">\
+             <div className="mb-6 flex justify-end">\
+                <button \
+                    onClick=\{onAnalyzeChapter\}\
+                    className="flex items-center gap-2 px-4 py-2 bg-amber-100 text-amber-800 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-amber-200 transition-colors"\
+                >\
+                    <Eye size=\{14\} /> Analyze Chapter\
+                </button>\
+            </div>\
+            \{loading ? <div className="flex flex-col items-center justify-center py-12 text-stone-400 gap-3"><Loader2 className="animate-spin" size=\{24\} /></div> : <div className="space-y-1">\{content?.map((v) => (<div key=\{v.v\} onClick=\{() => onSelectVerse(v)\} className=\{`group relative p-4 -mx-4 rounded-xl cursor-pointer border border-transparent transition-all duration-200 select-none $\{theme === 'light' ? 'hover:bg-white hover:border-stone-100 hover:shadow-sm' : 'hover:bg-white/5 hover:border-white/10'\}`\}><div className="flex gap-4 items-baseline"><span className="text-xs font-sans font-bold text-stone-400 w-6 shrink-0 text-right">\{v.v\}</span><p className=\{`text-lg leading-loose font-serif $\{t.text\}`\}>\{renderText(v.text)\}</p></div></div>))\}</div>\}\
+            \
+            \{!loading && (\
+                <div className=\{`mt-12 pt-8 border-t $\{theme === 'light' ? 'border-stone-200' : 'border-stone-800'\} flex flex-col gap-6`\}>\
+                    <div className="flex items-center justify-between gap-4">\
+                        <button \
+                            onClick=\{() => onToggleRead(currentBook.name, currentChapter)\}\
+                            className=\{`flex-1 py-3 rounded-xl font-bold font-sans text-sm flex items-center justify-center gap-2 transition-colors $\{isRead ? 'bg-green-100 text-green-700' : (theme === 'light' ? 'bg-stone-100 text-stone-600 hover:bg-stone-200' : 'bg-stone-800 text-stone-400 hover:bg-stone-700')\}`\}\
+                        >\
+                            \{isRead ? <CheckCircle size=\{18\} /> : <Check size=\{18\} />\}\
+                            \{isRead ? "Marked Read" : "Mark Read"\}\
+                        </button>\
+                        \
+                        <button \
+                            onClick=\{handleNext\}\
+                            className=\{`flex-[2] py-3 rounded-xl font-bold font-sans text-sm flex items-center justify-center gap-2 shadow-lg transition-all $\{theme === 'light' ? 'bg-stone-900 text-white hover:bg-stone-800' : 'bg-stone-100 text-stone-900 hover:bg-white'\}`\}\
+                        >\
+                            \{isLast ? "Finish Book" : "Next Chapter"\}\
+                            <ChevronRight size=\{18\} />\
+                        </button>\
+                    </div>\
+\
+                    <div className="text-center opacity-50">\
+                        <a href=\{currentBook.hasAlts ? `https://www.biblegateway.com/passage/?search=$\{currentBook.name\}+$\{currentChapter\}&version=$\{ver.toUpperCase()\}` : `https://sacred-texts.com/search.htm?q=$\{currentBook.name\}`\} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs text-stone-400 hover:text-amber-600 transition-colors">\
+                            <ExternalLink size=\{12\} /> Verify Chapter Accuracy\
+                        </a>\
+                    </div>\
+                </div>\
+            )\}\
+        </div>\
+    );\
+\};\
+\
+// ... StudyModal, SwapModal, AcquireModal remain similar but ensure StudyModal includes the Lens fix ...\
+\
+const StudyModal = (\{ verse, book, chapter, onClose, savedNote, onSaveNote, initialVersion, onVersionChange, theme, isPremium \}) => \{\
+    const t = THEMES[theme];\
+    const [mode, setMode] = useState('chat');\
+    const [messages, setMessages] = useState([\{ role: 'system', content: `Studying $\{book\} $\{chapter\}:$\{verse.v\}.` \}]);\
+    const [chatInput, setChatInput] = useState('');\
+    const [noteInput, setNoteInput] = useState(savedNote?.text || '');\
+    const [isSaving, setIsSaving] = useState(false);\
+    const [isTyping, setIsTyping] = useState(false);\
+    const [isExpanded, setIsExpanded] = useState(true);\
+    const [selectedPerspective, setSelectedPerspective] = useState('Standard');\
+    \
+    const targetBook = INITIAL_LIBRARY.find(b => b.name === book);\
+    const hasAlts = targetBook?.hasAlts || false;\
+    \
+    const \{ cache, loading \} = useVerseCache(book, chapter, verse.v);\
+    const [activeVer, setActiveVer] = useState(initialVersion || 'kjv');\
+    const \{ text: fetchedText, loading: fetchLoading \} = useVerseFetch(book, chapter, verse.v, activeVer);\
+    \
+    const rawText = !hasAlts ? verse.text : (fetchedText || cache[activeVer] || verse.text);\
+    const text = typeof rawText === 'string' ? rawText : "Loading verse...";\
+    const msgsEnd = useRef(null);\
+\
+    const sourceUrl = hasAlts \
+        ? `https://www.biblegateway.com/passage/?search=$\{book\}+$\{chapter\}%3A$\{verse.v\}&version=$\{activeVer.toUpperCase()\}`\
+        : `https://sacred-texts.com/search.htm?q=$\{book\}`;\
+\
+    useEffect(() => \{ msgsEnd.current?.scrollIntoView(\{ behavior: "smooth" \}); \}, [messages, isTyping]);\
+\
+    useEffect(() => \{\
+        if (selectedPerspective !== 'Standard') \{\
+            const autoAnalyze = async () => \{\
+                setIsTyping(true);\
+                const query = `Analyze $\{book\} $\{chapter\}:$\{verse.v\} from a $\{selectedPerspective\} perspective.`;\
+                const reply = await callGeminiChat(messages, query, \{ reference: `$\{book\} $\{chapter\}:$\{verse.v\}`, text \}, selectedPerspective);\
+                setMessages(prev => [...prev, \{ role: 'user', content: query \}, \{ role: 'system', content: reply \}]);\
+                setIsTyping(false);\
+            \};\
+            autoAnalyze();\
+        \}\
+    \}, [selectedPerspective]);\
+\
+    const handleSend = async () => \{\
+        if (!chatInput.trim()) return;\
+        const msg = chatInput; setChatInput('');\
+        setMessages(p => [...p, \{ role: 'user', content: msg \}]);\
+        setIsTyping(true);\
+        const reply = await callGeminiChat([...messages, \{ role: 'user', content: msg \}], msg, \{ reference: `$\{book\} $\{chapter\}:$\{verse.v\}`, text \}, selectedPerspective);\
+        setIsTyping(false);\
+        setMessages(p => [...p, \{ role: 'system', content: reply \}]);\
+    \};\
+    \
+    const renderMessage = (content) => \{\
+        const cleanContent = typeof content === 'string' ? content : JSON.stringify(content);\
+        return cleanContent.split('\\n').map((line, i) => \{\
+            if (line.startsWith('- ') || line.startsWith('* ')) return <li key=\{i\} className="ml-4 list-disc text-sm">\{line.substring(2)\}</li>;\
+            if (line.trim().startsWith('### ')) return <h4 key=\{i\} className="font-bold text-sm mt-2 mb-1">\{line.substring(4)\}</h4>;\
+            return <p key=\{i\} className="mb-2 last:mb-0 text-sm leading-relaxed" dangerouslySetInnerHTML=\{\{ __html: line.replace(/\\*\\*(.*?)\\*\\*/g, '<strong>$1</strong>').replace(/_(.*?)_/g, '<em>$1</em>') \}\} />;\
+        \});\
+    \};\
+\
+    return (\
+        <div className="fixed inset-0 z-50 flex justify-end bg-stone-900/40 backdrop-blur-sm">\
+            <div className=\{`w-full md:w-[600px] h-full shadow-2xl flex flex-col animate-slide-in $\{theme === 'light' ? 'bg-white' : 'bg-stone-900'\}`\}>\
+                \{/* Header */\}\
+                <div className=\{`h-14 border-b flex items-center justify-between px-4 shrink-0 z-10 $\{theme === 'light' ? 'bg-white border-stone-100' : 'bg-stone-900 border-stone-800'\}`\}>\
+                    <button onClick=\{() => setIsExpanded(!isExpanded)\} className=\{`flex items-center gap-2 py-1 px-2 rounded-lg transition-colors group $\{theme === 'light' ? 'hover:bg-stone-50' : 'hover:bg-white/5'\}`\}>\
+                        <span className="text-xs font-bold font-sans text-stone-400 uppercase tracking-wider group-hover:text-stone-500 transition-colors">\{book\} \{chapter\}:\{verse.v\}</span>\
+                        \{isExpanded ? <ChevronUp size=\{14\} className="text-stone-400" /> : <ChevronDown size=\{14\} className="text-stone-400" />\}\
+                    </button>\
+                    <button onClick=\{onClose\} className="p-2 rounded-full text-stone-400 hover:text-stone-500"><X size=\{20\} /></button>\
+                </div>\
+                \
+                <div className=\{`flex-1 overflow-hidden flex flex-col $\{theme === 'light' ? 'bg-stone-50' : 'bg-black/20'\}`\}>\
+                    \{/* Verse Section */\}\
+                    <div className=\{`border-b shrink-0 transition-all duration-300 ease-in-out overflow-hidden $\{isExpanded ? 'max-h-[60vh] opacity-100' : 'max-h-0 opacity-0 border-b-0'\} $\{theme === 'light' ? 'bg-white border-stone-200' : 'bg-stone-900 border-stone-800'\}`\}>\
+                        <div className="p-6">\
+                            <p className=\{`font-serif text-xl leading-relaxed min-h-[60px] mb-6 $\{t.text\}`\}>\{fetchLoading && hasAlts ? "Loading..." : text\}</p>\
+                            \
+                            \{hasAlts && <div className="flex flex-wrap gap-2">\{VERSIONS.map(v => (<button key=\{v.id\} onClick=\{() => \{ setActiveVer(v.id); onVersionChange(v.id); \}\} className=\{`px-3 py-1.5 rounded-full text-[10px] font-bold font-sans uppercase tracking-wide transition-all border $\{activeVer === v.id ? (theme === 'light' ? 'bg-stone-800 text-white border-stone-800' : 'bg-white text-stone-900 border-white') : (theme === 'light' ? 'bg-white text-stone-500 border-stone-200 hover:border-stone-400' : 'bg-white/5 text-stone-400 border-white/10 hover:border-white/20')\}`\}>\{v.name\}</button>))\}</div>\}\
+                            <a href=\{sourceUrl\} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[10px] text-stone-400 mt-4 hover:text-amber-500 transition-colors"><ExternalLink size=\{10\} /> Verify Source</a>\
+                        </div>\
+                    </div>\
+\
+                    \{/* Chat Header / Persistent Lens */\}\
+                    <div className=\{`flex flex-col border-b shrink-0 $\{theme === 'light' ? 'bg-white border-stone-200' : 'bg-stone-900 border-stone-800'\}`\}>\
+                         <div className="flex">\
+                            \{['Chat', 'Notes'].map(tab => (\
+                                <button key=\{tab\} onClick=\{() => setMode(tab.toLowerCase())\} className=\{`flex-1 py-3 text-sm font-sans font-medium border-b-2 transition-colors $\{mode === tab.toLowerCase() ? (theme === 'light' ? 'border-stone-800 text-stone-900 bg-stone-50' : 'border-stone-200 text-stone-200 bg-white/5') : 'border-transparent text-stone-400'\}`\}>\{tab\}</button>\
+                            ))\}\
+                        </div>\
+                        \{mode === 'chat' && isPremium && (\
+                            <div className=\{`px-4 py-2 border-t flex items-center justify-between $\{theme === 'light' ? 'bg-stone-50 border-stone-100' : 'bg-black/20 border-white/5'\}`\}>\
+                                <span className="text-[10px] font-bold uppercase text-stone-400 tracking-wider flex items-center gap-1"><Eye size=\{12\} /> Lens</span>\
+                                <select \
+                                    value=\{selectedPerspective\} \
+                                    onChange=\{(e) => setSelectedPerspective(e.target.value)\}\
+                                    className=\{`text-xs font-bold rounded-lg py-1 px-2 font-sans focus:outline-none focus:ring-1 cursor-pointer $\{theme === 'light' ? 'bg-white border border-stone-200 text-stone-600' : 'bg-stone-800 border-stone-700 text-stone-300'\}`\}\
+                                >\
+                                    \{PERSPECTIVES.map(p => <option key=\{p.id\} value=\{p.id\}>\{p.name\}</option>)\}\
+                                </select>\
+                            </div>\
+                        )\}\
+                    </div>\
+\
+                    <div className="flex-1 overflow-hidden relative">\
+                        \{mode === 'chat' ? (\
+                            <div className="absolute inset-0 flex flex-col">\
+                                <div className="flex-1 overflow-y-auto p-4 space-y-4">\
+                                    \{messages.map((m, i) => (\
+                                        <div key=\{i\} className=\{`flex $\{m.role === 'user' ? 'justify-end' : 'justify-start'\}`\}>\
+                                            <div className=\{`max-w-[85%] p-3 rounded-2xl text-sm leading-relaxed shadow-sm $\{m.role === 'user' ? (theme === 'light' ? 'bg-stone-800 text-white rounded-br-none' : 'bg-stone-700 text-white rounded-br-none') : (theme === 'light' ? 'bg-white text-stone-800 border border-stone-100 rounded-bl-none' : 'bg-stone-800 text-stone-300 border border-stone-700 rounded-bl-none')\}`\}>\
+                                                \{renderMessage(m.content)\}\
+                                            </div>\
+                                        </div>\
+                                    ))\}\
+                                    \{isTyping && <div className="p-3 text-xs text-stone-400 animate-pulse">Gemini is thinking...</div>\}\
+                                    <div ref=\{msgsEnd\} />\
+                                </div>\
+                                <div className=\{`p-4 border-t relative $\{theme === 'light' ? 'bg-white border-stone-200' : 'bg-stone-900 border-stone-800'\}`\}>\
+                                    <input type="text" value=\{chatInput\} onChange=\{(e) => setChatInput(e.target.value)\} onFocus=\{() => setIsExpanded(false)\} onKeyDown=\{(e) => e.key === 'Enter' && handleSend()\} placeholder=\{`Ask about $\{selectedPerspective !== 'Standard' ? selectedPerspective : 'this'\}...`\} className=\{`w-full border-none rounded-xl py-3 pl-4 pr-12 focus:outline-none focus:ring-2 focus:ring-stone-500 font-sans text-base $\{theme === 'light' ? 'bg-stone-100 text-stone-800' : 'bg-stone-800 text-stone-200'\}`\} />\
+                                    <button onClick=\{handleSend\} className="absolute right-6 top-5 text-stone-400 hover:text-stone-500"><Send size=\{18\} /></button>\
+                                </div>\
+                            </div>\
+                        ) : (\
+                            <div className="absolute inset-0 flex flex-col p-4">\
+                                <textarea value=\{noteInput\} onChange=\{(e) => setNoteInput(e.target.value)\} onFocus=\{() => setIsExpanded(false)\} placeholder="Notes..." className=\{`flex-1 w-full border rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-yellow-500/50 font-serif resize-none text-lg leading-relaxed mb-4 $\{theme === 'light' ? 'bg-yellow-50/50 border-yellow-100 text-stone-800' : 'bg-yellow-900/10 border-yellow-900/20 text-stone-300'\}`\} />\
+                                <button onClick=\{async () => \{ setIsSaving(true); await onSaveNote(noteInput); setTimeout(() => setIsSaving(false), 500); \}\} disabled=\{isSaving\} className=\{`w-full py-3 rounded-xl font-sans font-bold text-sm transition-colors $\{theme === 'light' ? 'bg-stone-800 text-white hover:bg-stone-700' : 'bg-stone-100 text-stone-900 hover:bg-white'\}`\}>\{isSaving ? "Saving..." : "Save Note"\}</button>\
+                            </div>\
+                        )\}\
+                    </div>\
+                </div>\
+            </div>\
+        </div>\
+    );\
+\};\
+\
+// --- Modals for Chapter Analysis (New) ---\
+const AnalyzeChapterModal = (\{ book, chapter, onClose, theme \}) => \{\
+    const [lens, setLens] = useState('Standard');\
+    const [analysis, setAnalysis] = useState(null);\
+    const [loading, setLoading] = useState(false);\
+    const t = THEMES[theme];\
+\
+    const handleAnalyze = async () => \{\
+        setLoading(true);\
+        const systemPrompt = `Analyze $\{book.name\} Chapter $\{chapter\} entirely through the lens of $\{lens\}. \
+        Provide a structured summary:\
+        1. Key Themes from this perspective.\
+        2. Controversial or Notable Points.\
+        3. A concluding thought on how this lens shifts the interpretation.\
+        Format with markdown headers and bullets.`;\
+        \
+        try \{\
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=$\{apiKey\}`, \{\
+                method: 'POST', headers: \{ 'Content-Type': 'application/json' \},\
+                body: JSON.stringify(\{ contents: [\{ role: 'user', parts: [\{ text: "Analyze" \}] \}], systemInstruction: \{ parts: [\{ text: systemPrompt \}] \} \})\
+            \});\
+            const data = await response.json();\
+            setAnalysis(data.candidates?.[0]?.content?.parts?.[0]?.text);\
+        \} catch (e) \{ setAnalysis("Analysis failed."); \}\
+        setLoading(false);\
+    \};\
+\
+    const renderText = (content) => content.split('\\n').map((line, i) => \{\
+        if (line.startsWith('- ') || line.startsWith('* ')) return <li key=\{i\} className="ml-4 list-disc text-sm">\{line.substring(2)\}</li>;\
+        if (line.trim().startsWith('### ')) return <h4 key=\{i\} className="font-bold text-md mt-3 mb-1">\{line.substring(4)\}</h4>;\
+        return <p key=\{i\} className="mb-2 last:mb-0 text-sm leading-relaxed" dangerouslySetInnerHTML=\{\{ __html: line.replace(/\\*\\*(.*?)\\*\\*/g, '<strong>$1</strong>') \}\} />;\
+    \});\
+\
+    return (\
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 backdrop-blur-sm p-4 animate-fade-in">\
+            <div className=\{`rounded-2xl shadow-xl max-w-lg w-full max-h-[80vh] flex flex-col $\{t.card\} bg-white`\}> \{/* Force white bg for modal base for now to ensure visibility in dark mode context logic needs refinement if fully custom */\}\
+               <div className=\{`p-6 border-b $\{theme === 'light' ? 'bg-white border-stone-100' : 'bg-stone-900 border-stone-800'\}`\}>\
+                   <div className="flex justify-between items-center mb-4">\
+                       <h3 className=\{`font-header text-xl $\{t.text\}`\}>Analyze Chapter</h3>\
+                       <button onClick=\{onClose\}><X size=\{20\} className="text-stone-400" /></button>\
+                   </div>\
+                   <div className="flex gap-2">\
+                       <select value=\{lens\} onChange=\{(e) => setLens(e.target.value)\} className=\{`flex-1 p-2 rounded-lg text-sm font-bold border $\{theme === 'light' ? 'bg-stone-50 border-stone-200' : 'bg-stone-800 border-stone-700 text-white'\}`\}>\
+                           \{PERSPECTIVES.map(p => <option key=\{p.id\} value=\{p.id\}>\{p.name\}</option>)\}\
+                       </select>\
+                       <button onClick=\{handleAnalyze\} disabled=\{loading\} className="bg-amber-500 text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-amber-600 transition-colors">\
+                           \{loading ? <Loader2 className="animate-spin" /> : "Go"\}\
+                       </button>\
+                   </div>\
+               </div>\
+               <div className=\{`flex-1 overflow-y-auto p-6 $\{theme === 'light' ? 'bg-stone-50' : 'bg-stone-950'\}`\}>\
+                   \{analysis ? <div className=\{t.text\}>\{renderText(analysis)\}</div> : <div className="text-center opacity-40 mt-10"><Sparkles size=\{48\} className="mx-auto mb-2"/>Select a lens to analyze \{book.name\} \{chapter\}.</div>\}\
+               </div>\
+            </div>\
+        </div>\
+    );\
+\};\
+\
+// --- Main App ---\
+export default function App() \{\
+    const [view, setView] = useState('home');\
+    const [currCol, setCurrCol] = useState(null);\
+    const [currBook, setCurrBook] = useState(null);\
+    const [currChap, setCurrChap] = useState(null);\
+    const [selVerse, setSelVerse] = useState(null);\
+    const [showAnalyze, setShowAnalyze] = useState(false); // New state for chapter analysis\
+    const [ver, setVer] = useState('kjv');\
+    const [showSwap, setShowSwap] = useState(false);\
+    const [showAcquire, setShowAcquire] = useState(false);\
+    const [pending, setPending] = useState(null);\
+    const [theme, setTheme] = useState('light');\
+\
+    const \{ user, notes, library, lastRead, subscription, readChapters, backlog, history, profile, saveNote, acquireBook, releaseBook, togglePremium, swapActiveBook, toggleChapterRead, addToBacklog, removeFromBacklog, updateTitle \} = useUserData();\
+    const \{ data: content, loading \} = useBibleContent(currBook?.name, currChap, ver);\
+    const t = THEMES[theme];\
+\
+    const nav = (v, p = \{\}) => \{\
+        setSelVerse(null); setShowAnalyze(false);\
+        if (v === 'home' || v === 'shelf') \{ setCurrCol(null); setCurrBook(null); setCurrChap(null); \}\
+        if (v === 'read' && p.book && p.chapter) \{\
+            const b = library.find(bk => bk.name === p.book);\
+            if (b) \{ setCurrBook(b); setCurrChap(p.chapter); updateLastRead(b.name, p.chapter); \}\
+        \} else if (v === 'collection' && p.id) setCurrCol(p.id);\
+        setView(v);\
+    \};\
+\
+    const handleBookClick = (book) => \{\
+        if (!book.available) \{ setPending(book); setShowAcquire(true); return; \}\
+        if (subscription.isPremium || subscription.activeBook === book.name) \{ setCurrBook(book); setView('chapters'); \}\
+        else \{ setPending(book); setShowSwap(true); \}\
+    \};\
+    \
+    const handleBookToggle = (book) => \{\
+        if (book.available) \{ releaseBook(book.name); \} else \{ setPending(book); setShowAcquire(true); \}\
+    \};\
+\
+    const toggleTheme = () => setTheme(prev => prev === 'light' ? 'dark' : prev === 'dark' ? 'grey' : 'light');\
+\
+    const handleSelectChapter = (c) => \{\
+        setCurrChap(c);\
+        updateLastRead(currBook.name, c);\
+        setView('read');\
+        window.scrollTo(\{ top: 0, behavior: 'smooth' \});\
+    \};\
+\
+    return (\
+        <div className=\{`min-h-screen $\{t.bg\} $\{t.text\} font-serif transition-colors duration-300`\}>\
+            <style>\{`@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap'); .font-header \{ font-family: 'Cinzel', serif; \} .font-sans \{ font-family: 'Inter', sans-serif; \} .font-serif \{ font-family: 'Lora', serif; \} ::-webkit-scrollbar \{ width: 6px; \} ::-webkit-scrollbar-track \{ background: transparent; \} ::-webkit-scrollbar-thumb \{ background: #d6cfc7; border-radius: 3px; \} .animate-slide-in \{ animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); \} @keyframes slideIn \{ from \{ transform: translateX(20px); opacity: 0; \} to \{ transform: translateX(0); opacity: 1; \} \}`\}</style>\
+\
+            <Navigation \
+                view=\{view\} \
+                onNavigate=\{nav\}\
+                currentBook=\{currBook\}\
+                currentChapter=\{currChap\}\
+                currentCollection=\{currCol\}\
+                onChapterChange=\{handleSelectChapter\}\
+                isPremium=\{subscription.isPremium\}\
+                selectedVersion=\{ver\}\
+                onVersionChange=\{setVer\}\
+                theme=\{theme\}\
+                onToggleTheme=\{toggleTheme\}\
+            />\
+            \
+            <main className="min-h-[calc(100vh-56px)]">\
+                \{view === 'home' && <HomeView lastRead=\{lastRead\} onNavigate=\{nav\} theme=\{theme\} history=\{history\} />\}\
+                \{view === 'shelf' && <ShelfView onSelectCollection=\{(id) => nav('collection', \{ id \})\} theme=\{theme\} myBooks=\{library.filter(b => b.available)\} onNavigate=\{nav\} />\}\
+                \{view === 'collection' && currCol && <CollectionView collectionId=\{currCol\} onSelectBook=\{handleBookClick\} onToggleBook=\{handleBookToggle\} isPremium=\{subscription.isPremium\} activeBook=\{subscription.activeBook\} onRequestAccess=\{(b) => \{ setPending(b); setShowSwap(true); \}\} theme=\{theme\} library=\{library\} />\}\
+                \{view === 'chapters' && currBook && <ChapterView currentBook=\{currBook\} onSelectChapter=\{handleSelectChapter\} readChapters=\{readChapters\} onToggleRead=\{toggleChapterRead\} theme=\{theme\} />\}\
+                \{view === 'read' && currBook && currChap && <ReaderView currentBook=\{currBook\} currentChapter=\{currChap\} content=\{content\} loading=\{loading\} onSelectVerse=\{setSelVerse\} notes=\{notes\} theme=\{theme\} ver=\{ver\} onChapterChange=\{handleSelectChapter\} onNavigate=\{nav\} readChapters=\{readChapters\} onToggleRead=\{toggleChapterRead\} onAnalyzeChapter=\{() => setShowAnalyze(true)\} />\}\
+                \{view === 'notes' && <div className="max-w-3xl mx-auto p-4 md:p-8 min-h-[60vh] animate-slide-in"><h2 className=\{`font-header text-2xl mb-6 $\{t.text\}`\}>My Notes</h2>\{Object.keys(notes).length === 0 ? <div className=\{`text-center py-20 rounded-2xl border border-dashed $\{t.card\}`\}><Bookmark className="mx-auto mb-4 text-stone-300" size=\{48\} /><p className="font-sans text-stone-400">No notes yet.</p></div> : <div className="grid gap-4">\{Object.entries(notes).map(([id, n]) => (<div key=\{id\} onClick=\{() => nav('read', \{ book: n.book, chapter: n.chapter \})\} className=\{`p-6 rounded-xl border shadow-sm hover:shadow-md transition-all cursor-pointer group $\{t.card\}`\}><h4 className=\{`font-header font-bold text-lg mb-2 $\{t.text\}`\}>\{n.book\} \{n.chapter\}:\{n.verse\}</h4><p className="font-serif text-stone-600 line-clamp-3">\{n.text\}</p></div>))\}</div>\}</div>\}\
+                \{view === 'settings' && <SettingsView backlog=\{backlog\} onRemove=\{removeFromBacklog\} sub=\{subscription\} onToggle=\{togglePremium\} user=\{user\} readCount=\{Object.keys(readChapters).length\} profile=\{profile\} onUpdateTitle=\{updateTitle\} theme=\{theme\} />\}\
+                \{view === 'search' && <SearchView onNavigate=\{nav\} onAddToBacklog=\{addToBacklog\} />\}\
+            </main>\
+\
+            \{selVerse && currBook && <StudyModal verse=\{selVerse\} book=\{currBook.name\} chapter=\{currChap\} onClose=\{() => setSelVerse(null)\} savedNote=\{notes[`$\{currBook.name\} $\{currChap\}:$\{selVerse.v\}`]\} onSaveNote=\{async (txt) => await saveNote(`$\{currBook.name\} $\{currChap\}:$\{selVerse.v\}`, txt, currBook.name, currChap, selVerse.v)\} initialVersion=\{ver\} onVersionChange=\{setVer\} theme=\{theme\} isPremium=\{subscription.isPremium\} />\}\
+            \{showSwap && <SwapModal onClose=\{() => setShowSwap(false)\} onConfirm=\{async () => \{ await swapActiveBook(pending.name); setCurrBook(pending); setView('chapters'); setShowSwap(false); \}\} newBook=\{pending\} currentBook=\{subscription.activeBook\} />\}\
+            \{showAcquire && <AcquireModal book=\{pending\} onClose=\{() => setShowAcquire(false)\} onAcquire=\{acquireBook\} />\}\
+            \{showAnalyze && currBook && <AnalyzeChapterModal book=\{currBook\} chapter=\{currChap\} onClose=\{() => setShowAnalyze(false)\} theme=\{theme\} />\}\
+        </div>\
+    );\
+\}}

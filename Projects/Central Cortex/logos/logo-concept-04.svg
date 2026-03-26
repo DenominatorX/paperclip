@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 140" width="480" height="140">
+  <defs>
+    <style>
+      .bg4 { fill: #0a0a0a; }
+      .orbit { fill: none; stroke: #d4af37; stroke-linecap: round; }
+      .planet { fill: #d4af37; }
+      .planet-ring { fill: none; stroke: #d4af37; stroke-width: 0.8; }
+      .wordmark4 { fill: #e8e0d0; font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 600; letter-spacing: 0.04em; }
+      .sub4 { fill: #d4af37; font-family: 'Cormorant Garamond', Garamond, Georgia, serif; font-size: 10px; font-weight: 300; letter-spacing: 0.35em; text-transform: uppercase; }
+    </style>
+    <filter id="glow4">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect class="bg4" width="480" height="140"/>
+
+  <!-- ── ORBITAL SYSTEM DIAGRAM ── -->
+  <!-- Outermost orbit ellipse -->
+  <ellipse cx="70" cy="70" rx="55" ry="30" class="orbit" stroke-width="0.5" opacity="0.2"/>
+  <!-- Tilted orbit -->
+  <ellipse cx="70" cy="70" rx="46" ry="46" class="orbit" stroke-width="0.5" opacity="0.15" transform="rotate(35 70 70)"/>
+
+  <!-- Main orbital rings -->
+  <ellipse cx="70" cy="70" rx="48" ry="22" class="orbit" stroke-width="0.8" opacity="0.35"/>
+  <ellipse cx="70" cy="70" rx="34" ry="34" class="orbit" stroke-width="0.7" opacity="0.25" transform="rotate(-25 70 70)"/>
+  <ellipse cx="70" cy="70" rx="22" ry="10" class="orbit" stroke-width="1" opacity="0.5"/>
+
+  <!-- Orbital bodies -->
+  <circle class="planet" cx="118" cy="70" r="4" opacity="0.7" filter="url(#glow4)"/>
+  <circle class="planet" cx="22" cy="70" r="3" opacity="0.5"/>
+
+  <!-- Angled orbit planets -->
+  <circle class="planet" cx="96" cy="40" r="3.5" opacity="0.65" filter="url(#glow4)"/>
+  <circle class="planet" cx="44" cy="100" r="3" opacity="0.5"/>
+
+  <!-- Inner orbit planet -->
+  <circle class="planet" cx="92" cy="70" r="3" opacity="0.6"/>
+
+  <!-- Central star/sun -->
+  <circle class="planet" cx="70" cy="70" r="8" filter="url(#glow4)"/>
+  <circle cx="70" cy="70" r="14" fill="none" stroke="#d4af37" stroke-width="1" opacity="0.3"/>
+  <circle cx="70" cy="70" r="19" fill="none" stroke="#d4af37" stroke-width="0.5" opacity="0.15"/>
+
+  <!-- Tick marks on outer orbit -->
+  <line x1="70" y1="40" x2="70" y2="43" stroke="#d4af37" stroke-width="0.8" opacity="0.5"/>
+  <line x1="70" y1="97" x2="70" y2="100" stroke="#d4af37" stroke-width="0.8" opacity="0.5"/>
+  <line x1="15" y1="70" x2="18" y2="70" stroke="#d4af37" stroke-width="0.8" opacity="0.5"/>
+  <line x1="122" y1="70" x2="125" y2="70" stroke="#d4af37" stroke-width="0.8" opacity="0.5"/>
+
+  <!-- ── WORDMARK ── -->
+  <text class="wordmark4" x="158" y="80">Central Cortex</text>
+  <text class="sub4" x="159" y="102">Intelligence Platform</text>
+  <line x1="158" y1="90" x2="390" y2="90" stroke="#d4af37" stroke-width="0.5" opacity="0.4"/>
+</svg>

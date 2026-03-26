@@ -1,4 +1,4 @@
-import { handleRegister, handleLogin, handleMe, handleLogout, handleChangePassword } from './auth.js'
+import { handleRegister, handleLogin, handleMe, handleLogout, handleChangePassword, handleMagicLinkRequest, handleMagicLinkVerify } from './auth.js'
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -35,6 +35,10 @@ export default {
         response = await handleLogout(request, env)
       } else if (path === '/api/auth/change-password' && request.method === 'POST') {
         response = await handleChangePassword(request, env)
+      } else if (path === '/api/auth/magic-link' && request.method === 'POST') {
+        response = await handleMagicLinkRequest(request, env)
+      } else if (path === '/api/auth/magic-link/verify' && request.method === 'GET') {
+        response = await handleMagicLinkVerify(request, env)
       } else if (path === '/api/health') {
         response = new Response(JSON.stringify({ ok: true }), {
           headers: { 'Content-Type': 'application/json' },

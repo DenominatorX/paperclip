@@ -88,7 +88,6 @@ describe('GeminiProvider', () => {
     });
 
     // Replace the mock for this test
-    const originalMock = (provider as any).genAI.getGenerativeModel().startChat;
     (provider as any).genAI.getGenerativeModel().startChat = vi.fn().mockReturnValue({
       sendMessage: vi.fn(),
       sendMessageStream: sendMessageStreamMockWithTools,

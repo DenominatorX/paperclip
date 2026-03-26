@@ -51,12 +51,12 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-[#2d2d2d] w-[420px] max-h-[calc(100vh-2rem)] rounded-lg shadow-xl border border-[#444] flex flex-col">
+      <div className="bg-aim-bg-secondary w-[420px] max-h-[calc(100vh-2rem)] rounded-[--radius-lg] shadow-xl border border-aim-border flex flex-col">
 
         {/* Fixed header */}
-        <div className="p-4 border-b border-[#444] flex justify-between items-center flex-shrink-0">
-          <h2 className="font-bold text-[#e0e0e0]">Settings</h2>
-          <button onClick={onClose} className="hover:bg-[#444] p-1 rounded text-[#888] hover:text-[#e0e0e0] transition-colors">
+        <div className="p-4 border-b border-aim-border flex justify-between items-center flex-shrink-0">
+          <h2 className="font-bold text-aim-text-primary">Settings</h2>
+          <button onClick={onClose} className="hover:bg-aim-bg-surface p-1 rounded-[--radius-sm] text-aim-text-muted hover:text-aim-text-primary transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -66,22 +66,22 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
 
           {/* ── Your Profile ── */}
           <section>
-            <p className="text-[11px] font-semibold text-[#888] mb-3 uppercase tracking-wider">Your Profile</p>
+            <p className="text-[11px] font-semibold text-aim-text-muted mb-3 uppercase tracking-wider">Your Profile</p>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs text-[#999] mb-1">Your Name <span className="text-[#555]">(shown to all agents)</span></label>
+                <label className="block text-xs text-aim-text-muted mb-1">Your Name <span className="text-aim-text-muted opacity-60">(shown to all agents)</span></label>
                 <input
                   type="text"
-                  className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm text-[#e0e0e0] placeholder:text-[#555] focus:outline-none focus:border-[#007acc] transition-colors"
+                  className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-md] px-3 py-2 text-sm text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:border-aim-border-focus transition-colors"
                   value={config.userName || ''}
                   onChange={(e) => setConfig({ userName: e.target.value })}
                   placeholder="e.g. DX-1"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#999] mb-1">About You <span className="text-[#555]">(optional context for agents)</span></label>
+                <label className="block text-xs text-aim-text-muted mb-1">About You <span className="text-aim-text-muted opacity-60">(optional context for agents)</span></label>
                 <textarea
-                  className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm text-[#e0e0e0] placeholder:text-[#555] focus:outline-none focus:border-[#007acc] resize-none h-16 transition-colors"
+                  className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-md] px-3 py-2 text-sm text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:border-aim-border-focus resize-none h-16 transition-colors"
                   value={config.userContext || ''}
                   onChange={(e) => setConfig({ userContext: e.target.value })}
                   placeholder="e.g. I am the founder. I have final say on all decisions."
@@ -90,32 +90,32 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
             </div>
           </section>
 
-          <div className="border-t border-[#3a3a3a]" />
+          <div className="border-t border-aim-border-subtle" />
 
           {/* ── OpenClaw Sync ── */}
           <section>
-            <p className="text-[11px] font-semibold text-[#888] mb-1 uppercase tracking-wider">OpenClaw Agent Sync</p>
-            <p className="text-[11px] text-[#555] mb-3">Pull your workspace agents into the buddy list.</p>
+            <p className="text-[11px] font-semibold text-aim-text-muted mb-1 uppercase tracking-wider">OpenClaw Agent Sync</p>
+            <p className="text-[11px] text-aim-text-muted opacity-60 mb-3">Pull your workspace agents into the buddy list.</p>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs text-[#999] mb-1">Paperclip URL</label>
+                <label className="block text-xs text-aim-text-muted mb-1">Paperclip URL</label>
                 <input
                   type="text"
-                  className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm text-[#e0e0e0] placeholder:text-[#555] focus:outline-none focus:border-[#007acc] transition-colors"
+                  className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-md] px-3 py-2 text-sm text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:border-aim-border-focus transition-colors"
                   value={config.paperclipUrl || ''}
                   onChange={(e) => setConfig({ paperclipUrl: e.target.value })}
                   placeholder="http://127.0.0.1:3100"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#999] mb-1">
+                <label className="block text-xs text-aim-text-muted mb-1">
                   Workspace ID
-                  <span className="text-[#555] ml-1 font-normal normal-case tracking-normal">(your Paperclip company)</span>
+                  <span className="text-aim-text-muted opacity-60 ml-1 font-normal normal-case tracking-normal">(your Paperclip company)</span>
                 </label>
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    className="flex-1 bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm text-[#e0e0e0] placeholder:text-[#555] focus:outline-none focus:border-[#007acc] transition-colors font-mono text-[11px]"
+                    className="flex-1 bg-aim-bg-input border border-aim-border rounded-[--radius-md] px-3 py-2 text-sm text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:border-aim-border-focus transition-colors font-mono text-[11px]"
                     value={config.paperclipCompanyId || ''}
                     onChange={(e) => setConfig({ paperclipCompanyId: e.target.value })}
                     placeholder="auto-detect or paste UUID"
@@ -123,7 +123,7 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
                   <button
                     onClick={handleDetectCompany}
                     disabled={isDetecting}
-                    className="flex items-center gap-1.5 bg-[#1a2a3a] hover:bg-[#1e3248] border border-[#2a4a6a] text-[#60a5fa] px-3 py-2 rounded text-xs font-medium transition-colors disabled:opacity-50 flex-shrink-0"
+                    className="flex items-center gap-1.5 bg-aim-accent-subtle hover:bg-aim-accent/20 border border-aim-accent/40 text-aim-accent px-3 py-2 rounded-[--radius-md] text-xs font-medium transition-colors disabled:opacity-50 flex-shrink-0"
                     title="Auto-detect workspace from Paperclip URL"
                   >
                     <Zap size={12} className={isDetecting ? 'animate-pulse' : ''} />
@@ -131,30 +131,30 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
                   </button>
                 </div>
                 {detectedName && (
-                  <p className={`text-[11px] mt-1 ${detectedName.startsWith('Error') ? 'text-red-400' : 'text-green-400'}`}>
+                  <p className={`text-[11px] mt-1 ${detectedName.startsWith('Error') ? 'text-aim-red' : 'text-aim-green'}`}>
                     {detectedName.startsWith('Error') ? detectedName : `✓ ${detectedName}`}
                   </p>
                 )}
               </div>
-              <label className="flex items-center gap-2 text-xs text-[#888] cursor-pointer select-none">
+              <label className="flex items-center gap-2 text-xs text-aim-text-muted cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={syncReplaceAll}
                   onChange={(e) => setSyncReplaceAll(e.target.checked)}
-                  className="accent-[#007acc]"
+                  className="accent-[var(--color-aim-accent)]"
                 />
-                <span>Replace all existing agents <span className="text-[#555]">(removes defaults)</span></span>
+                <span>Replace all existing agents <span className="text-aim-text-muted opacity-60">(removes defaults)</span></span>
               </label>
               <button
                 onClick={handleSync}
                 disabled={isSyncing}
-                className="w-full flex items-center justify-center gap-2 bg-[#1a3a1a] hover:bg-[#1e4a1e] border border-[#2a5a2a] text-[#4ade80] px-3 py-2 rounded text-sm font-medium transition-colors disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 bg-aim-green/10 hover:bg-aim-green/20 border border-aim-green/30 text-aim-green px-3 py-2 rounded-[--radius-md] text-sm font-medium transition-colors disabled:opacity-50"
               >
                 <RefreshCw size={13} className={isSyncing ? 'animate-spin' : ''} />
                 {isSyncing ? 'Syncing agents…' : 'Sync Agents from OpenClaw'}
               </button>
               {syncResult && (
-                <p className={`text-[11px] ${syncResult.error ? 'text-red-400' : 'text-green-400'}`}>
+                <p className={`text-[11px] ${syncResult.error ? 'text-aim-red' : 'text-aim-green'}`}>
                   {syncResult.error
                     ? `Error: ${syncResult.error}`
                     : `✓ ${syncResult.added} added · ${syncResult.updated} updated · ${syncResult.skipped} skipped`}
@@ -163,11 +163,11 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
             </div>
           </section>
 
-          <div className="border-t border-[#3a3a3a]" />
+          <div className="border-t border-aim-border-subtle" />
 
           {/* ── API Keys ── */}
           <section>
-            <p className="text-[11px] font-semibold text-[#888] mb-3 uppercase tracking-wider">API Keys</p>
+            <p className="text-[11px] font-semibold text-aim-text-muted mb-3 uppercase tracking-wider">API Keys</p>
             <div className="space-y-3">
               {[
                 { label: 'Anthropic', key: 'anthropicKey' as const, placeholder: 'sk-ant-…' },
@@ -177,17 +177,17 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
                 { label: 'OpenRouter', key: 'openRouterKey' as const, placeholder: 'sk-or-…' },
               ].map(({ label, key, placeholder }) => (
                 <div key={key}>
-                  <label className="block text-xs text-[#999] mb-1">{label}</label>
+                  <label className="block text-xs text-aim-text-muted mb-1">{label}</label>
                   <input
                     type="password"
-                    className="w-full bg-[#3c3c3c] border border-[#555] rounded px-3 py-2 text-sm text-[#e0e0e0] placeholder:text-[#555] focus:outline-none focus:border-[#007acc] transition-colors"
+                    className="w-full bg-aim-bg-input border border-aim-border rounded-[--radius-md] px-3 py-2 text-sm text-aim-text-primary placeholder:text-aim-text-muted focus:outline-none focus:border-aim-border-focus transition-colors"
                     value={config[key] || ''}
                     onChange={(e) => setConfig({ [key]: e.target.value })}
                     placeholder={placeholder}
                   />
                 </div>
               ))}
-              <p className="text-[11px] text-[#555] pt-1">
+              <p className="text-[11px] text-aim-text-muted opacity-60 pt-1">
                 Keys save to browser local storage and never leave your device.
               </p>
             </div>
@@ -196,10 +196,10 @@ export const SettingsModal: React.FC<{ isOpen: boolean; onClose: () => void }> =
         </div>
 
         {/* Fixed footer */}
-        <div className="p-3 border-t border-[#444] bg-[#252526] rounded-b-lg flex justify-end flex-shrink-0">
+        <div className="p-3 border-t border-aim-border bg-aim-bg-tertiary/20 rounded-b-[--radius-lg] flex justify-end flex-shrink-0">
           <button
             onClick={onClose}
-            className="bg-[#007acc] hover:bg-[#0062a3] px-4 py-2 rounded text-sm font-medium transition-colors text-white"
+            className="bg-aim-accent hover:bg-aim-accent-hover px-4 py-2 rounded-[--radius-md] text-sm font-medium transition-colors text-aim-text-inverse"
           >
             Save & Close
           </button>

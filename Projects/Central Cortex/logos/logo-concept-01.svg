@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 140" width="480" height="140">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&amp;family=Cormorant+Garamond:wght@300;400&amp;display=swap');
+      .bg { fill: #0a0a0a; }
+      .node-main { fill: none; stroke: #d4af37; stroke-width: 2; }
+      .node-dot { fill: #d4af37; }
+      .node-dot-sm { fill: #d4af37; opacity: 0.6; }
+      .edge { stroke: #d4af37; stroke-width: 1; opacity: 0.35; }
+      .pulse { fill: #d4af37; opacity: 0.12; }
+      .wordmark { fill: #e8e0d0; font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 600; letter-spacing: 0.04em; }
+      .sub { fill: #d4af37; font-family: 'Cormorant Garamond', Garamond, Georgia, serif; font-size: 10px; font-weight: 300; letter-spacing: 0.35em; text-transform: uppercase; }
+    </style>
+    <!-- Glow filter -->
+    <filter id="glow1" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Dark background -->
+  <rect class="bg" width="480" height="140"/>
+
+  <!-- ── ICON (neural network node) centered at 70,70 ── -->
+  <!-- Pulse rings -->
+  <circle class="pulse" cx="70" cy="70" r="48"/>
+  <circle cx="70" cy="70" r="38" fill="none" stroke="#d4af37" stroke-width="0.5" opacity="0.15"/>
+
+  <!-- Edges to satellite nodes -->
+  <line class="edge" x1="70" y1="70" x2="28" y2="44"/>
+  <line class="edge" x1="70" y1="70" x2="112" y2="44"/>
+  <line class="edge" x1="70" y1="70" x2="28" y2="96"/>
+  <line class="edge" x1="70" y1="70" x2="112" y2="96"/>
+  <line class="edge" x1="70" y1="70" x2="70" y2="22"/>
+  <line class="edge" x1="70" y1="70" x2="70" y2="118"/>
+  <!-- Cross edges between satellites -->
+  <line class="edge" x1="28" y1="44" x2="70" y2="22"/>
+  <line class="edge" x1="112" y1="44" x2="70" y2="22"/>
+  <line class="edge" x1="28" y1="96" x2="70" y2="118"/>
+  <line class="edge" x1="112" y1="96" x2="70" y2="118"/>
+  <line class="edge" x1="28" y1="44" x2="28" y2="96"/>
+  <line class="edge" x1="112" y1="44" x2="112" y2="96"/>
+
+  <!-- Satellite nodes -->
+  <circle class="node-dot-sm" cx="28" cy="44" r="3.5" filter="url(#glow1)"/>
+  <circle class="node-dot-sm" cx="112" cy="44" r="3.5" filter="url(#glow1)"/>
+  <circle class="node-dot-sm" cx="28" cy="96" r="3.5" filter="url(#glow1)"/>
+  <circle class="node-dot-sm" cx="112" cy="96" r="3.5" filter="url(#glow1)"/>
+  <circle class="node-dot-sm" cx="70" cy="22" r="3.5" filter="url(#glow1)"/>
+  <circle class="node-dot-sm" cx="70" cy="118" r="3.5" filter="url(#glow1)"/>
+
+  <!-- Central node -->
+  <circle class="node-main" cx="70" cy="70" r="14" filter="url(#glow1)"/>
+  <circle class="node-dot" cx="70" cy="70" r="5" filter="url(#glow1)"/>
+
+  <!-- ── WORDMARK ── -->
+  <text class="wordmark" x="158" y="80">Central Cortex</text>
+  <text class="sub" x="159" y="102">Intelligence Platform</text>
+
+  <!-- Gold rule -->
+  <line x1="158" y1="90" x2="390" y2="90" stroke="#d4af37" stroke-width="0.5" opacity="0.4"/>
+</svg>

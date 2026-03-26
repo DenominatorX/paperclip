@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central Cortex — Design &amp; Framework v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================
+   ROOT & RESET
+   ===================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #111111;
+  --bg-tertiary: #1a1a1a;
+  --bg-card: #141414;
+  --bg-hover: #1e1e1e;
+  --text-primary: #e8e0d0;
+  --text-secondary: #a09880;
+  --text-muted: #6b6358;
+  --accent: #d4af37;
+  --accent-secondary: #b8952a;
+  --accent-glow: rgba(212, 175, 55, 0.15);
+  --border: rgba(212, 175, 55, 0.2);
+  --border-light: rgba(255,255,255,0.06);
+  --nav-bg: #050505;
+  --nav-text: #a09880;
+  --nav-active: #d4af37;
+  --font-heading: 'Playfair Display', 'Georgia', serif;
+  --font-body: 'Cormorant Garamond', 'Garamond', 'Georgia', serif;
+  --font-ui: 'Raleway', 'Gill Sans', sans-serif;
+  --font-mono: 'Courier New', monospace;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 10px;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.6);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.7);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.8);
+  --transition: 0.2s ease;
+  --top-nav-height: 40px;
+  --topbar-height: 52px;
+  --sidebar-width: 260px;
+}
+
+body.theme-ivory {
+  --bg-primary: #f0ebe0; --bg-secondary: #e8e0d0; --bg-tertiary: #ddd5c5;
+  --bg-card: #f5f0e8; --bg-hover: #ece4d4;
+  --text-primary: #2a1f12; --text-secondary: #6b5540; --text-muted: #9e8a70;
+  --accent: #8b6914; --accent-secondary: #704f0a; --accent-glow: rgba(139,105,20,0.12);
+  --border: rgba(139,105,20,0.25); --border-light: rgba(0,0,0,0.08);
+  --nav-bg: #2a1f12; --nav-text: #c8b898; --nav-active: #d4a830;
+}
+body.theme-champagne {
+  --bg-primary: #f5edd8; --bg-secondary: #eee4cc; --bg-tertiary: #e5d8be;
+  --bg-card: #faf6ec; --bg-hover: #ede2ca;
+  --text-primary: #2c2012; --text-secondary: #7a6040; --text-muted: #b09070;
+  --accent: #c9a84c; --accent-secondary: #a88030; --accent-glow: rgba(201,168,76,0.15);
+  --border: rgba(180,148,60,0.3); --border-light: rgba(0,0,0,0.07);
+  --nav-bg: #1a1208; --nav-text: #d4c090; --nav-active: #f0c84a;
+  --radius-sm: 20px; --radius-md: 24px; --radius-lg: 28px; --radius-xl: 32px;
+}
+body.theme-slate {
+  --bg-primary: #141e2a; --bg-secondary: #1a2535; --bg-tertiary: #202e40;
+  --bg-card: #182230; --bg-hover: #22304a;
+  --text-primary: #d8e4f0; --text-secondary: #8a9ab0; --text-muted: #546070;
+  --accent: #7eb8d8; --accent-secondary: #5a98c0; --accent-glow: rgba(126,184,216,0.12);
+  --border: rgba(126,184,216,0.2); --border-light: rgba(255,255,255,0.06);
+  --nav-bg: #0c1520; --nav-text: #788898; --nav-active: #a0c8e0;
+}
+body.theme-onyx {
+  --bg-primary: #111111; --bg-secondary: #191919; --bg-tertiary: #222222;
+  --bg-card: #161616; --bg-hover: #202020;
+  --text-primary: #e8e0e0; --text-secondary: #887878; --text-muted: #554848;
+  --accent: #e05520; --accent-secondary: #c04010; --accent-glow: rgba(224,85,32,0.15);
+  --border: rgba(224,85,32,0.25); --border-light: rgba(255,255,255,0.05);
+  --nav-bg: #080808; --nav-text: #887878; --nav-active: #f06040;
+  --radius-sm: 0px; --radius-md: 1px; --radius-lg: 2px; --radius-xl: 4px;
+}
+body.theme-ember {
+  --bg-primary: #1a0e04; --bg-secondary: #22140a; --bg-tertiary: #2c1c10;
+  --bg-card: #1e1006; --bg-hover: #2a180c;
+  --text-primary: #f0dcc0; --text-secondary: #c09060; --text-muted: #7a5030;
+  --accent: #e88820; --accent-secondary: #c06810; --accent-glow: rgba(232,136,32,0.18);
+  --border: rgba(232,136,32,0.25); --border-light: rgba(255,200,100,0.08);
+  --nav-bg: #0e0602; --nav-text: #9a7050; --nav-active: #f0a040;
+}
+body.theme-arctic {
+  --bg-primary: #f0f6ff; --bg-secondary: #e4efff; --bg-tertiary: #d8e8ff;
+  --bg-card: #f8fbff; --bg-hover: #e8f2ff;
+  --text-primary: #0a1828; --text-secondary: #405878; --text-muted: #7898b8;
+  --accent: #2880c8; --accent-secondary: #1860a8; --accent-glow: rgba(40,128,200,0.1);
+  --border: rgba(40,128,200,0.2); --border-light: rgba(0,0,0,0.06);
+  --nav-bg: #f8fbff; --nav-text: #607888; --nav-active: #1870b8;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px;
+}
+body.theme-bronze {
+  --bg-primary: #140e06; --bg-secondary: #1c1408; --bg-tertiary: #261c0e;
+  --bg-card: #181008; --bg-hover: #201608;
+  --text-primary: #f0d8b0; --text-secondary: #c09868; --text-muted: #7a6038;
+  --accent: #cd7f32; --accent-secondary: #a86020; --accent-glow: rgba(205,127,50,0.18);
+  --border: rgba(205,127,50,0.3); --border-light: rgba(255,180,80,0.08);
+  --nav-bg: #0a0804; --nav-text: #907050; --nav-active: #e09040;
+  --radius-sm: 1px; --radius-md: 2px; --radius-lg: 3px;
+}
+body.theme-cobalt {
+  --bg-primary: #071428; --bg-secondary: #0d1c38; --bg-tertiary: #122448;
+  --bg-card: #0a1830; --bg-hover: #162a50;
+  --text-primary: #e8f0f8; --text-secondary: #88a8c8; --text-muted: #486888;
+  --accent: #4a9cd8; --accent-secondary: #2a78b8; --accent-glow: rgba(74,156,216,0.15);
+  --border: rgba(74,156,216,0.25); --border-light: rgba(255,255,255,0.07);
+  --nav-bg: #040e1c; --nav-text: #608098; --nav-active: #70b8e8;
+  --radius-sm: 3px; --radius-md: 5px; --radius-lg: 8px;
+}
+body.theme-midnight {
+  --bg-primary: #06040e; --bg-secondary: #0e0a1c; --bg-tertiary: #160e28;
+  --bg-card: #0a0818; --bg-hover: #120c22;
+  --text-primary: #e0d8f0; --text-secondary: #8878a8; --text-muted: #504870;
+  --accent: #8b5cf6; --accent-secondary: #7c3aed; --accent-glow: rgba(139,92,246,0.2);
+  --border: rgba(139,92,246,0.25); --border-light: rgba(200,180,255,0.07);
+  --nav-bg: #030208; --nav-text: #605878; --nav-active: #a888f8;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px;
+}
+
+/* =====================================================
+   BASE
+   ===================================================== */
+html { font-size: 15px; scroll-behavior: smooth; }
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* =====================================================
+   ECOSYSTEM TOP NAV
+   ===================================================== */
+.ecosystem-nav {
+  height: var(--top-nav-height);
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 0;
+}
+.eco-brand {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--nav-active);
+  white-space: nowrap;
+  margin-right: 28px;
+  flex-shrink: 0;
+}
+.eco-brand span {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: var(--nav-text);
+  margin-left: 6px;
+}
+.eco-divider { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; margin-right: 28px; }
+.eco-links { display: flex; align-items: center; gap: 4px; flex: 1; overflow-x: auto; }
+.eco-link {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nav-text);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.eco-link:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+.eco-link.active { color: var(--nav-active); background: var(--accent-glow); border-bottom: 1px solid var(--accent); }
+.eco-link.disabled { color: var(--text-muted); cursor: not-allowed; opacity: 0.5; pointer-events: none; }
+
+/* =====================================================
+   LEFT SIDEBAR
+   ===================================================== */
+.sidebar {
+  width: var(--sidebar-width);
+  position: fixed;
+  top: var(--top-nav-height);
+  bottom: 0;
+  left: 0;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.sidebar-header {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border-light);
+  flex-shrink: 0;
+}
+.sidebar-title {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sidebar-subtitle {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+
+.nav-section {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+.nav-section-label {
+  font-family: var(--font-ui);
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 6px 20px 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 20px;
+  cursor: pointer;
+  transition: background var(--transition);
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  border-left: 2px solid transparent;
+}
+.nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-item.active { color: var(--accent); background: var(--accent-glow); border-left-color: var(--accent); }
+.nav-item-num {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+  min-width: 16px;
+}
+.nav-sub-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 20px 5px 46px;
+  cursor: pointer;
+  transition: background var(--transition);
+  text-decoration: none;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+.nav-sub-item:hover { background: var(--bg-hover); color: var(--text-secondary); }
+
+/* =====================================================
+   TOPBAR
+   ===================================================== */
+.topbar {
+  height: var(--topbar-height);
+  position: fixed;
+  top: var(--top-nav-height);
+  left: var(--sidebar-width);
+  right: 0;
+  z-index: 100;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 16px;
+}
+.topbar-title {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+.topbar-title span { color: var(--accent); }
+.topbar-search {
+  flex: 1;
+  max-width: 320px;
+  margin: 0 20px;
+}
+.topbar-search input {
+  width: 100%;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  padding: 6px 12px 6px 30px;
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: border-color var(--transition);
+}
+.topbar-search input::placeholder { color: var(--text-muted); }
+.topbar-search input:focus { border-color: var(--accent); }
+.topbar-search { position: relative; }
+.topbar-search::before {
+  content: '\2315';
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.theme-switcher { margin-left: auto; }
+.theme-select {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding: 5px 10px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  outline: none;
+}
+.theme-select:focus { border-color: var(--accent); }
+
+/* =====================================================
+   MAIN CONTENT
+   ===================================================== */
+.main-content {
+  margin-left: var(--sidebar-width);
+  padding-top: calc(var(--top-nav-height) + var(--topbar-height));
+  min-height: 100vh;
+}
+.content-area {
+  padding: 40px 48px;
+  max-width: 1100px;
+}
+
+/* =====================================================
+   SECTIONS
+   ===================================================== */
+.doc-section {
+  margin-bottom: 80px;
+  scroll-margin-top: calc(var(--top-nav-height) + var(--topbar-height) + 24px);
+}
+.section-eyebrow {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.section-title {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.section-divider {
+  height: 1px;
+  background: linear-gradient(to right, var(--accent), transparent);
+  margin: 16px 0 28px;
+}
+.section-intro {
+  font-size: 17px;
+  color: var(--text-secondary);
+  max-width: 720px;
+  line-height: 1.8;
+  margin-bottom: 32px;
+}
+
+/* =====================================================
+   SUBSECTIONS
+   ===================================================== */
+.subsection {
+  margin-bottom: 48px;
+}
+.subsection-title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  scroll-margin-top: calc(var(--top-nav-height) + var(--topbar-height) + 24px);
+}
+.subsection-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-light);
+}
+
+/* =====================================================
+   CARDS & GRIDS
+   ===================================================== */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.card-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.card-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.card-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: border-color var(--transition);
+}
+.card:hover { border-color: var(--border); }
+.card-accent { border-left: 3px solid var(--accent); }
+.card-label {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.card-title {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.card-body {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* =====================================================
+   DIAGRAMS
+   ===================================================== */
+.diagram-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+}
+.diagram-title {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+.ascii-diagram {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  white-space: pre;
+}
+.ascii-diagram .hi { color: var(--accent); }
+.ascii-diagram .lo { color: var(--text-muted); }
+.ascii-diagram .ok { color: #7ec88c; }
+.ascii-diagram .warn { color: #e8a830; }
+
+/* =====================================================
+   CODE BLOCKS
+   ===================================================== */
+.code-block {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  margin: 16px 0;
+  overflow-x: auto;
+}
+.code-block pre {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  white-space: pre;
+}
+.code-block .kw { color: var(--accent); }
+.code-block .str { color: #8bc98b; }
+.code-block .cm { color: var(--text-muted); font-style: italic; }
+.code-block .ty { color: #7eb8e8; }
+.code-block .num { color: #e8a860; }
+
+/* =====================================================
+   TABLES
+   ===================================================== */
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 24px;
+  font-size: 13px;
+}
+.spec-table th {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.spec-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+.spec-table td:first-child { color: var(--text-primary); font-family: var(--font-mono); font-size: 12px; }
+.spec-table tr:hover td { background: var(--bg-hover); }
+.spec-table td.recommend { color: var(--accent); font-weight: 500; }
+
+/* =====================================================
+   TAGS / PILLS
+   ===================================================== */
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+.tag-accent { border-color: var(--border); color: var(--accent); }
+.tag-method {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  margin-right: 6px;
+}
+.tag-get { background: #1a3a2a; color: #7ec88c; }
+.tag-post { background: #2a3a1a; color: #c8c87e; }
+.tag-patch { background: #2a2a3a; color: #8888d8; }
+.tag-delete { background: #3a1a1a; color: #d88888; }
+.tag-ws { background: #1a2a3a; color: #88c8d8; }
+
+/* =====================================================
+   BADGES
+   ===================================================== */
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-right: 6px;
+}
+.badge-active { background: #2e5d8a; color: #b8d8f8; }
+.badge-complete { background: #3d5a3d; color: #b0d8b0; }
+.badge-new { background: #4a7c59; color: #c8f0d4; }
+.badge-blocked { background: #5a3030; color: #e8c0b0; }
+.badge-auth { background: #4a3a5a; color: #c8b0e8; }
+.badge-scope { background: #3a4a3a; color: #b0d8b0; }
+
+/* =====================================================
+   FLOW / PIPELINE
+   ===================================================== */
+.pipeline {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.pipe-step {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-align: center;
+  min-width: 110px;
+}
+.pipe-step.active { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+.pipe-arrow {
+  color: var(--text-muted);
+  font-size: 16px;
+  padding: 0 6px;
+  flex-shrink: 0;
+}
+
+/* =====================================================
+   CALLOUTS
+   ===================================================== */
+.callout {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-glow);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 14px 18px;
+  margin: 20px 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.callout strong { color: var(--text-primary); }
+.callout-info { border-left-color: #7eb8d8; background: rgba(126,184,216,0.08); }
+.callout-warn { border-left-color: #e8a830; background: rgba(232,168,48,0.08); }
+
+/* =====================================================
+   STACK LAYERS
+   ===================================================== */
+.stack-layers { display: flex; flex-direction: column; gap: 4px; margin: 20px 0; }
+.stack-layer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 14px 20px;
+  transition: border-color var(--transition);
+}
+.stack-layer:hover { border-color: var(--border); }
+.stack-layer-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent);
+  min-width: 24px;
+}
+.stack-layer-name {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+  min-width: 160px;
+}
+.stack-layer-desc { font-size: 13px; color: var(--text-secondary); flex: 1; }
+.stack-layer-tags { margin-left: auto; display: flex; gap: 4px; flex-shrink: 0; }
+
+/* =====================================================
+   HERO SECTION
+   ===================================================== */
+.doc-hero {
+  padding: 48px 0 40px;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 60px;
+}
+.doc-hero-eyebrow {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.doc-hero-title {
+  font-family: var(--font-heading);
+  font-size: 48px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+.doc-hero-title em {
+  color: var(--accent);
+  font-style: normal;
+}
+.doc-hero-sub {
+  font-size: 18px;
+  color: var(--text-secondary);
+  max-width: 640px;
+  line-height: 1.8;
+  margin-bottom: 28px;
+}
+.doc-hero-meta {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.meta-item {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.meta-item strong { color: var(--text-secondary); }
+
+/* =====================================================
+   API ENDPOINT BLOCKS
+   ===================================================== */
+.endpoint {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.endpoint-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  cursor: pointer;
+  transition: background var(--transition);
+  user-select: none;
+}
+.endpoint-header:hover { background: var(--bg-hover); }
+.endpoint-path {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  flex: 1;
+}
+.endpoint-desc {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+.endpoint-toggle {
+  font-size: 14px;
+  color: var(--text-muted);
+  transition: transform var(--transition);
+}
+.endpoint.open .endpoint-toggle { transform: rotate(90deg); }
+.endpoint-body {
+  display: none;
+  padding: 0 18px 16px;
+  border-top: 1px solid var(--border-light);
+}
+.endpoint.open .endpoint-body { display: block; }
+.endpoint-detail-label {
+  font-family: var(--font-ui);
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 14px 0 6px;
+}
+
+/* =====================================================
+   COLLAPSIBLE SECTIONS
+   ===================================================== */
+.collapsible-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  cursor: pointer;
+  user-select: none;
+}
+.collapsible-header .toggle-icon {
+  font-size: 12px;
+  color: var(--accent);
+  transition: transform var(--transition);
+  width: 16px;
+}
+.collapsible-header.open .toggle-icon { transform: rotate(90deg); }
+.collapsible-body {
+  display: none;
+  padding-left: 26px;
+}
+.collapsible-header.open + .collapsible-body { display: block; }
+
+/* =====================================================
+   SCHEMA TABLE
+   ===================================================== */
+.schema-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+.schema-table th {
+  font-family: var(--font-ui);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-tertiary);
+}
+.schema-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+.schema-table td:first-child {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.schema-table td:nth-child(2) {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+.schema-table .pk { color: #e8a860; font-weight: 600; }
+.schema-table .fk { color: #7eb8d8; }
+.schema-table .nullable { color: var(--text-muted); font-style: italic; }
+
+/* =====================================================
+   FEATURE ROWS
+   ===================================================== */
+.feature-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.feature-row-name {
+  background: var(--bg-card);
+  padding: 14px 16px;
+  border-right: 1px solid var(--border-light);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+}
+.feature-row-cell {
+  padding: 14px 16px;
+  border-right: 1px solid var(--border-light);
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.feature-row-cell:last-child { border-right: none; }
+.feature-row-header { background: var(--bg-tertiary); }
+.feature-row-header .feature-row-name,
+.feature-row-header .feature-row-cell {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* =====================================================
+   SEARCH RESULTS
+   ===================================================== */
+.search-results {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  max-height: 300px;
+  overflow-y: auto;
+  display: none;
+  z-index: 300;
+  box-shadow: var(--shadow-md);
+}
+.search-results.visible { display: block; }
+.search-result-item {
+  padding: 8px 14px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-light);
+  transition: background var(--transition);
+}
+.search-result-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.search-result-item .sr-section {
+  font-size: 9px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .main-content { margin-left: 0; }
+  .topbar { left: 0; }
+  .card-grid-3, .card-grid-4 { grid-template-columns: repeat(2,1fr); }
+  .feature-row { grid-template-columns: 1fr; }
+  .feature-row-name, .feature-row-cell { border-right: none; border-bottom: 1px solid var(--border-light); }
+}
+@media (max-width: 600px) {
+  .content-area { padding: 24px 20px; }
+  .card-grid-3, .card-grid-2, .card-grid-4 { grid-template-columns: 1fr; }
+  .doc-hero-title { font-size: 32px; }
+  .pipeline { flex-direction: column; align-items: stretch; }
+  .pipe-arrow { transform: rotate(90deg); text-align: center; }
+}
+
+@media print {
+  .ecosystem-nav, .sidebar, .topbar { display: none; }
+  .main-content { margin-left: 0; padding-top: 0; }
+  .content-area { padding: 0; }
+}
+</style>
+</head>
+<body class="theme-obsidian" id="pageBody">
+
+<!-- TOP ECOSYSTEM NAV -->
+<nav class="ecosystem-nav">
+  <div class="eco-brand">DX-1<span>Ecosystem</span></div>
+  <div class="eco-divider"></div>
+  <div class="eco-links">
+    <a href="audit-requirements.html" class="eco-link">Requirements Audit</a>
+    <a href="requirements-refinement.html" class="eco-link">Requirements Refinement</a>
+    <a href="design-framework.html" class="eco-link">Design &amp; Framework</a>
+    <a href="user-guide.html" class="eco-link">User Guide</a>
+    <a href="requirements-v2.html" class="eco-link">Requirements v2</a>
+    <span class="eco-link active">Design v2</span>
+    <a href="user-guide-v2.html" class="eco-link">User Guide v2</a>
+  </div>
+</nav>
+
+<!-- LEFT SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">Technical Document</div>
+    <div class="sidebar-subtitle">Design &amp; Framework v2</div>
+  </div>
+
+  <nav class="nav-section">
+    <div class="nav-section-label">Overview</div>
+    <a href="#hero" class="nav-item" data-section="hero">
+      <span class="nav-item-num">--</span> Central Cortex
+    </a>
+  </nav>
+
+  <nav class="nav-section">
+    <div class="nav-section-label">Architecture</div>
+    <a href="#system-architecture" class="nav-item" data-section="system-architecture">
+      <span class="nav-item-num">01</span> System Architecture
+    </a>
+    <a href="#api-design" class="nav-item" data-section="api-design">
+      <span class="nav-item-num">02</span> Central Cortex API
+    </a>
+    <a href="#database-schema" class="nav-item" data-section="database-schema">
+      <span class="nav-item-num">03</span> Database Schema
+    </a>
+    <a href="#agent-runtime" class="nav-item" data-section="agent-runtime">
+      <span class="nav-item-num">04</span> Agent Runtime
+    </a>
+  </nav>
+
+  <nav class="nav-section">
+    <div class="nav-section-label">Services</div>
+    <a href="#chat-engine" class="nav-item" data-section="chat-engine">
+      <span class="nav-item-num">05</span> Chat Engine
+    </a>
+    <a href="#dashboard-arch" class="nav-item" data-section="dashboard-arch">
+      <span class="nav-item-num">06</span> Dashboard Architecture
+    </a>
+    <a href="#tech-decisions" class="nav-item" data-section="tech-decisions">
+      <span class="nav-item-num">07</span> Technology Decisions
+    </a>
+  </nav>
+
+  <nav class="nav-section">
+    <div class="nav-section-label">Operations</div>
+    <a href="#security" class="nav-item" data-section="security">
+      <span class="nav-item-num">08</span> Security Architecture
+    </a>
+    <a href="#deployment" class="nav-item" data-section="deployment">
+      <span class="nav-item-num">09</span> Deployment Architecture
+    </a>
+    <a href="#migration" class="nav-item" data-section="migration">
+      <span class="nav-item-num">10</span> Migration Strategy
+    </a>
+  </nav>
+
+  <nav class="nav-section">
+    <div class="nav-section-label">Sub-sections</div>
+    <a href="#api-principles" class="nav-sub-item">API Principles</a>
+    <a href="#api-agents" class="nav-sub-item">Agent Endpoints</a>
+    <a href="#api-issues" class="nav-sub-item">Issue Endpoints</a>
+    <a href="#api-chat" class="nav-sub-item">Chat Endpoints</a>
+    <a href="#api-admin" class="nav-sub-item">Admin Endpoints</a>
+    <a href="#api-dashboard" class="nav-sub-item">Dashboard Endpoints</a>
+    <a href="#auth-flow" class="nav-sub-item">Auth Flow</a>
+    <a href="#event-system" class="nav-sub-item">Event System</a>
+    <a href="#agent-lifecycle" class="nav-sub-item">Agent Lifecycle</a>
+    <a href="#heartbeat-deep" class="nav-sub-item">Heartbeat Deep Dive</a>
+    <a href="#chat-protocol" class="nav-sub-item">Chat Protocol</a>
+    <a href="#panel-system" class="nav-sub-item">Panel System</a>
+  </nav>
+</aside>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-title">Central Cortex -- <span>Technical Architecture v2</span></div>
+  <div class="topbar-search">
+    <input type="text" id="searchInput" placeholder="Search sections, endpoints, schemas..." autocomplete="off">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <div class="theme-switcher">
+    <select class="theme-select" id="themeSelect">
+      <option value="obsidian">Obsidian</option>
+      <option value="ivory">Ivory</option>
+      <option value="champagne">Champagne</option>
+      <option value="slate">Slate</option>
+      <option value="onyx">Onyx</option>
+      <option value="ember">Ember</option>
+      <option value="arctic">Arctic</option>
+      <option value="bronze">Bronze</option>
+      <option value="cobalt">Cobalt</option>
+      <option value="midnight">Midnight</option>
+    </select>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+<div class="content-area">
+
+<!-- HERO -->
+<div class="doc-hero" id="hero">
+  <div class="doc-hero-eyebrow">Central Cortex -- Technical Architecture Document -- v2.0</div>
+  <div class="doc-hero-title">Autonomous <em>Intelligence</em>,<br>Sovereign <em>API</em></div>
+  <div class="doc-hero-sub">
+    Central Cortex is the autonomous multi-agent intelligence operating system built on the OpenClaw
+    ecosystem. This document defines the complete technical architecture, from the sovereign Central
+    Cortex API that replaces Paperclip dependency, through the agent runtime, chat engine, and
+    dashboard system, to deployment and migration strategies.
+  </div>
+  <div class="doc-hero-meta">
+    <div class="meta-item">API Endpoints <strong>30+</strong></div>
+    <div class="meta-item">Database Tables <strong>14</strong></div>
+    <div class="meta-item">Agent Adapters <strong>5</strong></div>
+    <div class="meta-item">Dashboard Panels <strong>8</strong></div>
+    <div class="meta-item">Version <strong>2.0.0</strong></div>
+    <div class="meta-item">Updated <strong>2026-03-23</strong></div>
+  </div>
+</div>
+
+<!-- =====================================================
+     SECTION 1 -- SYSTEM ARCHITECTURE
+     ===================================================== -->
+<section class="doc-section" id="system-architecture">
+  <div class="section-eyebrow">Section 01</div>
+  <div class="section-title">System Architecture</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Central Cortex is organized into five horizontal layers, each with clearly defined responsibilities
+    and interfaces. Every layer communicates through well-specified contracts, enabling independent
+    scaling, testing, and replacement of individual components.
+  </div>
+
+  <div class="diagram-wrap">
+    <div class="diagram-title">Full System Architecture -- Layer Diagram</div>
+    <div class="ascii-diagram"><span class="lo">+--------------------------------------------------------------+</span>
+<span class="lo">|</span>                     <span class="hi">CLIENT LAYER</span>                              <span class="lo">|</span>
+<span class="lo">|</span>  <span class="ok">Web UI (SvelteKit)</span> -- <span class="ok">Telegram</span> -- <span class="ok">Discord</span> -- <span class="ok">API Clients</span>     <span class="lo">|</span>
+<span class="lo">+--------------------------------------------------------------+</span>
+<span class="lo">|</span>                   <span class="hi">API GATEWAY LAYER</span>                           <span class="lo">|</span>
+<span class="lo">|</span>  <span class="warn">Central Cortex API</span> (REST + WebSocket + GraphQL)             <span class="lo">|</span>
+<span class="lo">|</span>  Auth -- Rate Limit -- Routing -- Audit Logging               <span class="lo">|</span>
+<span class="lo">+--------------------------------------------------------------+</span>
+<span class="lo">|</span>                    <span class="hi">SERVICE LAYER</span>                              <span class="lo">|</span>
+<span class="lo">|</span>  <span class="ok">Agent</span>     <span class="ok">Project</span>    <span class="ok">Chat</span>      <span class="ok">Dashboard</span>                  <span class="lo">|</span>
+<span class="lo">|</span>  <span class="ok">Runtime</span>   <span class="ok">Manager</span>    <span class="ok">Engine</span>    <span class="ok">Service</span>                    <span class="lo">|</span>
+<span class="lo">|</span>                                                              <span class="lo">|</span>
+<span class="lo">|</span>  <span class="ok">Admin</span>     <span class="ok">Oracle</span>     <span class="ok">Notif</span>     <span class="ok">Analytics</span>                  <span class="lo">|</span>
+<span class="lo">|</span>  <span class="ok">Service</span>   <span class="ok">Engine</span>     <span class="ok">Worker</span>    <span class="ok">Pipeline</span>                   <span class="lo">|</span>
+<span class="lo">+--------------------------------------------------------------+</span>
+<span class="lo">|</span>                 <span class="hi">INTEGRATION LAYER</span>                            <span class="lo">|</span>
+<span class="lo">|</span>  OpenClaw Gateway -- Paperclip Bridge -- GitHub -- MCP        <span class="lo">|</span>
+<span class="lo">+--------------------------------------------------------------+</span>
+<span class="lo">|</span>                     <span class="hi">DATA LAYER</span>                               <span class="lo">|</span>
+<span class="lo">|</span>  <span class="ok">PostgreSQL</span> (primary) -- <span class="ok">Redis</span> (cache/pubsub)                <span class="lo">|</span>
+<span class="lo">|</span>  <span class="ok">ClickHouse</span> (analytics) -- <span class="ok">Vector Store</span> (embeddings)         <span class="lo">|</span>
+<span class="lo">|</span>  <span class="ok">Object Storage</span> (files/artifacts)                             <span class="lo">|</span>
+<span class="lo">+--------------------------------------------------------------+</span></div>
+  </div>
+
+  <!-- Layer Details -->
+  <div class="subsection">
+    <div class="subsection-title">Layer Descriptions</div>
+
+    <div class="stack-layers">
+      <div class="stack-layer">
+        <div class="stack-layer-num">L5</div>
+        <div class="stack-layer-name">Client Layer</div>
+        <div class="stack-layer-desc">All user-facing surfaces. The SvelteKit web application is the primary interface, with Telegram and Discord bots providing mobile-first access to agents. Third-party API clients consume the REST/GraphQL endpoints directly.</div>
+        <div class="stack-layer-tags"><span class="tag">SvelteKit</span><span class="tag">Telegram</span><span class="tag">Discord</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">L4</div>
+        <div class="stack-layer-name">API Gateway Layer</div>
+        <div class="stack-layer-desc">The single entry point for all client requests. Handles JWT authentication, API key validation, rate limiting (token bucket per user), request routing, and immutable audit logging of every mutation. Supports REST, WebSocket, and GraphQL protocols.</div>
+        <div class="stack-layer-tags"><span class="tag tag-accent">Central Cortex API</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">L3</div>
+        <div class="stack-layer-name">Service Layer</div>
+        <div class="stack-layer-desc">Domain-specific services that implement core business logic. Each service owns its data access patterns and emits events on mutations. Services communicate through in-process calls (monolith) or gRPC (microservices), never through the database.</div>
+        <div class="stack-layer-tags"><span class="tag">8 Services</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">L2</div>
+        <div class="stack-layer-name">Integration Layer</div>
+        <div class="stack-layer-desc">Adapters for external systems. The OpenClaw gateway manages agent process execution. The Paperclip Bridge provides backward-compatible API translation during migration. GitHub integration handles repository operations. MCP (Model Context Protocol) enables tool access for agents.</div>
+        <div class="stack-layer-tags"><span class="tag">OpenClaw</span><span class="tag">Paperclip</span><span class="tag">GitHub</span><span class="tag">MCP</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">L1</div>
+        <div class="stack-layer-name">Data Layer</div>
+        <div class="stack-layer-desc">PostgreSQL serves as the primary transactional store with row-level security. Redis provides caching, session storage, and pub/sub for real-time event distribution. ClickHouse handles high-volume analytics queries. pgvector provides semantic search. Object storage holds file artifacts.</div>
+        <div class="stack-layer-tags"><span class="tag">PostgreSQL</span><span class="tag">Redis</span><span class="tag">ClickHouse</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Service Layer Detail -->
+  <div class="subsection">
+    <div class="subsection-title">Service Layer Detail</div>
+    <div class="card-grid-2">
+      <div class="card card-accent">
+        <div class="card-label">Agent Runtime</div>
+        <div class="card-title">Agent Lifecycle Management</div>
+        <div class="card-body">Provisions agents, manages heartbeat scheduling, tracks budget consumption, and orchestrates the complete agent execution cycle from wake to sleep. Interfaces with OpenClaw for process management.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Project Manager</div>
+        <div class="card-title">Issue &amp; Project Tracking</div>
+        <div class="card-body">Manages projects, issues, assignments, and priorities. Handles issue checkout/release locking for agent work. Tracks velocity metrics and completion status across the project portfolio.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Chat Engine</div>
+        <div class="card-title">Real-time Conversations</div>
+        <div class="card-body">WebSocket-powered chat with streaming token delivery. Supports multi-agent rooms where multiple agents can respond to human messages. Manages context windows, pinned context, and cross-session memory.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Dashboard Service</div>
+        <div class="card-title">Operational Intelligence</div>
+        <div class="card-body">Serves panel configurations, aggregates metrics from all services, and broadcasts real-time updates through WebSocket. Supports customizable panel layouts and saved dashboard views.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Admin Service</div>
+        <div class="card-title">Platform Administration</div>
+        <div class="card-body">User management, system configuration, API key lifecycle, and audit log querying. Enforces RBAC policies and provides tenant-level isolation when needed.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Oracle Engine</div>
+        <div class="card-title">Knowledge Base</div>
+        <div class="card-body">Indexes documentation, requirements, and conversation history into vector embeddings. Provides semantic search and context injection for agent runs, enabling knowledge-grounded responses.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Notification Worker</div>
+        <div class="card-title">Alert Distribution</div>
+        <div class="card-body">Consumes events from the pub/sub system and routes notifications to users through their preferred channels: in-app notifications, email digests, Telegram alerts, or Discord webhooks.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Analytics Pipeline</div>
+        <div class="card-title">Metrics &amp; Insights</div>
+        <div class="card-body">Ingests events into ClickHouse for high-cardinality analytics. Powers burn-rate calculations, velocity tracking, agent efficiency scoring, and historical trend analysis for the dashboard.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 2 -- CENTRAL CORTEX API DESIGN
+     ===================================================== -->
+<section class="doc-section" id="api-design">
+  <div class="section-eyebrow">Section 02</div>
+  <div class="section-title">Central Cortex API Design</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    The Central Cortex API is the sovereign interface that replaces the Paperclip dependency. It
+    provides a REST-first design with WebSocket for real-time features and full OpenAPI 3.1
+    specification. Every mutation is authenticated, logged, and event-emitting.
+  </div>
+
+  <!-- 2.1 API Principles -->
+  <div class="subsection" id="api-principles">
+    <div class="subsection-title">2.1 API Principles</div>
+    <div class="card-grid-3">
+      <div class="card">
+        <div class="card-label">REST-First</div>
+        <div class="card-body">All resources follow REST conventions with OpenAPI 3.1 spec. Standard HTTP methods map to CRUD operations. JSON request/response bodies with consistent error envelope.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Real-time via WebSocket</div>
+        <div class="card-body">WebSocket connections for agent activity streams, chat rooms, and dashboard updates. Fallback to Server-Sent Events for environments that restrict WebSocket.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Event-Driven</div>
+        <div class="card-body">All mutations emit structured events to Redis pub/sub. Events are consumed by WebSocket broadcaster, notification worker, analytics pipeline, and audit logger.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Authenticated Always</div>
+        <div class="card-body">Every request requires JWT (user) or API key (service). Agent run tokens are scoped to specific operations with 1-hour TTL. No anonymous access to any endpoint.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Immutable Audit Trail</div>
+        <div class="card-body">Every mutation is logged to an append-only audit table with actor, action, entity, timestamp, and full payload diff. Audit records cannot be modified or deleted.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Paperclip Bridge</div>
+        <div class="card-body">Backward-compatible adapter that translates Paperclip API calls to Central Cortex equivalents. Enables gradual migration without breaking existing agent configurations.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.2 Agent Endpoints -->
+  <div class="subsection" id="api-agents">
+    <div class="subsection-title">2.2 Agent Endpoints</div>
+
+    <div class="endpoint" id="ep-create-agent">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-post">POST</span>
+        <span class="endpoint-path">/api/v1/agents</span>
+        <span class="endpoint-desc">Create a new agent</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT Required</span> <span class="demo-badge badge-scope">Scope: agents:write</span>
+        <div class="endpoint-detail-label">Request Body</div>
+        <div class="code-block"><pre>{
+  <span class="kw">"name"</span>: <span class="str">"atlas-codegen"</span>,
+  <span class="kw">"adapter"</span>: <span class="str">"claude_local"</span>,
+  <span class="kw">"projectId"</span>: <span class="str">"proj_abc123"</span>,
+  <span class="kw">"config"</span>: {
+    <span class="kw">"model"</span>: <span class="str">"claude-sonnet-4-20250514"</span>,
+    <span class="kw">"maxTurns"</span>: <span class="num">25</span>,
+    <span class="kw">"tools"</span>: [<span class="str">"read"</span>, <span class="str">"write"</span>, <span class="str">"bash"</span>],
+    <span class="kw">"heartbeatCron"</span>: <span class="str">"*/30 * * * *"</span>
+  },
+  <span class="kw">"budget"</span>: { <span class="kw">"dailyUsd"</span>: <span class="num">5.00</span>, <span class="kw">"monthlyUsd"</span>: <span class="num">100.00</span> }
+}</pre></div>
+        <div class="endpoint-detail-label">Response 201</div>
+        <div class="code-block"><pre>{
+  <span class="kw">"id"</span>: <span class="str">"agt_x7k2m9"</span>,
+  <span class="kw">"name"</span>: <span class="str">"atlas-codegen"</span>,
+  <span class="kw">"status"</span>: <span class="str">"provisioned"</span>,
+  <span class="kw">"createdAt"</span>: <span class="str">"2026-03-23T10:00:00Z"</span>
+}</pre></div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/agents</span>
+        <span class="endpoint-desc">List all agents with filtering</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT Required</span> <span class="demo-badge badge-scope">Scope: agents:read</span>
+        <div class="endpoint-detail-label">Query Parameters</div>
+        <table class="schema-table">
+          <tr><td>status</td><td>string</td><td>Filter by: idle, running, paused, archived</td></tr>
+          <tr><td>projectId</td><td>string</td><td>Filter by project</td></tr>
+          <tr><td>adapter</td><td>string</td><td>Filter by adapter type</td></tr>
+          <tr><td>limit</td><td>integer</td><td>Page size (default: 25, max: 100)</td></tr>
+          <tr><td>cursor</td><td>string</td><td>Cursor for pagination</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/agents/:id</span>
+        <span class="endpoint-desc">Get agent details</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT or API Key</span>
+        <div class="endpoint-detail-label">Response 200</div>
+        <div class="code-block"><pre>{
+  <span class="kw">"id"</span>: <span class="str">"agt_x7k2m9"</span>,
+  <span class="kw">"name"</span>: <span class="str">"atlas-codegen"</span>,
+  <span class="kw">"status"</span>: <span class="str">"idle"</span>,
+  <span class="kw">"adapter"</span>: <span class="str">"claude_local"</span>,
+  <span class="kw">"projectId"</span>: <span class="str">"proj_abc123"</span>,
+  <span class="kw">"config"</span>: { <span class="cm">/* full config object */</span> },
+  <span class="kw">"budget"</span>: { <span class="kw">"dailyUsd"</span>: <span class="num">5.00</span>, <span class="kw">"spentTodayUsd"</span>: <span class="num">1.23</span> },
+  <span class="kw">"lastRunAt"</span>: <span class="str">"2026-03-23T09:30:00Z"</span>,
+  <span class="kw">"runCount"</span>: <span class="num">142</span>,
+  <span class="kw">"createdAt"</span>: <span class="str">"2026-03-01T08:00:00Z"</span>
+}</pre></div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-patch">PATCH</span>
+        <span class="endpoint-path">/api/v1/agents/:id</span>
+        <span class="endpoint-desc">Update agent configuration</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT Required</span> <span class="demo-badge badge-scope">Scope: agents:write</span>
+        <div class="endpoint-detail-label">Request Body (partial update)</div>
+        <div class="code-block"><pre>{
+  <span class="kw">"config"</span>: { <span class="kw">"maxTurns"</span>: <span class="num">50</span> },
+  <span class="kw">"budget"</span>: { <span class="kw">"dailyUsd"</span>: <span class="num">10.00</span> }
+}</pre></div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-delete">DELETE</span>
+        <span class="endpoint-path">/api/v1/agents/:id</span>
+        <span class="endpoint-desc">Archive agent (soft delete)</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT Required</span> <span class="demo-badge badge-scope">Scope: agents:admin</span>
+        <div class="callout callout-info">Agents are soft-deleted (archived), never hard-deleted. Run history and audit records are preserved. Archived agents cannot be restarted but can be cloned.</div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-post">POST</span>
+        <span class="endpoint-path">/api/v1/agents/:id/heartbeat</span>
+        <span class="endpoint-desc">Trigger manual heartbeat</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT Required</span> <span class="demo-badge badge-scope">Scope: agents:write</span>
+        <div class="endpoint-detail-label">Response 202</div>
+        <div class="code-block"><pre>{
+  <span class="kw">"runId"</span>: <span class="str">"run_p8q3r1"</span>,
+  <span class="kw">"status"</span>: <span class="str">"queued"</span>,
+  <span class="kw">"estimatedStartAt"</span>: <span class="str">"2026-03-23T10:01:00Z"</span>
+}</pre></div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/agents/:id/runs</span>
+        <span class="endpoint-desc">Get run history</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT or API Key</span>
+        <div class="endpoint-detail-label">Query Parameters</div>
+        <table class="schema-table">
+          <tr><td>status</td><td>string</td><td>Filter: completed, failed, running, cancelled</td></tr>
+          <tr><td>since</td><td>ISO 8601</td><td>Runs after this timestamp</td></tr>
+          <tr><td>limit</td><td>integer</td><td>Page size (default: 25)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/agents/:id/budget</span>
+        <span class="endpoint-desc">Get budget status</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Response 200</div>
+        <div class="code-block"><pre>{
+  <span class="kw">"dailyLimit"</span>: <span class="num">5.00</span>,
+  <span class="kw">"dailySpent"</span>: <span class="num">1.23</span>,
+  <span class="kw">"monthlyLimit"</span>: <span class="num">100.00</span>,
+  <span class="kw">"monthlySpent"</span>: <span class="num">34.56</span>,
+  <span class="kw">"isExceeded"</span>: <span class="kw">false</span>,
+  <span class="kw">"projectedMonthlySpend"</span>: <span class="num">78.20</span>
+}</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.2b Issue Endpoints -->
+  <div class="subsection" id="api-issues">
+    <div class="subsection-title">2.2 Issue Endpoints</div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-post">POST</span>
+        <span class="endpoint-path">/api/v1/issues</span>
+        <span class="endpoint-desc">Create issue</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Request Body</div>
+        <div class="code-block"><pre>{
+  <span class="kw">"title"</span>: <span class="str">"Implement rate limiting middleware"</span>,
+  <span class="kw">"body"</span>: <span class="str">"Add token-bucket rate limiting to API gateway..."</span>,
+  <span class="kw">"projectId"</span>: <span class="str">"proj_abc123"</span>,
+  <span class="kw">"priority"</span>: <span class="num">2</span>,
+  <span class="kw">"labels"</span>: [<span class="str">"api"</span>, <span class="str">"security"</span>],
+  <span class="kw">"assigneeAgentId"</span>: <span class="str">"agt_x7k2m9"</span>
+}</pre></div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/issues</span>
+        <span class="endpoint-desc">List/filter issues</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Query Parameters</div>
+        <table class="schema-table">
+          <tr><td>status</td><td>string</td><td>open, in_progress, review, closed</td></tr>
+          <tr><td>projectId</td><td>string</td><td>Filter by project</td></tr>
+          <tr><td>assignee</td><td>string</td><td>Agent or user ID</td></tr>
+          <tr><td>priority</td><td>integer</td><td>1 (critical) to 5 (low)</td></tr>
+          <tr><td>labels</td><td>string[]</td><td>Comma-separated label filter</td></tr>
+          <tr><td>q</td><td>string</td><td>Full-text search in title and body</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/issues/:id</span>
+        <span class="endpoint-desc">Get issue details</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT or API Key</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-patch">PATCH</span>
+        <span class="endpoint-path">/api/v1/issues/:id</span>
+        <span class="endpoint-desc">Update issue</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT Required</span> <span class="demo-badge badge-scope">Scope: issues:write</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-post">POST</span>
+        <span class="endpoint-path">/api/v1/issues/:id/checkout</span>
+        <span class="endpoint-desc">Lock issue for agent work</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">Agent Run Token</span>
+        <div class="callout">
+          <strong>Checkout semantics:</strong> Only one agent may hold a checkout lock at a time. The lock has a configurable TTL (default: 2 hours). If the agent does not release or renew the lock within TTL, it is auto-released and the issue returns to the queue.
+        </div>
+        <div class="endpoint-detail-label">Response 200</div>
+        <div class="code-block"><pre>{
+  <span class="kw">"lockId"</span>: <span class="str">"lock_m4n5o6"</span>,
+  <span class="kw">"expiresAt"</span>: <span class="str">"2026-03-23T12:00:00Z"</span>,
+  <span class="kw">"issue"</span>: { <span class="cm">/* full issue object */</span> }
+}</pre></div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-post">POST</span>
+        <span class="endpoint-path">/api/v1/issues/:id/release</span>
+        <span class="endpoint-desc">Release checkout lock</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Request Body</div>
+        <div class="code-block"><pre>{
+  <span class="kw">"lockId"</span>: <span class="str">"lock_m4n5o6"</span>,
+  <span class="kw">"result"</span>: <span class="str">"completed"</span>,
+  <span class="kw">"summary"</span>: <span class="str">"Implemented rate limiter with 100 req/min default"</span>
+}</pre></div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/issues/:id/comments</span>
+        <span class="endpoint-desc">Get issue comments</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT or API Key</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-post">POST</span>
+        <span class="endpoint-path">/api/v1/issues/:id/comments</span>
+        <span class="endpoint-desc">Add comment to issue</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Request Body</div>
+        <div class="code-block"><pre>{
+  <span class="kw">"body"</span>: <span class="str">"Completed initial implementation. PR #42 ready for review."</span>,
+  <span class="kw">"authorType"</span>: <span class="str">"agent"</span>
+}</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.2c Chat Endpoints -->
+  <div class="subsection" id="api-chat">
+    <div class="subsection-title">2.2 Chat Endpoints</div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-post">POST</span>
+        <span class="endpoint-path">/api/v1/chat/rooms</span>
+        <span class="endpoint-desc">Create chat room</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="code-block"><pre>{
+  <span class="kw">"name"</span>: <span class="str">"Atlas Feature Discussion"</span>,
+  <span class="kw">"agentIds"</span>: [<span class="str">"agt_x7k2m9"</span>, <span class="str">"agt_y3l4n8"</span>],
+  <span class="kw">"type"</span>: <span class="str">"multi_agent"</span>
+}</pre></div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/chat/rooms</span>
+        <span class="endpoint-desc">List chat rooms</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT Required</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-ws">WS</span>
+        <span class="endpoint-path">/api/v1/chat/rooms/:id/stream</span>
+        <span class="endpoint-desc">Real-time chat stream</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">WebSocket Message Types</div>
+        <table class="schema-table">
+          <tr><td>user.message</td><td>object</td><td>Human sends a message to the room</td></tr>
+          <tr><td>agent.message</td><td>object</td><td>Agent posts a complete response</td></tr>
+          <tr><td>agent.typing</td><td>object</td><td>Agent is generating (includes streaming tokens)</td></tr>
+          <tr><td>agent.tool_use</td><td>object</td><td>Agent is executing a tool (shows tool name + args)</td></tr>
+          <tr><td>system.notification</td><td>object</td><td>System events (join, leave, task created)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-post">POST</span>
+        <span class="endpoint-path">/api/v1/chat/rooms/:id/messages</span>
+        <span class="endpoint-desc">Send message (REST fallback)</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="code-block"><pre>{
+  <span class="kw">"content"</span>: <span class="str">"Can you review the auth middleware changes?"</span>,
+  <span class="kw">"replyTo"</span>: <span class="str">"msg_a1b2c3"</span>
+}</pre></div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/chat/rooms/:id/messages</span>
+        <span class="endpoint-desc">Get message history</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Query Parameters</div>
+        <table class="schema-table">
+          <tr><td>before</td><td>string</td><td>Cursor for backward pagination</td></tr>
+          <tr><td>limit</td><td>integer</td><td>Messages per page (default: 50)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.2d Admin Endpoints -->
+  <div class="subsection" id="api-admin">
+    <div class="subsection-title">2.2 Admin Endpoints</div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/admin/users</span>
+        <span class="endpoint-desc">List users</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT Required</span> <span class="demo-badge badge-scope">Scope: admin</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-post">POST</span>
+        <span class="endpoint-path">/api/v1/admin/users</span>
+        <span class="endpoint-desc">Create user</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT Required</span> <span class="demo-badge badge-scope">Scope: admin</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/admin/config</span>
+        <span class="endpoint-desc">Get system configuration</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT Required</span> <span class="demo-badge badge-scope">Scope: admin</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-patch">PATCH</span>
+        <span class="endpoint-path">/api/v1/admin/config</span>
+        <span class="endpoint-desc">Update system configuration</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT Required</span> <span class="demo-badge badge-scope">Scope: admin</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/admin/audit</span>
+        <span class="endpoint-desc">Query audit log</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Query Parameters</div>
+        <table class="schema-table">
+          <tr><td>actorId</td><td>string</td><td>Filter by user or agent ID</td></tr>
+          <tr><td>entityType</td><td>string</td><td>agent, issue, user, config, api_key</td></tr>
+          <tr><td>action</td><td>string</td><td>created, updated, deleted, accessed</td></tr>
+          <tr><td>since</td><td>ISO 8601</td><td>Events after timestamp</td></tr>
+          <tr><td>until</td><td>ISO 8601</td><td>Events before timestamp</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-post">POST</span>
+        <span class="endpoint-path">/api/v1/admin/api-keys</span>
+        <span class="endpoint-desc">Create API key</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="code-block"><pre>{
+  <span class="kw">"name"</span>: <span class="str">"CI Pipeline Key"</span>,
+  <span class="kw">"scopes"</span>: [<span class="str">"agents:read"</span>, <span class="str">"issues:read"</span>, <span class="str">"issues:write"</span>],
+  <span class="kw">"expiresAt"</span>: <span class="str">"2027-03-23T00:00:00Z"</span>
+}</pre></div>
+        <div class="callout callout-warn">
+          <strong>Security:</strong> The full API key is returned only once in the creation response. It is stored as a bcrypt hash. Lost keys must be revoked and recreated.
+        </div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-delete">DELETE</span>
+        <span class="endpoint-path">/api/v1/admin/api-keys/:id</span>
+        <span class="endpoint-desc">Revoke API key</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT Required</span> <span class="demo-badge badge-scope">Scope: admin</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.2e Dashboard Endpoints -->
+  <div class="subsection" id="api-dashboard">
+    <div class="subsection-title">2.2 Dashboard Endpoints</div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/dashboard/panels</span>
+        <span class="endpoint-desc">Get panel configurations</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Authentication</div>
+        <span class="demo-badge badge-auth">JWT Required</span>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-ws">WS</span>
+        <span class="endpoint-path">/api/v1/dashboard/stream</span>
+        <span class="endpoint-desc">Real-time dashboard stream</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="callout">
+          <strong>Dashboard stream</strong> delivers panel update events scoped to the user's active panels. Events are debounced (250ms) to avoid overwhelming the client during burst activity.
+        </div>
+      </div>
+    </div>
+
+    <div class="endpoint">
+      <div class="endpoint-header" onclick="toggleEndpoint(this)">
+        <span class="tag-method tag-get">GET</span>
+        <span class="endpoint-path">/api/v1/dashboard/metrics</span>
+        <span class="endpoint-desc">Aggregate metrics</span>
+        <span class="endpoint-toggle">&#9654;</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-detail-label">Query Parameters</div>
+        <table class="schema-table">
+          <tr><td>range</td><td>string</td><td>1h, 6h, 24h, 7d, 30d</td></tr>
+          <tr><td>metrics</td><td>string[]</td><td>agent_activity, cost_burn, issue_velocity, system_health</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.3 Authentication Flow -->
+  <div class="subsection" id="auth-flow">
+    <div class="subsection-title">2.3 Authentication Flow</div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">JWT Authentication Lifecycle</div>
+      <div class="ascii-diagram"><span class="hi">User Login</span>
+    <span class="lo">|</span>
+    v
+<span class="ok">POST /api/v1/auth/login</span>  -->  Validate credentials
+    <span class="lo">|</span>
+    v
+<span class="hi">JWT Issued</span>
+    <span class="lo">|</span>
+    +----> <span class="ok">Access Token</span>  (15 min TTL, signed RS256)
+    <span class="lo">|</span>
+    +----> <span class="ok">Refresh Token</span> (7 day TTL, stored in httpOnly cookie)
+    <span class="lo">|</span>
+    v
+<span class="hi">API Calls</span>  -->  Authorization: Bearer &lt;access_token&gt;
+    <span class="lo">|</span>
+    v (on 401)
+<span class="warn">POST /api/v1/auth/refresh</span>  -->  New access token issued
+    <span class="lo">|</span>
+    v
+<span class="hi">Agent Run Tokens</span>  (scoped, 1hr TTL, issued by Agent Runtime)
+    <span class="lo">|</span>
+    +----> Scope: <span class="ok">issues:checkout</span>, <span class="ok">comments:write</span>, <span class="ok">files:write</span>
+    +----> Cannot: <span class="warn">admin:*</span>, <span class="warn">agents:write</span>, <span class="warn">users:*</span></div>
+    </div>
+  </div>
+
+  <!-- 2.4 Event System -->
+  <div class="subsection" id="event-system">
+    <div class="subsection-title">2.4 Event System</div>
+
+    <div class="code-block">
+      <pre><span class="cm">// Every mutation emits a structured event</span>
+{
+  <span class="kw">"type"</span>: <span class="str">"issue.updated"</span>,
+  <span class="kw">"entityId"</span>: <span class="str">"iss_d4e5f6"</span>,
+  <span class="kw">"entityType"</span>: <span class="str">"issue"</span>,
+  <span class="kw">"actorId"</span>: <span class="str">"agt_x7k2m9"</span>,
+  <span class="kw">"actorType"</span>: <span class="str">"agent"</span>,
+  <span class="kw">"timestamp"</span>: <span class="str">"2026-03-23T10:15:30.123Z"</span>,
+  <span class="kw">"payload"</span>: {
+    <span class="kw">"changes"</span>: { <span class="kw">"status"</span>: [<span class="str">"open"</span>, <span class="str">"in_progress"</span>] },
+    <span class="kw">"metadata"</span>: { <span class="kw">"runId"</span>: <span class="str">"run_p8q3r1"</span> }
+  }
+}</pre>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Event Distribution Pipeline</div>
+      <div class="ascii-diagram"><span class="hi">Mutation</span> --> <span class="ok">Redis Pub/Sub</span> --+--> <span class="warn">WebSocket Broadcaster</span>  --> Connected clients
+                            <span class="lo">|</span>
+                            +--> <span class="warn">Notification Worker</span>   --> Email / Telegram / Discord
+                            <span class="lo">|</span>
+                            +--> <span class="warn">Analytics Pipeline</span>   --> ClickHouse ingestion
+                            <span class="lo">|</span>
+                            +--> <span class="warn">Audit Logger</span>         --> PostgreSQL (append-only)</div>
+    </div>
+
+    <div class="callout">
+      <strong>Delivery guarantees:</strong> Redis pub/sub provides at-most-once delivery. For critical events (audit, notifications), the service layer writes to PostgreSQL first, then publishes to Redis. The analytics pipeline uses a separate WAL-based ingestion path for durability.
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 3 -- DATABASE SCHEMA
+     ===================================================== -->
+<section class="doc-section" id="database-schema">
+  <div class="section-eyebrow">Section 03</div>
+  <div class="section-title">Database Schema</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    PostgreSQL serves as the primary transactional store. All tables use UUIDs as primary keys with
+    prefixed external IDs for readability. Row-Level Security (RLS) policies enforce access control at
+    the database level, providing defense-in-depth beyond application-layer checks.
+  </div>
+
+  <!-- Users -->
+  <div class="subsection">
+    <div class="subsection-title">Core Tables</div>
+
+    <div class="collapsible-header open" onclick="toggleCollapsible(this)">
+      <span class="toggle-icon">&#9654;</span>
+      <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">users</span>
+      <span style="font-family:var(--font-ui);font-size:10px;color:var(--text-muted);margin-left:8px">Platform user accounts</span>
+    </div>
+    <div class="collapsible-body" style="display:block">
+      <table class="schema-table">
+        <thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pk">id</span></td><td>uuid</td><td>PRIMARY KEY, default gen_random_uuid()</td></tr>
+          <tr><td>external_id</td><td>text</td><td>UNIQUE, prefix: usr_</td></tr>
+          <tr><td>email</td><td>text</td><td>UNIQUE, NOT NULL</td></tr>
+          <tr><td>name</td><td>text</td><td>NOT NULL</td></tr>
+          <tr><td>role</td><td>text</td><td>CHECK (role IN ('admin','operator','viewer'))</td></tr>
+          <tr><td>password_hash</td><td>text</td><td>bcrypt, NOT NULL</td></tr>
+          <tr><td>created_at</td><td>timestamptz</td><td>DEFAULT now()</td></tr>
+          <tr><td>updated_at</td><td>timestamptz</td><td>DEFAULT now()</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="toggle-icon">&#9654;</span>
+      <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">agents</span>
+      <span style="font-family:var(--font-ui);font-size:10px;color:var(--text-muted);margin-left:8px">AI agent definitions and state</span>
+    </div>
+    <div class="collapsible-body">
+      <table class="schema-table">
+        <thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pk">id</span></td><td>uuid</td><td>PRIMARY KEY</td></tr>
+          <tr><td>external_id</td><td>text</td><td>UNIQUE, prefix: agt_</td></tr>
+          <tr><td>name</td><td>text</td><td>NOT NULL</td></tr>
+          <tr><td>adapter</td><td>text</td><td>NOT NULL (claude_local, codex_local, gemini_local, api, custom)</td></tr>
+          <tr><td><span class="fk">project_id</span></td><td>uuid</td><td>REFERENCES projects(id)</td></tr>
+          <tr><td>status</td><td>text</td><td>CHECK (status IN ('provisioned','idle','running','paused','archived'))</td></tr>
+          <tr><td>config</td><td>jsonb</td><td>NOT NULL, DEFAULT '{}'</td></tr>
+          <tr><td>created_by</td><td>uuid</td><td>REFERENCES users(id)</td></tr>
+          <tr><td>created_at</td><td>timestamptz</td><td>DEFAULT now()</td></tr>
+          <tr><td>updated_at</td><td>timestamptz</td><td>DEFAULT now()</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="toggle-icon">&#9654;</span>
+      <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">projects</span>
+      <span style="font-family:var(--font-ui);font-size:10px;color:var(--text-muted);margin-left:8px">Project containers for issues and agents</span>
+    </div>
+    <div class="collapsible-body">
+      <table class="schema-table">
+        <thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pk">id</span></td><td>uuid</td><td>PRIMARY KEY</td></tr>
+          <tr><td>external_id</td><td>text</td><td>UNIQUE, prefix: proj_</td></tr>
+          <tr><td>name</td><td>text</td><td>NOT NULL</td></tr>
+          <tr><td>description</td><td>text</td><td></td></tr>
+          <tr><td>repo_url</td><td>text</td><td><span class="nullable">nullable</span></td></tr>
+          <tr><td>created_by</td><td>uuid</td><td>REFERENCES users(id)</td></tr>
+          <tr><td>created_at</td><td>timestamptz</td><td>DEFAULT now()</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="toggle-icon">&#9654;</span>
+      <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">issues</span>
+      <span style="font-family:var(--font-ui);font-size:10px;color:var(--text-muted);margin-left:8px">Tasks and work items</span>
+    </div>
+    <div class="collapsible-body">
+      <table class="schema-table">
+        <thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pk">id</span></td><td>uuid</td><td>PRIMARY KEY</td></tr>
+          <tr><td>external_id</td><td>text</td><td>UNIQUE, prefix: iss_</td></tr>
+          <tr><td>title</td><td>text</td><td>NOT NULL</td></tr>
+          <tr><td>body</td><td>text</td><td></td></tr>
+          <tr><td><span class="fk">project_id</span></td><td>uuid</td><td>REFERENCES projects(id), NOT NULL</td></tr>
+          <tr><td>status</td><td>text</td><td>CHECK (status IN ('open','in_progress','review','closed'))</td></tr>
+          <tr><td>priority</td><td>integer</td><td>CHECK (priority BETWEEN 1 AND 5)</td></tr>
+          <tr><td>labels</td><td>text[]</td><td>DEFAULT '{}'</td></tr>
+          <tr><td><span class="fk">assignee_agent_id</span></td><td>uuid</td><td>REFERENCES agents(id), <span class="nullable">nullable</span></td></tr>
+          <tr><td>locked_by</td><td>uuid</td><td>REFERENCES agents(id), <span class="nullable">nullable</span></td></tr>
+          <tr><td>lock_expires_at</td><td>timestamptz</td><td><span class="nullable">nullable</span></td></tr>
+          <tr><td>created_by</td><td>uuid</td><td>REFERENCES users(id)</td></tr>
+          <tr><td>created_at</td><td>timestamptz</td><td>DEFAULT now()</td></tr>
+          <tr><td>updated_at</td><td>timestamptz</td><td>DEFAULT now()</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="toggle-icon">&#9654;</span>
+      <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">runs</span>
+      <span style="font-family:var(--font-ui);font-size:10px;color:var(--text-muted);margin-left:8px">Agent execution records</span>
+    </div>
+    <div class="collapsible-body">
+      <table class="schema-table">
+        <thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pk">id</span></td><td>uuid</td><td>PRIMARY KEY</td></tr>
+          <tr><td>external_id</td><td>text</td><td>UNIQUE, prefix: run_</td></tr>
+          <tr><td><span class="fk">agent_id</span></td><td>uuid</td><td>REFERENCES agents(id), NOT NULL</td></tr>
+          <tr><td><span class="fk">issue_id</span></td><td>uuid</td><td>REFERENCES issues(id), <span class="nullable">nullable</span></td></tr>
+          <tr><td>status</td><td>text</td><td>CHECK (status IN ('queued','running','completed','failed','cancelled'))</td></tr>
+          <tr><td>turns_used</td><td>integer</td><td>DEFAULT 0</td></tr>
+          <tr><td>cost_usd</td><td>numeric(10,4)</td><td>DEFAULT 0</td></tr>
+          <tr><td>started_at</td><td>timestamptz</td><td></td></tr>
+          <tr><td>completed_at</td><td>timestamptz</td><td><span class="nullable">nullable</span></td></tr>
+          <tr><td>summary</td><td>text</td><td><span class="nullable">nullable</span></td></tr>
+          <tr><td>error</td><td>text</td><td><span class="nullable">nullable</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="toggle-icon">&#9654;</span>
+      <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">audit_log</span>
+      <span style="font-family:var(--font-ui);font-size:10px;color:var(--text-muted);margin-left:8px">Immutable audit trail</span>
+    </div>
+    <div class="collapsible-body">
+      <table class="schema-table">
+        <thead><tr><th>Column</th><th>Type</th><th>Constraints</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pk">id</span></td><td>bigint</td><td>PRIMARY KEY, GENERATED ALWAYS AS IDENTITY</td></tr>
+          <tr><td>entity_type</td><td>text</td><td>NOT NULL</td></tr>
+          <tr><td>entity_id</td><td>uuid</td><td>NOT NULL</td></tr>
+          <tr><td>action</td><td>text</td><td>NOT NULL (created, updated, deleted, accessed)</td></tr>
+          <tr><td>actor_type</td><td>text</td><td>user, agent, system</td></tr>
+          <tr><td>actor_id</td><td>uuid</td><td><span class="nullable">nullable</span></td></tr>
+          <tr><td>payload</td><td>jsonb</td><td>Full diff of changes</td></tr>
+          <tr><td>ip_address</td><td>inet</td><td><span class="nullable">nullable</span></td></tr>
+          <tr><td>created_at</td><td>timestamptz</td><td>DEFAULT now()</td></tr>
+        </tbody>
+      </table>
+      <div class="callout callout-warn">
+        <strong>Append-only:</strong> The audit_log table has no UPDATE or DELETE privileges granted to any application role. A database trigger rejects all UPDATE/DELETE attempts. Partition by month for query performance.
+      </div>
+    </div>
+
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="toggle-icon">&#9654;</span>
+      <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">Additional tables</span>
+      <span style="font-family:var(--font-ui);font-size:10px;color:var(--text-muted);margin-left:8px">comments, approvals, api_keys, chat_rooms, chat_messages, budgets, notifications</span>
+    </div>
+    <div class="collapsible-body">
+      <table class="spec-table">
+        <thead><tr><th>Table</th><th>Purpose</th><th>Key Relations</th></tr></thead>
+        <tbody>
+          <tr><td>comments</td><td>Issue comments from users and agents</td><td>FK to issues, polymorphic author (user/agent)</td></tr>
+          <tr><td>approvals</td><td>Exec-approval requests for sensitive agent actions</td><td>FK to runs, FK to users (approver)</td></tr>
+          <tr><td>api_keys</td><td>API key records (hash stored, not plaintext)</td><td>FK to users (creator)</td></tr>
+          <tr><td>chat_rooms</td><td>Chat room definitions with member lists</td><td>JSONB agent_ids and user_ids arrays</td></tr>
+          <tr><td>chat_messages</td><td>Individual chat messages with streaming support</td><td>FK to chat_rooms, polymorphic sender</td></tr>
+          <tr><td>budgets</td><td>Per-agent daily/monthly budget tracking</td><td>FK to agents, unique per agent+period</td></tr>
+          <tr><td>notifications</td><td>User notification queue with read status</td><td>FK to users, polymorphic source entity</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Indexes -->
+  <div class="subsection">
+    <div class="subsection-title">Key Indexes</div>
+    <div class="code-block"><pre><span class="cm">-- Performance-critical indexes</span>
+<span class="kw">CREATE INDEX</span> idx_issues_project_status <span class="kw">ON</span> issues(project_id, status);
+<span class="kw">CREATE INDEX</span> idx_issues_assignee <span class="kw">ON</span> issues(assignee_agent_id) <span class="kw">WHERE</span> assignee_agent_id IS NOT NULL;
+<span class="kw">CREATE INDEX</span> idx_runs_agent_status <span class="kw">ON</span> runs(agent_id, status);
+<span class="kw">CREATE INDEX</span> idx_runs_started <span class="kw">ON</span> runs(started_at <span class="kw">DESC</span>);
+<span class="kw">CREATE INDEX</span> idx_audit_entity <span class="kw">ON</span> audit_log(entity_type, entity_id, created_at <span class="kw">DESC</span>);
+<span class="kw">CREATE INDEX</span> idx_audit_actor <span class="kw">ON</span> audit_log(actor_id, created_at <span class="kw">DESC</span>);
+<span class="kw">CREATE INDEX</span> idx_chat_messages_room <span class="kw">ON</span> chat_messages(room_id, created_at <span class="kw">DESC</span>);
+<span class="kw">CREATE INDEX</span> idx_notifications_user <span class="kw">ON</span> notifications(user_id, read <span class="kw">ASC</span>, created_at <span class="kw">DESC</span>);</pre></div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 4 -- AGENT RUNTIME ARCHITECTURE
+     ===================================================== -->
+<section class="doc-section" id="agent-runtime">
+  <div class="section-eyebrow">Section 04</div>
+  <div class="section-title">Agent Runtime Architecture</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    The agent runtime manages the complete lifecycle of AI agents, from provisioning through execution
+    to budget enforcement. OpenClaw serves as the process-level runtime while Central Cortex handles
+    orchestration, scheduling, and state management.
+  </div>
+
+  <!-- 4.1 OpenClaw as Runtime -->
+  <div class="subsection">
+    <div class="subsection-title">4.1 OpenClaw as Runtime</div>
+    <div class="card-grid-2">
+      <div class="card card-accent">
+        <div class="card-label">Process Management</div>
+        <div class="card-body">OpenClaw gateway spawns and manages agent processes. Each agent run gets an isolated process with its own working directory, environment variables, and resource limits. Process health is monitored via stdout/stderr streams.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Exec-Approvals</div>
+        <div class="card-body">Sensitive tool invocations (file writes, bash commands, API calls) can require human approval before execution. The approval request is routed through Central Cortex's notification system and can be approved via web UI or Telegram.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Channel System</div>
+        <div class="card-body">Agents are accessible through multiple channels simultaneously: Telegram bots for mobile access, Discord bots for team collaboration, and the web UI for full-featured interaction. All channels share the same agent state and context.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Session Management</div>
+        <div class="card-body">Each agent maintains session context across interactions. The context window is managed through a combination of sliding window (recent messages), pinned context (always included), and Oracle-injected knowledge base content.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4.2 Agent Lifecycle -->
+  <div class="subsection" id="agent-lifecycle">
+    <div class="subsection-title">4.2 Agent Lifecycle</div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Agent State Machine</div>
+      <div class="ascii-diagram">
+<span class="ok">Provisioned</span> ----> <span class="hi">Idle</span> ----> <span class="warn">Heartbeat Triggered</span> ----> <span class="ok">Running</span> ----> <span class="hi">Completing</span> ----> <span class="hi">Idle</span>
+                   <span class="lo">^</span>                                          <span class="lo">|</span>
+                   <span class="lo">|</span>                                          <span class="lo">v</span>
+                   <span class="lo">|</span>                                   <span class="warn">Budget Exceeded?</span>
+                   <span class="lo">|</span>                                    <span class="lo">/          \</span>
+                   <span class="lo">|</span>                                  No           Yes
+                   <span class="lo">|</span>                                  <span class="lo">|</span>             <span class="lo">|</span>
+                   <span class="lo">+----------------------------------+</span>        <span class="warn">Paused</span>
+</div>
+    </div>
+
+    <div class="pipeline">
+      <div class="pipe-step">Provisioned</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step active">Idle</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step">Heartbeat</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step active">Running</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step">Completing</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step active">Idle</div>
+    </div>
+  </div>
+
+  <!-- 4.3 Adapter System -->
+  <div class="subsection">
+    <div class="subsection-title">4.3 Adapter System</div>
+    <table class="spec-table">
+      <thead><tr><th>Adapter</th><th>Process</th><th>Model Access</th><th>Use Case</th></tr></thead>
+      <tbody>
+        <tr><td>claude_local</td><td>Spawns Claude Code CLI</td><td>Claude Sonnet/Opus via CLI</td><td>Primary coding agent, full tool access</td></tr>
+        <tr><td>codex_local</td><td>Spawns Codex CLI</td><td>OpenAI Codex via CLI</td><td>Alternative coding agent</td></tr>
+        <tr><td>gemini_local</td><td>Spawns Gemini CLI</td><td>Gemini via CLI</td><td>Multi-modal tasks, document analysis</td></tr>
+        <tr><td>api</td><td>Direct API calls (no CLI)</td><td>Any provider via HTTP</td><td>Lightweight tasks, no filesystem access needed</td></tr>
+        <tr><td>custom</td><td>Plugin-based adapters</td><td>User-defined</td><td>Specialized workflows, custom tool chains</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 4.4 Heartbeat Deep Dive -->
+  <div class="subsection" id="heartbeat-deep">
+    <div class="subsection-title">4.4 Heartbeat Deep Dive</div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Heartbeat Execution Cycle</div>
+      <div class="ascii-diagram">
+<span class="hi">1. TRIGGER</span>        Cron fires or manual trigger via API
+       <span class="lo">|</span>
+       v
+<span class="hi">2. WAKE</span>           Agent process spawned via adapter
+       <span class="lo">|</span>
+       v
+<span class="hi">3. CHECK</span>          Query assigned issues (ordered by priority)
+       <span class="lo">|</span>
+       v
+<span class="hi">4. CHECKOUT</span>       Lock highest-priority unblocked issue
+       <span class="lo">|</span>
+       v
+<span class="hi">5. EXECUTE</span>        Work on issue (up to N turns, budget-bounded)
+       <span class="lo">|</span>
+       v
+<span class="hi">6. POST RESULTS</span>   Comment on issue, update status, push code
+       <span class="lo">|</span>
+       v
+<span class="hi">7. RELEASE</span>        Release checkout lock with result summary
+       <span class="lo">|</span>
+       v
+<span class="hi">8. SLEEP</span>          Process terminated, agent returns to Idle
+</div>
+    </div>
+
+    <div class="callout">
+      <strong>Budget check at each turn:</strong> After every agent turn, the runtime checks remaining budget. If the daily or monthly limit would be exceeded by the next turn's estimated cost, the agent gracefully completes with a summary of work done and transitions to Paused state.
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 5 -- CHAT ENGINE ARCHITECTURE
+     ===================================================== -->
+<section class="doc-section" id="chat-engine">
+  <div class="section-eyebrow">Section 05</div>
+  <div class="section-title">Chat Engine Architecture</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    The chat engine is a key differentiator from Paperclip. It provides real-time conversational
+    access to agents with streaming responses, multi-agent rooms, and seamless conversion of chat
+    discussions into actionable tasks.
+  </div>
+
+  <!-- 5.1 Real-time Chat Protocol -->
+  <div class="subsection" id="chat-protocol">
+    <div class="subsection-title">5.1 Real-time Chat Protocol</div>
+
+    <div class="code-block">
+      <pre><span class="cm">// WebSocket connection</span>
+<span class="kw">const</span> ws = <span class="kw">new</span> WebSocket(<span class="str">'wss://cortex.example.com/api/v1/chat/rooms/room_123/stream'</span>);
+
+<span class="cm">// Incoming message types</span>
+ws.onmessage = (event) => {
+  <span class="kw">const</span> msg = JSON.parse(event.data);
+  <span class="kw">switch</span> (msg.type) {
+    <span class="kw">case</span> <span class="str">'user.message'</span>:      <span class="cm">// Human sent a message</span>
+    <span class="kw">case</span> <span class="str">'agent.message'</span>:     <span class="cm">// Agent posted complete response</span>
+    <span class="kw">case</span> <span class="str">'agent.typing'</span>:      <span class="cm">// Streaming tokens { delta: "..." }</span>
+    <span class="kw">case</span> <span class="str">'agent.tool_use'</span>:    <span class="cm">// Tool execution { tool, args, status }</span>
+    <span class="kw">case</span> <span class="str">'system.notification'</span>: <span class="cm">// Join/leave/task events</span>
+  }
+};</pre>
+    </div>
+
+    <div class="card-grid-3">
+      <div class="card">
+        <div class="card-label">Streaming Tokens</div>
+        <div class="card-body">Agent responses stream token-by-token as they are generated. The client renders incrementally, showing a typing indicator during tool execution pauses.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Multi-Agent Rooms</div>
+        <div class="card-body">Multiple agents can be assigned to a single room. When a user sends a message, agents are invoked based on routing rules (round-robin, topic-based, or all-respond).</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Tool Visibility</div>
+        <div class="card-body">When an agent uses a tool (read file, execute bash, search), the tool name and arguments are streamed to the chat as collapsible tool_use events so the user can follow the agent's reasoning.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.2 Chat-to-Task Bridge -->
+  <div class="subsection">
+    <div class="subsection-title">5.2 Chat-to-Task Bridge</div>
+
+    <div class="pipeline">
+      <div class="pipe-step">Chat Message(s)</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step active">Select + "Create Task"</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step">Pre-filled Issue</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step active">Assigned to Agent</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step">Tracked in Project</div>
+    </div>
+
+    <div class="card-grid-2">
+      <div class="card card-accent">
+        <div class="card-label">User-initiated</div>
+        <div class="card-body">Users select one or more chat messages, click "Create Task", and get a pre-filled issue form with the chat context attached. The issue is linked back to the originating chat room for traceability.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Agent-initiated</div>
+        <div class="card-body">Agents can self-create tasks from chat discussions when they identify work that requires tracked follow-up. The agent calls the issues API with its run token and links the issue to the conversation.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.3 Context Management -->
+  <div class="subsection">
+    <div class="subsection-title">5.3 Context Management</div>
+    <div class="stack-layers">
+      <div class="stack-layer">
+        <div class="stack-layer-num">C1</div>
+        <div class="stack-layer-name">Sliding Window</div>
+        <div class="stack-layer-desc">Last N messages (configurable, default 50). Provides immediate conversational context. Oldest messages are pruned when the window exceeds the model's context limit.</div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">C2</div>
+        <div class="stack-layer-name">Pinned Context</div>
+        <div class="stack-layer-desc">Important messages marked as pinned by users or agents. Always included in the context regardless of sliding window position. Used for project requirements, architectural decisions, and key constraints.</div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">C3</div>
+        <div class="stack-layer-name">Agent Memory</div>
+        <div class="stack-layer-desc">Cross-session recall stored as key-value pairs in the agent's config. Persisted to PostgreSQL. Used for preferences, learned patterns, and long-running project context that spans multiple conversations.</div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">C4</div>
+        <div class="stack-layer-name">Oracle Injection</div>
+        <div class="stack-layer-desc">Relevant knowledge base content retrieved via semantic search (pgvector). Injected as system context at the start of each agent turn. Sources include documentation, previous agent runs, and requirements documents.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 6 -- DASHBOARD ARCHITECTURE
+     ===================================================== -->
+<section class="doc-section" id="dashboard-arch">
+  <div class="section-eyebrow">Section 06</div>
+  <div class="section-title">Dashboard Architecture</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    The dashboard provides real-time operational intelligence through a configurable panel system.
+    Each panel is a self-contained component with its own data source, rendering logic, and
+    configuration schema.
+  </div>
+
+  <!-- 6.1 Panel System -->
+  <div class="subsection" id="panel-system">
+    <div class="subsection-title">6.1 Panel System</div>
+
+    <table class="spec-table">
+      <thead><tr><th>Property</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>dataSource</td><td>REST | WS topic</td><td>Where the panel fetches its data from</td></tr>
+        <tr><td>renderFn</td><td>SvelteComponent</td><td>The Svelte component that renders the panel content</td></tr>
+        <tr><td>configSchema</td><td>JSON Schema</td><td>Defines available filters (time range, agent, project)</td></tr>
+        <tr><td>layout</td><td>GridSpec</td><td>Size in grid units: 1x1, 2x1, 2x2</td></tr>
+        <tr><td>refreshInterval</td><td>number | null</td><td>Polling interval (ms) for REST sources, null for WS</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 6.2 Real-time Pipeline -->
+  <div class="subsection">
+    <div class="subsection-title">6.2 Real-time Pipeline</div>
+
+    <div class="pipeline">
+      <div class="pipe-step">Mutation</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step">PostgreSQL</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step active">Trigger</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step">Redis Pub/Sub</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step active">WS Broadcast</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step">Panel Update</div>
+    </div>
+
+    <div class="callout">
+      <strong>Latency target:</strong> Less than 500ms end-to-end from database mutation to panel visual update. Achieved through PostgreSQL LISTEN/NOTIFY triggers that push events to Redis, which broadcasts to WebSocket connections. Panel updates are debounced at 250ms to batch rapid mutations.
+    </div>
+  </div>
+
+  <!-- 6.3 Built-in Panels -->
+  <div class="subsection">
+    <div class="subsection-title">6.3 Built-in Panels</div>
+    <div class="card-grid-4">
+      <div class="card">
+        <div class="card-label">Agent Activity Feed</div>
+        <div class="card-body">Live stream of agent actions: runs started, issues checked out, comments posted, code pushed. Filterable by agent and project.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Cost Burn Rate</div>
+        <div class="card-body">Real-time cost tracking with daily/monthly burn visualization. Shows per-agent breakdown and projected monthly spend with budget threshold alerts.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Issue Velocity</div>
+        <div class="card-body">Throughput metrics: issues opened vs. closed over time, average time-to-close, velocity trends. Compares human vs. agent completion rates.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">System Health</div>
+        <div class="card-body">Infrastructure monitoring: API response times, WebSocket connection count, Redis memory, PostgreSQL connection pool utilization, error rates.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Approval Queue</div>
+        <div class="card-body">Pending exec-approval requests that need human review. Shows agent, tool, arguments, and time-in-queue. One-click approve/reject actions.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Agent Roster</div>
+        <div class="card-body">All agents with current status, last active time, daily cost, and assigned issue count. Quick actions: trigger heartbeat, pause, view config.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Chat Activity</div>
+        <div class="card-body">Active conversations across all rooms. Shows message volume, response times, and tasks created from chat. Links to open any room.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Requirements Progress</div>
+        <div class="card-body">Tracks implementation progress of requirements. Maps issues to requirements and shows overall completion percentage per project.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 7 -- TECHNOLOGY STACK DECISION MATRIX
+     ===================================================== -->
+<section class="doc-section" id="tech-decisions">
+  <div class="section-eyebrow">Section 07</div>
+  <div class="section-title">Technology Stack Decisions</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Each technology choice was evaluated against team familiarity, ecosystem compatibility with
+    OpenClaw, operational complexity, and long-term maintainability. The matrix below documents the
+    decision rationale for each concern.
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Decision Matrix</div>
+
+    <div class="feature-row feature-row-header">
+      <div class="feature-row-name">Concern</div>
+      <div class="feature-row-cell">Options Evaluated</div>
+      <div class="feature-row-cell">Recommendation</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Frontend</div>
+      <div class="feature-row-cell">SvelteKit vs Next.js vs Astro. SvelteKit produces smaller bundles with less runtime overhead. Next.js has the largest ecosystem but heavier. Astro is content-focused, not ideal for interactive dashboards.</div>
+      <div class="feature-row-cell" style="color:var(--accent)"><strong>SvelteKit</strong> -- Lighter, faster, less opinionated. Excellent real-time support via WebSocket stores. Server-side rendering for initial load performance.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">API Runtime</div>
+      <div class="feature-row-cell">Node.js/TypeScript vs Go vs Rust. Go has better concurrency primitives. Rust offers maximum performance. Node/TS has team familiarity and OpenClaw compatibility.</div>
+      <div class="feature-row-cell" style="color:var(--accent)"><strong>Node.js + TypeScript</strong> -- Team familiarity, shared types with frontend, OpenClaw is Node-based. Express/Fastify for REST, ws for WebSocket.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Primary Database</div>
+      <div class="feature-row-cell">PostgreSQL (confirmed). RLS for access control, JSONB for flexible config storage, LISTEN/NOTIFY for real-time triggers, pgvector for embeddings.</div>
+      <div class="feature-row-cell" style="color:var(--accent)"><strong>PostgreSQL 16+</strong> -- Confirmed. All requirements met by a single database with extensions.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Cache / Pub-Sub</div>
+      <div class="feature-row-cell">Redis (confirmed). Used for session storage, API response caching, rate limiter state, and pub/sub event distribution to WebSocket connections.</div>
+      <div class="feature-row-cell" style="color:var(--accent)"><strong>Redis 7+</strong> -- Confirmed. Single service for caching, sessions, and event distribution.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Analytics Store</div>
+      <div class="feature-row-cell">ClickHouse vs TimescaleDB vs plain PostgreSQL. ClickHouse handles high-cardinality analytics at scale. TimescaleDB is simpler but less performant at volume.</div>
+      <div class="feature-row-cell" style="color:var(--accent)"><strong>ClickHouse</strong> -- Purpose-built for analytics workloads. Columnar storage with excellent compression for time-series event data.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Vector Search</div>
+      <div class="feature-row-cell">pgvector vs Pinecone vs Qdrant. pgvector avoids an extra service. Pinecone is managed but adds vendor dependency. Qdrant is performant but adds operational complexity.</div>
+      <div class="feature-row-cell" style="color:var(--accent)"><strong>pgvector</strong> -- Simplicity wins. Lives inside PostgreSQL, no extra service to manage. Sufficient performance for current scale.</div>
+    </div>
+
+    <div class="feature-row">
+      <div class="feature-row-name">Deployment</div>
+      <div class="feature-row-cell">Docker Compose for local development. Kubernetes for production. Single-VM option for staging environments.</div>
+      <div class="feature-row-cell" style="color:var(--accent)"><strong>Docker Compose &#8594; Kubernetes</strong> -- Progressive complexity. Start simple, scale when needed.</div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 8 -- SECURITY ARCHITECTURE
+     ===================================================== -->
+<section class="doc-section" id="security">
+  <div class="section-eyebrow">Section 08</div>
+  <div class="section-title">Security Architecture</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Security is applied at every layer: network, application, database, and agent runtime. The
+    defense-in-depth approach ensures that a compromise at any single layer does not grant unrestricted
+    access to the system.
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">RBAC Model</div>
+    <table class="spec-table">
+      <thead><tr><th>Role</th><th>Agents</th><th>Issues</th><th>Chat</th><th>Admin</th><th>Dashboard</th></tr></thead>
+      <tbody>
+        <tr><td>Admin</td><td>Full CRUD</td><td>Full CRUD</td><td>All rooms</td><td>Full access</td><td>All panels + config</td></tr>
+        <tr><td>Operator</td><td>CRUD own project</td><td>CRUD own project</td><td>Own rooms</td><td>Read audit only</td><td>All panels</td></tr>
+        <tr><td>Viewer</td><td>Read only</td><td>Read + comment</td><td>Read only</td><td>No access</td><td>Read panels</td></tr>
+        <tr><td>Agent (run token)</td><td>Read own</td><td>Checkout + comment</td><td>Own rooms</td><td>No access</td><td>No access</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Security Controls</div>
+    <div class="card-grid-3">
+      <div class="card">
+        <div class="card-label">Agent Sandboxing</div>
+        <div class="card-body">Agent processes run in isolated containers with restricted filesystem access (working directory only), no network access except to approved endpoints, and configurable tool allow-lists via exec-approvals.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Secret Management</div>
+        <div class="card-body">All secrets (API keys, database credentials, JWT signing keys) stored in environment variables, never in code or config files. Production uses Vault or cloud-native secret managers.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Data Encryption</div>
+        <div class="card-body">TLS 1.3 for all connections. PostgreSQL connections encrypted via SSL. Redis connections encrypted via TLS. Sensitive JSONB fields (agent configs with API keys) encrypted at rest with AES-256-GCM.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Rate Limiting</div>
+        <div class="card-body">Token bucket rate limiter per user/API key, stored in Redis. Default limits: 100 req/min for authenticated users, 1000 req/min for API keys. Configurable per endpoint.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Audit Trail</div>
+        <div class="card-body">Every mutation logged to append-only audit_log table. Includes actor identity, action, entity, timestamp, IP address, and full payload diff. Retained for 2 years minimum.</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Database RLS</div>
+        <div class="card-body">Row-Level Security policies on all tables ensure users can only access their own projects' data. RLS is the last line of defense if application-layer checks are bypassed.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 9 -- DEPLOYMENT ARCHITECTURE
+     ===================================================== -->
+<section class="doc-section" id="deployment">
+  <div class="section-eyebrow">Section 09</div>
+  <div class="section-title">Deployment Architecture</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Three deployment tiers support the development lifecycle from local hacking to production
+    operations. Each tier uses the same container images with environment-specific configuration.
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Deployment Tiers</div>
+    <div class="stack-layers">
+      <div class="stack-layer">
+        <div class="stack-layer-num">D1</div>
+        <div class="stack-layer-name">Local Development</div>
+        <div class="stack-layer-desc">Docker Compose orchestrates all services: API server, PostgreSQL, Redis, ClickHouse, and the SvelteKit dev server. Hot-reload enabled for both frontend and backend. Local .env file for configuration.</div>
+        <div class="stack-layer-tags"><span class="tag">Docker Compose</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">D2</div>
+        <div class="stack-layer-name">Staging</div>
+        <div class="stack-layer-desc">Single VM deployment using Docker Compose with production-like configuration. SSL termination via Caddy reverse proxy. Shared PostgreSQL and Redis instances. Used for integration testing and demos.</div>
+        <div class="stack-layer-tags"><span class="tag">Single VM</span><span class="tag">Caddy</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">D3</div>
+        <div class="stack-layer-name">Production</div>
+        <div class="stack-layer-desc">Kubernetes cluster with horizontal pod autoscaling. Managed PostgreSQL (RDS or equivalent), managed Redis (ElastiCache), and ClickHouse cluster. Ingress via NGINX with cert-manager for TLS. Prometheus + Grafana for monitoring.</div>
+        <div class="stack-layer-tags"><span class="tag">Kubernetes</span><span class="tag">Helm</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">CI/CD Pipeline</div>
+    <div class="pipeline">
+      <div class="pipe-step">Push to main</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step active">Lint + Type Check</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step">Unit Tests</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step active">Integration Tests</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step">Build Images</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step active">Deploy Staging</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step">Smoke Tests</div>
+      <div class="pipe-arrow">&#8594;</div>
+      <div class="pipe-step active">Deploy Production</div>
+    </div>
+    <div class="callout">
+      <strong>GitHub Actions</strong> runs the full pipeline. Production deploys require manual approval gate. Rollback is automated via Kubernetes rolling update strategy with health-check gates.
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SECTION 10 -- MIGRATION STRATEGY
+     ===================================================== -->
+<section class="doc-section" id="migration">
+  <div class="section-eyebrow">Section 10</div>
+  <div class="section-title">Migration Strategy</div>
+  <div class="section-divider"></div>
+  <div class="section-intro">
+    Migrating from Paperclip to the Central Cortex API is designed to be gradual, reversible, and
+    zero-downtime. The Paperclip Bridge adapter enables both systems to operate simultaneously during
+    the transition period.
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Migration Phases</div>
+
+    <div class="stack-layers">
+      <div class="stack-layer">
+        <div class="stack-layer-num">P1</div>
+        <div class="stack-layer-name">Parallel Operation</div>
+        <div class="stack-layer-desc">Deploy Central Cortex alongside Paperclip. The Paperclip Bridge adapter translates Paperclip API calls to Central Cortex equivalents. All new data written to both systems. Duration: 2-4 weeks.</div>
+        <div class="stack-layer-tags"><span class="tag tag-accent">Phase 1</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">P2</div>
+        <div class="stack-layer-name">Data Migration</div>
+        <div class="stack-layer-desc">Run migration scripts to backfill historical data from Paperclip to Central Cortex. Validate data integrity with checksums. Agents continue using Paperclip Bridge during migration.</div>
+        <div class="stack-layer-tags"><span class="tag tag-accent">Phase 2</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">P3</div>
+        <div class="stack-layer-name">Gradual Cutover</div>
+        <div class="stack-layer-desc">Agent-by-agent migration from Paperclip to native Central Cortex API. Each agent is reconfigured to use native endpoints. Bridge remains active for unmigrated agents.</div>
+        <div class="stack-layer-tags"><span class="tag tag-accent">Phase 3</span></div>
+      </div>
+      <div class="stack-layer">
+        <div class="stack-layer-num">P4</div>
+        <div class="stack-layer-name">Paperclip Sunset</div>
+        <div class="stack-layer-desc">Once all agents migrated and stable for 2 weeks, the Paperclip Bridge is disabled. Paperclip infrastructure decommissioned. Central Cortex becomes the sole API.</div>
+        <div class="stack-layer-tags"><span class="tag tag-accent">Phase 4</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Rollback Strategy</div>
+    <div class="card-grid-2">
+      <div class="card card-accent">
+        <div class="card-label">Per-Agent Rollback</div>
+        <div class="card-body">Any individual agent can be rolled back to Paperclip by reconfiguring its adapter. The Bridge adapter remains functional until Phase 4 is complete. Agent state is maintained in both systems during parallel operation.</div>
+      </div>
+      <div class="card card-accent">
+        <div class="card-label">Full Rollback</div>
+        <div class="card-body">Before Phase 4, a full rollback to Paperclip is possible by redirecting all traffic through the Bridge adapter. Data written to Central Cortex during the migration period is preserved for future re-migration.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Data Migration Scripts</div>
+    <div class="code-block"><pre><span class="cm">// Migration script structure (Node.js/TypeScript)</span>
+<span class="kw">interface</span> <span class="ty">MigrationStep</span> {
+  name: <span class="ty">string</span>;
+  up(): <span class="ty">Promise</span>&lt;<span class="ty">void</span>&gt;;      <span class="cm">// Forward migration</span>
+  down(): <span class="ty">Promise</span>&lt;<span class="ty">void</span>&gt;;    <span class="cm">// Rollback</span>
+  validate(): <span class="ty">Promise</span>&lt;<span class="ty">boolean</span>&gt;; <span class="cm">// Data integrity check</span>
+}
+
+<span class="cm">// Steps execute in order:</span>
+<span class="cm">// 1. migrate_users       -- Paperclip users to Central Cortex</span>
+<span class="cm">// 2. migrate_projects    -- Project structure and metadata</span>
+<span class="cm">// 3. migrate_agents      -- Agent configs and state</span>
+<span class="cm">// 4. migrate_issues      -- Issues with full history</span>
+<span class="cm">// 5. migrate_runs        -- Run history and cost records</span>
+<span class="cm">// 6. migrate_audit       -- Audit trail (append to existing)</span>
+<span class="cm">// 7. validate_checksums  -- Compare record counts and hashes</span></pre></div>
+  </div>
+</section>
+
+<!-- END -->
+<div style="height:80px;border-top:1px solid var(--border-light);margin-top:40px;display:flex;align-items:center;gap:16px;padding-top:24px;">
+  <div style="font-family:var(--font-ui);font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-muted)">Central Cortex -- Technical Architecture Document -- v2.0 -- 2026-03-23</div>
+  <div style="margin-left:auto;font-family:var(--font-ui);font-size:9px;color:var(--text-muted)">DX-1 Ecosystem</div>
+</div>
+
+</div><!-- /content-area -->
+</div><!-- /main-content -->
+
+<script>
+// =====================================================
+// THEME
+// =====================================================
+const themeSelect = document.getElementById('themeSelect');
+const body = document.getElementById('pageBody');
+
+function applyTheme(t) {
+  body.className = 'theme-' + t;
+  themeSelect.value = t;
+  try { localStorage.setItem('dx1-theme', t); } catch(e) {}
+}
+
+try {
+  const saved = localStorage.getItem('dx1-theme');
+  if (saved) applyTheme(saved);
+} catch(e) {}
+
+themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
+
+// =====================================================
+// ACTIVE NAV HIGHLIGHTING
+// =====================================================
+const navItems = document.querySelectorAll('.nav-item[data-section]');
+const sections = document.querySelectorAll('.doc-section, .doc-hero');
+
+function updateActiveNav() {
+  const topOffset = 40 + 52 + 40;
+  let current = 'hero';
+  sections.forEach(s => {
+    const top = s.getBoundingClientRect().top;
+    if (top <= topOffset + 60) current = s.id;
+  });
+  navItems.forEach(item => {
+    item.classList.toggle('active', item.dataset.section === current);
+  });
+}
+
+window.addEventListener('scroll', updateActiveNav, { passive: true });
+updateActiveNav();
+
+// =====================================================
+// SMOOTH SCROLL
+// =====================================================
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) {
+      e.preventDefault();
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+});
+
+// =====================================================
+// ENDPOINT TOGGLE
+// =====================================================
+function toggleEndpoint(headerEl) {
+  const endpoint = headerEl.closest('.endpoint');
+  endpoint.classList.toggle('open');
+}
+
+// =====================================================
+// COLLAPSIBLE TOGGLE
+// =====================================================
+function toggleCollapsible(headerEl) {
+  headerEl.classList.toggle('open');
+  const body = headerEl.nextElementSibling;
+  if (body && body.classList.contains('collapsible-body')) {
+    body.style.display = headerEl.classList.contains('open') ? 'block' : 'none';
+  }
+}
+
+// =====================================================
+// SEARCH
+// =====================================================
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+
+const searchIndex = [];
+
+// Build search index from sections and subsections
+document.querySelectorAll('.doc-section').forEach(section => {
+  const sectionTitle = section.querySelector('.section-title');
+  const eyebrow = section.querySelector('.section-eyebrow');
+  if (sectionTitle) {
+    searchIndex.push({
+      title: sectionTitle.textContent,
+      section: eyebrow ? eyebrow.textContent : '',
+      id: section.id
+    });
+  }
+  section.querySelectorAll('.subsection-title').forEach(sub => {
+    const parentId = sub.closest('[id]');
+    searchIndex.push({
+      title: sub.textContent.replace(/\s+/g, ' ').trim(),
+      section: sectionTitle ? sectionTitle.textContent : '',
+      id: parentId ? parentId.id : section.id
+    });
+  });
+});
+
+// Add endpoint paths to search index
+document.querySelectorAll('.endpoint-path').forEach(path => {
+  const section = path.closest('.doc-section');
+  const subsection = path.closest('.subsection');
+  const method = path.previousElementSibling ? path.previousElementSibling.textContent : '';
+  searchIndex.push({
+    title: method + ' ' + path.textContent,
+    section: subsection ? subsection.querySelector('.subsection-title').textContent : '',
+    id: subsection ? subsection.id : (section ? section.id : '')
+  });
+});
+
+// Add schema table names to search index
+document.querySelectorAll('.collapsible-header').forEach(header => {
+  const mono = header.querySelector('[style*="font-mono"]');
+  const section = header.closest('.doc-section');
+  if (mono) {
+    searchIndex.push({
+      title: 'Table: ' + mono.textContent,
+      section: section ? section.querySelector('.section-title').textContent : '',
+      id: section ? section.id : ''
+    });
+  }
+});
+
+searchInput.addEventListener('input', () => {
+  const query = searchInput.value.toLowerCase().trim();
+  if (query.length < 2) {
+    searchResults.classList.remove('visible');
+    return;
+  }
+
+  const matches = searchIndex.filter(item =>
+    item.title.toLowerCase().includes(query) ||
+    item.section.toLowerCase().includes(query)
+  ).slice(0, 10);
+
+  if (matches.length === 0) {
+    searchResults.classList.remove('visible');
+    return;
+  }
+
+  searchResults.innerHTML = matches.map(m =>
+    '<div class="search-result-item" data-id="' + m.id + '">' +
+    '<div>' + m.title + '</div>' +
+    '<div class="sr-section">' + m.section + '</div>' +
+    '</div>'
+  ).join('');
+
+  searchResults.classList.add('visible');
+
+  searchResults.querySelectorAll('.search-result-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const el = document.getElementById(item.dataset.id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+        searchResults.classList.remove('visible');
+        searchInput.value = '';
+      }
+    });
+  });
+});
+
+searchInput.addEventListener('blur', () => {
+  setTimeout(() => searchResults.classList.remove('visible'), 200);
+});
+
+searchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    searchResults.classList.remove('visible');
+    searchInput.blur();
+  }
+});
+</script>
+</body>
+</html>

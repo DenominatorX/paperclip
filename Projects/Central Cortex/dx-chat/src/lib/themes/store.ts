@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { DXSkin } from './types';
-import { BUILTIN_SKINS, DARK_PRO } from './builtin';
+import { BUILTIN_SKINS, DARK_PRO, AIM_CLASSIC } from './builtin';
 import { applyTheme } from './engine';
 
 interface ThemeStore {
@@ -26,7 +26,7 @@ interface ThemeStore {
 export const useThemeStore = create<ThemeStore>()(
   persist(
     (set, get) => ({
-      activeSkinId: DARK_PRO.id,
+      activeSkinId: AIM_CLASSIC.id,
       communitySkins: [],
 
       allSkins: () => [...BUILTIN_SKINS, ...get().communitySkins],
@@ -75,14 +75,11 @@ export const useThemeStore = create<ThemeStore>()(
     }),
     {
       name: 'dx-chat-theme',
-      version: 1,
+      version: 2,
       migrate: (persistedState: unknown) => {
-        // v0→v1: reset aim-classic (set during initial testing) back to dark-pro
-        const state = persistedState as { activeSkinId?: string; communitySkins?: DXSkin[] };
-        if (state.activeSkinId === 'aim-classic') {
-          state.activeSkinId = DARK_PRO.id;
-        }
-        return state;
+        // v0→v1: was resetting aim-classic to dark-pro (no longer needed)
+        // v1→v2: AIM Classic is now the default — no migration needed
+        return persistedState as { activeSkinId?: string; communitySkins?: DXSkin[] };
       },
       partialize: (state) => ({
         activeSkinId: state.activeSkinId,

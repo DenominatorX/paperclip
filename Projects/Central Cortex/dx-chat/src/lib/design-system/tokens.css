@@ -1,0 +1,94 @@
+/*
+ * DX-Chat Design System — AIM/ICQ Nostalgic-Modern Tokens
+ * Tailwind CSS v4 @theme configuration
+ */
+
+@theme {
+  /* === Color Tokens === */
+
+  /* Dark theme (default) */
+  --color-aim-bg-primary: #1a1a2e;
+  --color-aim-bg-secondary: #16213e;
+  --color-aim-bg-tertiary: #0f3460;
+  --color-aim-bg-surface: #1e2746;
+  --color-aim-bg-elevated: #243b6a;
+  --color-aim-bg-input: #162038;
+
+  --color-aim-border: #2a3f6e;
+  --color-aim-border-subtle: #1e2d52;
+  --color-aim-border-focus: #00b4d8;
+
+  --color-aim-text-primary: #e0e6ef;
+  --color-aim-text-secondary: #8892a8;
+  --color-aim-text-muted: #5a6480;
+  --color-aim-text-inverse: #0a0a1a;
+
+  /* AIM accent colors */
+  --color-aim-accent: #00b4d8;
+  --color-aim-accent-hover: #0096c7;
+  --color-aim-accent-subtle: #00b4d820;
+  --color-aim-yellow: #ffd60a;
+  --color-aim-yellow-hover: #ffc800;
+  --color-aim-green: #06d6a0;
+  --color-aim-green-subtle: #06d6a020;
+  --color-aim-red: #ef476f;
+  --color-aim-red-subtle: #ef476f20;
+  --color-aim-orange: #ff8c42;
+
+  /* Status colors */
+  --color-aim-online: #06d6a0;
+  --color-aim-away: #ffd60a;
+  --color-aim-offline: #5a6480;
+
+  /* Message bubbles */
+  --color-aim-bubble-user: #0f3460;
+  --color-aim-bubble-agent: #1e2746;
+
+  /* Light theme overrides (applied via .theme-light) */
+  /* --color-aim-bg-primary: #f0f2f5;  etc. — future */
+
+  /* === Typography Scale === */
+  --font-size-xs: 0.6875rem;     /* 11px — AIM-era small text */
+  --font-size-sm: 0.8125rem;     /* 13px */
+  --font-size-base: 0.9375rem;   /* 15px */
+  --font-size-lg: 1.125rem;      /* 18px */
+  --font-size-xl: 1.5rem;        /* 24px */
+  --font-size-2xl: 2rem;         /* 32px */
+
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+
+  /* === Spacing Scale === */
+  --spacing-0: 0;
+  --spacing-px: 1px;
+  --spacing-0\.5: 0.125rem;
+  --spacing-1: 0.25rem;
+  --spacing-1\.5: 0.375rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+
+  /* === Border Radius === */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* === Shadows === */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-glow: 0 0 12px rgba(0, 180, 216, 0.3);
+
+  /* === Transitions === */
+  --transition-fast: 100ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 350ms ease;
+}
