@@ -6,6 +6,7 @@
 import type { Skill, SkillHandler } from './types';
 import { useAgentStore } from '../agents/store';
 import { useConfigStore } from '../ai/config';
+import { searchMessages } from '../db/messages';
 
 const _handlers = new Map<string, SkillHandler>();
 const _skills: Skill[] = [];
@@ -348,6 +349,53 @@ register(
     const agents = await paperclipFetch(`/api/companies/${companyId}/agents`) as any[];
     if (!agents.length) return 'No agents found.';
     return agents.map((a: any) => `[${a.urlKey}] ${a.name} (${a.role}) — ${a.title || 'no title'}`).join('\n');
+  },
+);
+
+// ─── History Skill ────────────────────────────────────────────────────────────
+
+register(
+  {
+    type: 'function',
+    function: {
+      name: 'search_my_chat_history',
+      description:
+        'Search your own past chat conversations in DX-Chat for a keyword or phrase. ' +
+        'Use this when asked about previous discussions, past decisions, or earlier conversations.',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: {
+            type: 'string',
+            description: 'Search query — a keyword, phrase, or topic to look for in past messages',
+          },
+        },
+        required: ['query'],
+      },
+    },
+  },
+  async (args) => {
+    const query = String(args.query ?? '').trim();
+    if (!query) throw new Error('query is required');
+    const activeAgentId = useAgentStore.getState().activeAgentId;
+    const all = await searchMessages(query);
+    // Scope to this agent's threads if possible
+    const scoped = activeAgentId ? all.filter((r) => r.agentId === activeAgentId) : all;
+    const results = scoped.slice(0, 20);
+    if (results.length === 0) return `No chat history found matching "${query}".`;
+    return (
+      `Found ${results.length} message(s) matching "${query}":\n` +
+      results
+        .map((r) => {
+          const date = new Date(r.createdAt).toLocaleString();
+          const text =
+            typeof r.content === 'string'
+              ? r.content.slice(0, 200)
+              : JSON.stringify(r.content).slice(0, 200);
+          return `[${date}] (${r.role}) in "${r.threadTitle}": ${text}`;
+        })
+        .join('\n---\n')
+    );
   },
 );
 
