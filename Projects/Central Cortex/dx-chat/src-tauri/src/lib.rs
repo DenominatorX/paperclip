@@ -26,6 +26,7 @@ fn set_unread_count(app: tauri::AppHandle, count: u32) {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             // ─── Build tray menu ─────────────────────────────────────────────
             let show_item = MenuItem::with_id(app, "show", "Show DX-Chat", true, None::<&str>)?;

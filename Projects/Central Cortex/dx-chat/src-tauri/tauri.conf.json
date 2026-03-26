@@ -36,6 +36,14 @@
       "icons/icon.ico"
     ],
     "macOS": {}
-
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://denominatorx.com/apps/dx-chat/updates/{{target}}/{{arch}}/{{current_version}}"
+      ],
+      "dialog": false,
+      "pubkey": ""
+    }
   }
 }

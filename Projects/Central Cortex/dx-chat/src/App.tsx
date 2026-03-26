@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Chat } from './components/Chat'
 import { PopupChatWindow } from './components/PopupChatWindow'
 import './App.css'
@@ -29,7 +29,58 @@ class PopupErrorBoundary extends React.Component<
   }
 }
 
+/** Update banner shown when a new version is available. */
+function UpdateBanner({ version, onInstall, onDismiss }: { version: string; onInstall: () => void; onDismiss: () => void }) {
+  return (
+    <div className="fixed bottom-4 right-4 z-[9999] bg-aim-bg-secondary border border-aim-accent/50 rounded-[--radius-lg] shadow-xl p-4 max-w-xs">
+      <p className="text-sm font-semibold text-aim-text-primary mb-1">Update available — v{version}</p>
+      <p className="text-xs text-aim-text-muted mb-3">A new version of DX-Chat is ready to install.</p>
+      <div className="flex gap-2">
+        <button
+          onClick={onInstall}
+          className="flex-1 bg-aim-accent hover:bg-aim-accent-hover text-aim-text-inverse text-xs font-medium px-3 py-1.5 rounded-[--radius-md] transition-colors"
+        >
+          Install &amp; Restart
+        </button>
+        <button
+          onClick={onDismiss}
+          className="text-aim-text-muted hover:text-aim-text-primary text-xs px-3 py-1.5 rounded-[--radius-md] transition-colors"
+        >
+          Later
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function App() {
+  const [updateVersion, setUpdateVersion] = useState<string | null>(null);
+  const [updateInstaller, setUpdateInstaller] = useState<(() => Promise<void>) | null>(null);
+
+  // Check for updates on startup (Tauri env only)
+  useEffect(() => {
+    let cancelled = false;
+    async function checkForUpdate() {
+      try {
+        // Dynamic import so the web build doesn't break when Tauri APIs are absent
+        const { check } = await import('@tauri-apps/plugin-updater');
+        const update = await check();
+        if (!cancelled && update?.available) {
+          setUpdateVersion(update.version);
+          setUpdateInstaller(() => async () => {
+            await update.downloadAndInstall();
+            const { relaunch } = await import('@tauri-apps/plugin-process');
+            await relaunch();
+          });
+        }
+      } catch {
+        // Not in Tauri context or update check failed — silently ignore
+      }
+    }
+    checkForUpdate();
+    return () => { cancelled = true; };
+  }, []);
+
   // Detect popup mode: ?popup=1&thread=<threadId>
   const params = new URLSearchParams(window.location.search);
   const isPopup = params.get('popup') === '1';
@@ -48,6 +99,13 @@ function App() {
   return (
     <div className="h-screen w-screen overflow-hidden">
       <Chat />
+      {updateVersion && updateInstaller && (
+        <UpdateBanner
+          version={updateVersion}
+          onInstall={updateInstaller}
+          onDismiss={() => setUpdateVersion(null)}
+        />
+      )}
     </div>
   )
 }
