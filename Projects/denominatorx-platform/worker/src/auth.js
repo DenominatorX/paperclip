@@ -198,6 +198,73 @@ export async function handleChangePassword(request, env) {
   return json({ ok: true })
 }
 
+export async function handleForgotPassword(request, env) {
+  let body
+  try { body = await request.json() } catch { return err('invalid JSON') }
+  const { email } = body || {}
+  if (!email) return err('email required')
+
+  const user = await env.DB.prepare(
+    'SELECT id, email, status FROM users WHERE email = ?'
+  ).bind(email.toLowerCase()).first()
+
+  // Always return success — prevents user enumeration
+  if (!user || user.status !== 'active') return json({ ok: true })
+
+  const resetToken = crypto.randomUUID()
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString() // 1 hour
+
+  await env.DB.prepare(
+    'INSERT INTO magic_tokens (token, user_id, expires_at, type) VALUES (?, ?, ?, ?)'
+  ).bind(resetToken, user.id, expiresAt, 'reset').run()
+
+  const origin = env.SITE_URL || 'https://denominatorx.com'
+  const link = `${origin}/?reset=${resetToken}`
+
+  await sendEmail(env, {
+    to: user.email,
+    subject: 'Reset your DenominatorX password',
+    html: `
+      <div style="font-family:Georgia,serif;background:#0f1117;color:#f0f0f0;padding:40px;max-width:480px;margin:0 auto;border-radius:12px;">
+        <div style="text-align:center;margin-bottom:32px;">
+          <div style="display:inline-block;width:60px;height:60px;background:rgba(212,175,55,0.15);border:1px solid rgba(212,175,55,0.3);border-radius:16px;line-height:60px;font-size:28px;font-weight:700;color:#d4af37;">X</div>
+          <h1 style="color:#d4af37;font-size:22px;margin:16px 0 4px;">DenominatorX</h1>
+        </div>
+        <p style="color:#b0b8cc;margin-bottom:24px;">You requested a password reset. Click the button below to choose a new password. This link expires in 1 hour.</p>
+        <div style="text-align:center;margin-bottom:32px;">
+          <a href="${link}" style="display:inline-block;background:#d4af37;color:#0f1117;padding:14px 36px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;">Reset Password</a>
+        </div>
+        <p style="color:#6b7585;font-size:12px;text-align:center;">If you did not request this, you can safely ignore this email.</p>
+      </div>
+    `,
+  }).catch(() => {})
+
+  return json({ ok: true })
+}
+
+export async function handleResetPassword(request, env) {
+  let body
+  try { body = await request.json() } catch { return err('invalid JSON') }
+  const { token: resetToken, newPassword } = body || {}
+  if (!resetToken || !newPassword) return err('token and newPassword required')
+  if (newPassword.length < 8) return err('password must be at least 8 characters')
+
+  const row = await env.DB.prepare(
+    'SELECT user_id, expires_at, used, type FROM magic_tokens WHERE token = ?'
+  ).bind(resetToken).first()
+
+  if (!row) return err('invalid or expired link', 401)
+  if (row.type !== 'reset') return err('invalid token', 401)
+  if (row.used) return err('link already used', 401)
+  if (new Date(row.expires_at) < new Date()) return err('link expired', 401)
+
+  const newHash = await hashPassword(newPassword)
+  await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(newHash, row.user_id).run()
+  await env.DB.prepare('UPDATE magic_tokens SET used = 1 WHERE token = ?').bind(resetToken).run()
+
+  return json({ ok: true })
+}
+
 export async function handleMagicLinkRequest(request, env) {
   let body
   try { body = await request.json() } catch { return err('invalid JSON') }
@@ -250,10 +317,11 @@ export async function handleMagicLinkVerify(request, env) {
   if (!mlToken) return err('token required')
 
   const row = await env.DB.prepare(
-    'SELECT user_id, expires_at, used FROM magic_tokens WHERE token = ?'
+    'SELECT user_id, expires_at, used, type FROM magic_tokens WHERE token = ?'
   ).bind(mlToken).first()
 
   if (!row) return err('invalid or expired link', 401)
+  if (row.type === 'reset') return err('invalid token', 401)
   if (row.used) return err('link already used', 401)
   if (new Date(row.expires_at) < new Date()) return err('link expired', 401)
 

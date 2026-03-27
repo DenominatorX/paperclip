@@ -1,16 +1,20 @@
 import { useState } from 'react'
-import { Eye, EyeOff, LogIn, ArrowLeft, Mail, CheckCircle, UserPlus } from 'lucide-react'
-import { login, register, requestMagicLink } from '../api/auth'
+import { Eye, EyeOff, LogIn, ArrowLeft, Mail, CheckCircle, UserPlus, KeyRound } from 'lucide-react'
+import { login, register, requestMagicLink, forgotPassword, resetPassword } from '../api/auth'
 
-export default function LoginPage({ onAuth, onBack }) {
-  const [tab, setTab] = useState('login') // 'login' | 'signup' | 'magic'
+export default function LoginPage({ onAuth, onBack, resetToken, onResetDone }) {
+  const [tab, setTab] = useState(resetToken ? 'reset' : 'login') // 'login' | 'signup' | 'magic' | 'forgot' | 'reset'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [showPass, setShowPass] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [magicSent, setMagicSent] = useState(false)
   const [signupPending, setSignupPending] = useState(false)
+  const [forgotSent, setForgotSent] = useState(false)
+  const [resetDone, setResetDone] = useState(false)
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -23,6 +27,13 @@ export default function LoginPage({ onAuth, onBack }) {
       } else if (tab === 'signup') {
         await register(email.trim().toLowerCase(), password)
         setSignupPending(true)
+      } else if (tab === 'forgot') {
+        await forgotPassword(email.trim().toLowerCase())
+        setForgotSent(true)
+      } else if (tab === 'reset') {
+        if (newPassword !== confirmPassword) throw new Error('passwords do not match')
+        await resetPassword(resetToken, newPassword)
+        setResetDone(true)
       } else {
         const data = await login(email.trim().toLowerCase(), password)
         onAuth(data.token, data.user)
@@ -40,10 +51,32 @@ export default function LoginPage({ onAuth, onBack }) {
     { key: 'magic', label: 'Magic Link' },
   ]
 
+  // Password reset complete screen
+  if (tab === 'reset' && resetDone) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center px-4" style={{ background: 'var(--bg)' }}>
+        <div className="w-full max-w-sm rounded-2xl p-6 flex flex-col items-center gap-4 text-center"
+          style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+          <CheckCircle size={40} style={{ color: 'var(--gold)' }} />
+          <div>
+            <p className="font-semibold text-sm mb-1" style={{ color: 'var(--text)' }}>Password updated</p>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Your password has been changed. You can now sign in.</p>
+          </div>
+          <button
+            onClick={() => { setResetDone(false); if (onResetDone) onResetDone(); }}
+            className="py-2.5 px-6 rounded-lg text-sm font-semibold"
+            style={{ background: 'var(--gold)', color: '#0f1117' }}>
+            Sign In
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 relative"
       style={{ background: 'var(--bg)' }}>
-      {onBack && (
+      {onBack && tab !== 'reset' && (
         <button
           onClick={onBack}
           className="absolute top-5 left-5 flex items-center gap-1.5 text-xs transition-colors"
@@ -71,24 +104,137 @@ export default function LoginPage({ onAuth, onBack }) {
       <div className="w-full max-w-sm rounded-2xl p-6"
         style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
 
-        {/* Tab toggle */}
-        <div className="flex rounded-lg overflow-hidden mb-6"
-          style={{ background: 'var(--bg)', border: '1px solid var(--border)' }}>
-          {tabs.map((t, i) => (
-            <button
-              key={t.key}
-              onClick={() => { setTab(t.key); setError(''); setMagicSent(false); setSignupPending(false) }}
-              className="flex-1 py-2 text-xs font-semibold transition-colors"
-              style={{
-                background: tab === t.key ? 'var(--gold-dim)' : 'transparent',
-                color: tab === t.key ? 'var(--gold)' : 'var(--text-muted)',
-                borderRight: i < tabs.length - 1 ? '1px solid var(--border)' : 'none',
-              }}
-            >
-              {t.label}
+        {/* Tab toggle — hidden for forgot/reset flows */}
+        {tab !== 'forgot' && tab !== 'reset' && (
+          <div className="flex rounded-lg overflow-hidden mb-6"
+            style={{ background: 'var(--bg)', border: '1px solid var(--border)' }}>
+            {tabs.map((t, i) => (
+              <button
+                key={t.key}
+                onClick={() => { setTab(t.key); setError(''); setMagicSent(false); setSignupPending(false) }}
+                className="flex-1 py-2 text-xs font-semibold transition-colors"
+                style={{
+                  background: tab === t.key ? 'var(--gold-dim)' : 'transparent',
+                  color: tab === t.key ? 'var(--gold)' : 'var(--text-muted)',
+                  borderRight: i < tabs.length - 1 ? '1px solid var(--border)' : 'none',
+                }}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Reset password form */}
+        {tab === 'reset' && (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <p className="text-xs text-center font-semibold" style={{ color: 'var(--text-muted)' }}>
+              Choose a new password
+            </p>
+            <div>
+              <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-secondary)' }}>New Password</label>
+              <div className="relative">
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  value={newPassword}
+                  onChange={e => setNewPassword(e.target.value)}
+                  required
+                  autoComplete="new-password"
+                  placeholder="Min 8 characters"
+                  className="w-full px-3 py-2.5 rounded-lg text-sm outline-none pr-10"
+                  style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text)' }}
+                  onFocus={e => e.target.style.borderColor = 'var(--gold-border)'}
+                  onBlur={e => e.target.style.borderColor = 'var(--border)'}
+                />
+                <button type="button" onClick={() => setShowPass(v => !v)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5"
+                  style={{ color: 'var(--text-muted)' }} tabIndex={-1}>
+                  {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-secondary)' }}>Confirm Password</label>
+              <input
+                type={showPass ? 'text' : 'password'}
+                value={confirmPassword}
+                onChange={e => setConfirmPassword(e.target.value)}
+                required
+                autoComplete="new-password"
+                placeholder="Repeat password"
+                className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
+                style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text)' }}
+                onFocus={e => e.target.style.borderColor = 'var(--gold-border)'}
+                onBlur={e => e.target.style.borderColor = 'var(--border)'}
+              />
+            </div>
+            {error && (
+              <div className="rounded-lg px-3 py-2.5 text-sm"
+                style={{ background: 'var(--error-dim)', color: 'var(--error)', border: '1px solid rgba(232,85,85,0.2)' }}>
+                {error}
+              </div>
+            )}
+            <button type="submit" disabled={loading}
+              className="flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold"
+              style={{ background: 'var(--gold)', color: '#0f1117', opacity: loading ? 0.6 : 1 }}>
+              <KeyRound size={15} /> {loading ? 'Saving…' : 'Set New Password'}
             </button>
-          ))}
-        </div>
+          </form>
+        )}
+
+        {/* Forgot password form */}
+        {tab === 'forgot' && (forgotSent ? (
+          <div className="flex flex-col items-center gap-4 py-4 text-center">
+            <CheckCircle size={40} style={{ color: 'var(--gold)' }} />
+            <div>
+              <p className="font-semibold text-sm mb-1" style={{ color: 'var(--text)' }}>Check your inbox</p>
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                If an account exists for <strong style={{ color: 'var(--text)' }}>{email}</strong>, we've sent a password reset link. It expires in 1 hour.
+              </p>
+            </div>
+            <button onClick={() => { setTab('login'); setForgotSent(false); setEmail('') }}
+              className="text-xs underline" style={{ color: 'var(--text-muted)' }}>
+              Back to sign in
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <p className="text-xs text-center rounded-lg px-3 py-2"
+              style={{ color: 'var(--text-muted)', background: 'var(--bg)', border: '1px solid var(--border)' }}>
+              Enter your email and we'll send you a password reset link.
+            </p>
+            <div>
+              <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-secondary)' }}>Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+                placeholder="you@example.com"
+                className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
+                style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text)' }}
+                onFocus={e => e.target.style.borderColor = 'var(--gold-border)'}
+                onBlur={e => e.target.style.borderColor = 'var(--border)'}
+              />
+            </div>
+            {error && (
+              <div className="rounded-lg px-3 py-2.5 text-sm"
+                style={{ background: 'var(--error-dim)', color: 'var(--error)', border: '1px solid rgba(232,85,85,0.2)' }}>
+                {error}
+              </div>
+            )}
+            <button type="submit" disabled={loading}
+              className="flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold"
+              style={{ background: 'var(--gold)', color: '#0f1117', opacity: loading ? 0.6 : 1 }}>
+              <Mail size={15} /> {loading ? 'Sending…' : 'Send Reset Link'}
+            </button>
+            <button type="button" onClick={() => { setTab('login'); setError('') }}
+              className="text-xs text-center underline" style={{ color: 'var(--text-muted)' }}>
+              Back to sign in
+            </button>
+          </form>
+        ))}
 
         {/* Signup pending */}
         {tab === 'signup' && signupPending ? (
@@ -154,9 +300,19 @@ export default function LoginPage({ onAuth, onBack }) {
             {/* Password (login + signup) */}
             {(tab === 'login' || tab === 'signup') && (
               <div>
-                <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-                  Password
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                    Password
+                  </label>
+                  {tab === 'login' && (
+                    <button type="button"
+                      onClick={() => { setTab('forgot'); setError('') }}
+                      className="text-xs underline"
+                      style={{ color: 'var(--text-muted)' }}>
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
                 <div className="relative">
                   <input
                     type={showPass ? 'text' : 'password'}

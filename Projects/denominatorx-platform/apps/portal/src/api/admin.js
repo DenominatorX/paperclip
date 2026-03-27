@@ -37,3 +37,10 @@ export function updateUserTools(token, userId, tools) {
     body: JSON.stringify({ tools }),
   })
 }
+
+export function adminResetPassword(token, userId, newPassword) {
+  return request(`/users/${userId}/reset-password`, token, {
+    method: 'POST',
+    body: JSON.stringify({ newPassword }),
+  })
+}

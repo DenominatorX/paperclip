@@ -7,11 +7,22 @@ export function useAuth() {
   const [user, setUser] = useState(null)
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY))
   const [loading, setLoading] = useState(true)
+  const [resetToken, setResetToken] = useState(null)
 
   useEffect(() => {
     // Check for magic link token in URL (?ml=<token>)
     const params = new URLSearchParams(window.location.search)
     const mlToken = params.get('ml')
+    const rstToken = params.get('reset')
+
+    if (rstToken) {
+      // Password reset link — remove from URL and surface the token
+      const cleanUrl = window.location.pathname + (params.toString().replace(/reset=[^&]*&?/, '').replace(/^&/, '') ? '?' + params.toString().replace(/reset=[^&]*&?/, '').replace(/^&/, '') : '')
+      window.history.replaceState({}, '', cleanUrl)
+      setResetToken(rstToken)
+      setLoading(false)
+      return
+    }
 
     if (mlToken) {
       // Remove the token from URL without reload
@@ -59,5 +70,7 @@ export function useAuth() {
     setUser(null)
   }, [])
 
-  return { user, token, loading, signIn, signOut }
+  const clearResetToken = useCallback(() => setResetToken(null), [])
+
+  return { user, token, loading, signIn, signOut, resetToken, clearResetToken }
 }

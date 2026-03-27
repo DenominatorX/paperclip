@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { CheckCircle, XCircle, ArrowLeft, Shield, RefreshCw, ToggleLeft, ToggleRight } from 'lucide-react'
-import { listUsers, approveUser, rejectUser, updateUserTools } from '../api/admin'
+import { CheckCircle, XCircle, ArrowLeft, Shield, RefreshCw, ToggleLeft, ToggleRight, KeyRound, Eye, EyeOff } from 'lucide-react'
+import { listUsers, approveUser, rejectUser, updateUserTools, adminResetPassword } from '../api/admin'
 
 const ALL_TOOLS = [
   { id: 'lumina', label: 'Lumina' },
@@ -53,6 +53,10 @@ export default function AdminPanel({ token, onBack }) {
   const [error, setError] = useState('')
   const [approveTools, setApproveTools] = useState({}) // userId → Set of toolIds
   const [working, setWorking] = useState({}) // userId → bool
+  const [resetOpen, setResetOpen] = useState({}) // userId → bool
+  const [resetPwd, setResetPwd] = useState({}) // userId → string
+  const [showResetPwd, setShowResetPwd] = useState({}) // userId → bool
+  const [resetMsg, setResetMsg] = useState({}) // userId → {ok, msg}
 
   async function load() {
     setLoading(true)
@@ -112,6 +116,28 @@ export default function AdminPanel({ token, onBack }) {
       await load()
     } catch (e) { setError(e.message) }
     finally { setWorking(w => ({ ...w, [userId]: false })) }
+  }
+
+  async function handleAdminResetPwd(userId) {
+    const pwd = resetPwd[userId] || ''
+    if (pwd.length < 8) {
+      setResetMsg(m => ({ ...m, [userId]: { ok: false, msg: 'Password must be at least 8 characters' } }))
+      return
+    }
+    setWorking(w => ({ ...w, [userId]: true }))
+    try {
+      await adminResetPassword(token, userId, pwd)
+      setResetMsg(m => ({ ...m, [userId]: { ok: true, msg: 'Password updated' } }))
+      setResetPwd(p => ({ ...p, [userId]: '' }))
+      setTimeout(() => {
+        setResetOpen(o => ({ ...o, [userId]: false }))
+        setResetMsg(m => ({ ...m, [userId]: null }))
+      }, 2000)
+    } catch (e) {
+      setResetMsg(m => ({ ...m, [userId]: { ok: false, msg: e.message } }))
+    } finally {
+      setWorking(w => ({ ...w, [userId]: false }))
+    }
   }
 
   const pending = users.filter(u => u.status === 'pending')
@@ -248,13 +274,59 @@ export default function AdminPanel({ token, onBack }) {
                           />
                         ))}
                       </div>
-                      <button
-                        onClick={() => handleSaveTools(u.id)}
-                        disabled={working[u.id]}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-opacity"
-                        style={{ background: 'var(--gold-dim)', color: 'var(--gold)', border: '1px solid var(--gold-border)', opacity: working[u.id] ? 0.6 : 1 }}>
-                        {working[u.id] ? 'Saving…' : 'Save Access'}
-                      </button>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <button
+                          onClick={() => handleSaveTools(u.id)}
+                          disabled={working[u.id]}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-opacity"
+                          style={{ background: 'var(--gold-dim)', color: 'var(--gold)', border: '1px solid var(--gold-border)', opacity: working[u.id] ? 0.6 : 1 }}>
+                          {working[u.id] ? 'Saving…' : 'Save Access'}
+                        </button>
+                        <button
+                          onClick={() => setResetOpen(o => ({ ...o, [u.id]: !o[u.id] }))}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold"
+                          style={{ background: 'var(--bg)', color: 'var(--text-muted)', border: '1px solid var(--border)' }}>
+                          <KeyRound size={12} /> Reset Password
+                        </button>
+                      </div>
+
+                      {resetOpen[u.id] && (
+                        <div className="mt-3 pt-3 flex flex-col gap-2" style={{ borderTop: '1px solid var(--border)' }}>
+                          <p className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>Set new password for {u.email}</p>
+                          <div className="flex gap-2 items-center">
+                            <div className="relative flex-1">
+                              <input
+                                type={showResetPwd[u.id] ? 'text' : 'password'}
+                                value={resetPwd[u.id] || ''}
+                                onChange={e => setResetPwd(p => ({ ...p, [u.id]: e.target.value }))}
+                                placeholder="New password (min 8 chars)"
+                                className="w-full px-3 py-2 rounded-lg text-xs outline-none pr-8"
+                                style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text)' }}
+                                onFocus={e => e.target.style.borderColor = 'var(--gold-border)'}
+                                onBlur={e => e.target.style.borderColor = 'var(--border)'}
+                              />
+                              <button type="button"
+                                onClick={() => setShowResetPwd(s => ({ ...s, [u.id]: !s[u.id] }))}
+                                className="absolute right-2 top-1/2 -translate-y-1/2"
+                                style={{ color: 'var(--text-muted)' }} tabIndex={-1}>
+                                {showResetPwd[u.id] ? <EyeOff size={13} /> : <Eye size={13} />}
+                              </button>
+                            </div>
+                            <button
+                              onClick={() => handleAdminResetPwd(u.id)}
+                              disabled={working[u.id]}
+                              className="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap"
+                              style={{ background: 'rgba(212,175,55,0.15)', color: 'var(--gold)', border: '1px solid var(--gold-border)', opacity: working[u.id] ? 0.6 : 1 }}>
+                              {working[u.id] ? '…' : 'Set Password'}
+                            </button>
+                          </div>
+                          {resetMsg[u.id] && (
+                            <p className="text-xs" style={{ color: resetMsg[u.id].ok ? '#4ade80' : 'var(--error)' }}>
+                              {resetMsg[u.id].msg}
+                            </p>
+                          )}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

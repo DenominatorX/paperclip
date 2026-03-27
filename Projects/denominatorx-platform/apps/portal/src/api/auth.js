@@ -55,3 +55,17 @@ export function requestMagicLink(email) {
 export function verifyMagicLink(token) {
   return request(`/magic-link/verify?token=${encodeURIComponent(token)}`)
 }
+
+export function forgotPassword(email) {
+  return request('/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  })
+}
+
+export function resetPassword(token, newPassword) {
+  return request('/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ token, newPassword }),
+  })
+}

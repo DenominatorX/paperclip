@@ -6,7 +6,7 @@ import AdminPanel from './components/AdminPanel'
 import { useAuth } from './hooks/useAuth'
 
 export default function App() {
-  const { user, token, loading, signIn, signOut } = useAuth()
+  const { user, token, loading, signIn, signOut, resetToken, clearResetToken } = useAuth()
   const [showLogin, setShowLogin] = useState(false)
   const [showAdmin, setShowAdmin] = useState(false)
 
@@ -34,6 +34,10 @@ export default function App() {
         onAdmin={() => setShowAdmin(true)}
       />
     )
+  }
+
+  if (resetToken) {
+    return <LoginPage onAuth={signIn} resetToken={resetToken} onResetDone={clearResetToken} />
   }
 
   if (showLogin) {

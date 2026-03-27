@@ -1,4 +1,4 @@
-import { verifyJWT } from './crypto.js'
+import { verifyJWT, hashPassword } from './crypto.js'
 import { sendEmail } from './email.js'
 
 function json(data, status = 200) {
@@ -132,6 +132,25 @@ export async function handleAdminReject(request, env, userId) {
       </div>
     `,
   }).catch(() => {})
+
+  return json({ ok: true })
+}
+
+export async function handleAdminResetPassword(request, env, userId) {
+  const admin = await requireAdmin(request, env)
+  if (!admin) return err('unauthorized', 401)
+
+  const user = await env.DB.prepare('SELECT id FROM users WHERE id = ?').bind(userId).first()
+  if (!user) return err('user not found', 404)
+
+  let body
+  try { body = await request.json() } catch { return err('invalid JSON') }
+  const { newPassword } = body || {}
+  if (!newPassword) return err('newPassword required')
+  if (newPassword.length < 8) return err('password must be at least 8 characters')
+
+  const newHash = await hashPassword(newPassword)
+  await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(newHash, userId).run()
 
   return json({ ok: true })
 }

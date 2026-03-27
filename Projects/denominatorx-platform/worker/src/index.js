@@ -1,5 +1,5 @@
-import { handleRegister, handleLogin, handleMe, handleLogout, handleChangePassword, handleMagicLinkRequest, handleMagicLinkVerify } from './auth.js'
-import { handleAdminListUsers, handleAdminApprove, handleAdminReject, handleAdminUpdateTools } from './admin.js'
+import { handleRegister, handleLogin, handleMe, handleLogout, handleChangePassword, handleMagicLinkRequest, handleMagicLinkVerify, handleForgotPassword, handleResetPassword } from './auth.js'
+import { handleAdminListUsers, handleAdminApprove, handleAdminReject, handleAdminUpdateTools, handleAdminResetPassword } from './admin.js'
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -40,6 +40,10 @@ export default {
         response = await handleMagicLinkRequest(request, env)
       } else if (path === '/api/auth/magic-link/verify' && request.method === 'GET') {
         response = await handleMagicLinkVerify(request, env)
+      } else if (path === '/api/auth/forgot-password' && request.method === 'POST') {
+        response = await handleForgotPassword(request, env)
+      } else if (path === '/api/auth/reset-password' && request.method === 'POST') {
+        response = await handleResetPassword(request, env)
 
       // Admin routes
       } else if (path === '/api/admin/users' && request.method === 'GET') {
@@ -53,6 +57,9 @@ export default {
       } else if (path.match(/^\/api\/admin\/users\/[^/]+\/tools$/) && request.method === 'PATCH') {
         const userId = path.split('/')[4]
         response = await handleAdminUpdateTools(request, env, userId)
+      } else if (path.match(/^\/api\/admin\/users\/[^/]+\/reset-password$/) && request.method === 'POST') {
+        const userId = path.split('/')[4]
+        response = await handleAdminResetPassword(request, env, userId)
 
       } else if (path === '/api/health') {
         response = new Response(JSON.stringify({ ok: true }), {
