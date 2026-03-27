@@ -1,10 +1,11 @@
 import { handleRegister, handleLogin, handleMe, handleLogout, handleChangePassword, handleMagicLinkRequest, handleMagicLinkVerify, handleForgotPassword, handleResetPassword } from './auth.js'
 import { handleAdminListUsers, handleAdminApprove, handleAdminReject, handleAdminUpdateTools, handleAdminResetPassword, handleAdminGetFlightSearch, handleAdminSetFlightSearch } from './admin.js'
+import { handleGetTools, handleAdminGetTools, handleAdminGetToolAccess, handleAdminCreateTool, handleAdminUpdateTool, handleAdminDeleteTool } from './tools.js'
 import flightSearchHtml from './flight-search.html'
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 }
 
@@ -61,6 +62,23 @@ export default {
       } else if (path.match(/^\/api\/admin\/users\/[^/]+\/reset-password$/) && request.method === 'POST') {
         const userId = path.split('/')[4]
         response = await handleAdminResetPassword(request, env, userId)
+
+      // Tools routes
+      } else if (path === '/api/tools' && request.method === 'GET') {
+        response = await handleGetTools(request, env)
+      } else if (path === '/api/admin/tools' && request.method === 'GET') {
+        response = await handleAdminGetTools(request, env)
+      } else if (path === '/api/admin/tools' && request.method === 'POST') {
+        response = await handleAdminCreateTool(request, env)
+      } else if (path.match(/^\/api\/admin\/tools\/[^/]+\/access$/) && request.method === 'GET') {
+        const toolId = path.split('/')[4]
+        response = await handleAdminGetToolAccess(request, env, toolId)
+      } else if (path.match(/^\/api\/admin\/tools\/[^/]+$/) && request.method === 'PATCH') {
+        const toolId = path.split('/')[4]
+        response = await handleAdminUpdateTool(request, env, toolId)
+      } else if (path.match(/^\/api\/admin\/tools\/[^/]+$/) && request.method === 'DELETE') {
+        const toolId = path.split('/')[4]
+        response = await handleAdminDeleteTool(request, env, toolId)
 
       // Admin settings routes
       } else if (path === '/api/admin/settings/flight-search' && request.method === 'GET') {
