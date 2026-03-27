@@ -178,6 +178,50 @@ export async function handleAdminSetFlightSearch(request, env) {
   return json({ ok: true, enabled })
 }
 
+const PLATFORM_CONFIG = {
+  google_ads: ['mcc_id', 'client_email'],
+  meta: ['system_user_token', 'business_id'],
+  iqm: ['api_key', 'account_id'],
+  hubspot: ['private_app_token'],
+  callrail: ['api_key', 'account_id'],
+  ga4: ['measurement_id', 'api_secret'],
+}
+
+export async function handleAdminGetPlatformSetup(request, env) {
+  const admin = await requireAdmin(request, env)
+  if (!admin) return err('unauthorized', 401)
+
+  const platforms = {}
+  for (const [platform, fields] of Object.entries(PLATFORM_CONFIG)) {
+    platforms[platform] = {}
+    for (const field of fields) {
+      const val = await env.SESSIONS.get(`config:platform:${platform}_${field}`)
+      platforms[platform][field] = val ? 'set' : null
+    }
+  }
+  return json({ platforms })
+}
+
+export async function handleAdminSetPlatformSetup(request, env) {
+  const admin = await requireAdmin(request, env)
+  if (!admin) return err('unauthorized', 401)
+
+  let body
+  try { body = await request.json() } catch { return err('invalid JSON') }
+  const { platform, credentials } = body || {}
+
+  if (!platform || !PLATFORM_CONFIG[platform]) return err('invalid platform')
+  if (!credentials || typeof credentials !== 'object') return err('credentials required')
+
+  for (const field of PLATFORM_CONFIG[platform]) {
+    const value = credentials[field]
+    if (typeof value === 'string' && value.trim()) {
+      await env.SESSIONS.put(`config:platform:${platform}_${field}`, value.trim())
+    }
+  }
+  return json({ ok: true, platform })
+}
+
 export async function handleAdminUpdateTools(request, env, userId) {
   const admin = await requireAdmin(request, env)
   if (!admin) return err('unauthorized', 401)

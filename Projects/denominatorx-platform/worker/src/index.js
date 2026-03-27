@@ -1,5 +1,5 @@
 import { handleRegister, handleLogin, handleMe, handleLogout, handleChangePassword, handleMagicLinkRequest, handleMagicLinkVerify, handleForgotPassword, handleResetPassword } from './auth.js'
-import { handleAdminListUsers, handleAdminApprove, handleAdminReject, handleAdminUpdateTools, handleAdminResetPassword, handleAdminGetFlightSearch, handleAdminSetFlightSearch } from './admin.js'
+import { handleAdminListUsers, handleAdminApprove, handleAdminReject, handleAdminUpdateTools, handleAdminResetPassword, handleAdminGetFlightSearch, handleAdminSetFlightSearch, handleAdminGetPlatformSetup, handleAdminSetPlatformSetup } from './admin.js'
 import { handleGetTools, handleAdminGetTools, handleAdminGetToolAccess, handleAdminCreateTool, handleAdminUpdateTool, handleAdminDeleteTool } from './tools.js'
 import flightSearchHtml from './flight-search.html'
 
@@ -79,6 +79,12 @@ export default {
       } else if (path.match(/^\/api\/admin\/tools\/[^/]+$/) && request.method === 'DELETE') {
         const toolId = path.split('/')[4]
         response = await handleAdminDeleteTool(request, env, toolId)
+
+      // Platform setup routes
+      } else if (path === '/api/admin/platform-setup' && request.method === 'GET') {
+        response = await handleAdminGetPlatformSetup(request, env)
+      } else if (path === '/api/admin/platform-setup' && request.method === 'PUT') {
+        response = await handleAdminSetPlatformSetup(request, env)
 
       // Admin settings routes
       } else if (path === '/api/admin/settings/flight-search' && request.method === 'GET') {

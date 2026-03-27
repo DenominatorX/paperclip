@@ -55,3 +55,14 @@ export function setFlightSearchSetting(token, enabled) {
     body: JSON.stringify({ enabled }),
   })
 }
+
+export function getPlatformSetup(token) {
+  return request('/platform-setup', token)
+}
+
+export function setPlatformSetup(token, platform, credentials) {
+  return request('/platform-setup', token, {
+    method: 'PUT',
+    body: JSON.stringify({ platform, credentials }),
+  })
+}
