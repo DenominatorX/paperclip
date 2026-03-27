@@ -26,3 +26,24 @@ ENVIRONMENT = "development"
 
 [triggers]
 crons = ["*/5 * * * *"]
+
+# ---------------------------------------------------------------------------
+# Production environment overrides
+# Run: wrangler deploy --env production
+# ---------------------------------------------------------------------------
+
+[env.production]
+name = "central-cortex-api"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+
+# Worker Route: cortex.denominatorx.com/api/* → central-cortex-api
+# Configure in the Cloudflare dashboard under Workers → Routes, or add:
+#   [[env.production.routes]]
+#   pattern = "cortex.denominatorx.com/api/*"
+#   zone_name = "denominatorx.com"
+# Uncomment and fill in zone_id after DNS setup:
+# [[env.production.routes]]
+# pattern = "cortex.denominatorx.com/api/*"
+# zone_name = "denominatorx.com"

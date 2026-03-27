@@ -16,6 +16,8 @@ import issues from "./routes/issues";
 import approvals from "./routes/approvals";
 import analytics from "./routes/analytics";
 import companyUsers from "./routes/company-users";
+import setup from "./routes/setup";
+import help from "./routes/help";
 import type { Env } from "./types";
 import { drizzle } from "drizzle-orm/d1";
 import { ccAgents } from "./db/schema";
@@ -32,7 +34,7 @@ app.use("*", securityHeaders);
 app.use(
   "/api/*",
   cors({
-    origin: ["http://localhost:3100", "https://app.centralcortex.ai"],
+    origin: ["http://localhost:3100", "https://app.centralcortex.ai", "https://cortex.denominatorx.com"],
     allowHeaders: ["Content-Type", "Authorization"],
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true,
@@ -56,6 +58,10 @@ app.route("/api/companies/:companyId/issues", issues);
 app.route("/api/companies/:companyId/approvals", approvals);
 app.route("/api/companies/:companyId/analytics", analytics);
 app.route("/api/companies/:companyId/users", companyUsers);
+
+// Phase 6 — Setup Wizard & Help System
+app.route("/api/setup", setup);
+app.route("/api/help", help);
 
 // ---------------------------------------------------------------------------
 // 404 fallthrough

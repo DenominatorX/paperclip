@@ -28,8 +28,12 @@ export const authMiddleware = createMiddleware<{ Bindings: Env }>(
       const { payload } = await jwtVerify(token, secret);
       const claims = payload as unknown as JWTClaims;
 
-      // Enforce forcePasswordChange — only allow change-password endpoint
-      if (claims.fpc && path !== "/api/auth/change-password") {
+      // Enforce forcePasswordChange — only allow change-password and setup endpoints
+      if (
+        claims.fpc &&
+        path !== "/api/auth/change-password" &&
+        !path.startsWith("/api/setup/")
+      ) {
         return c.json({ error: "PASSWORD_CHANGE_REQUIRED" }, 403);
       }
 
