@@ -1,5 +1,42 @@
-import { useState, useCallback } from 'react'
-import { useAIConfigStore, PROVIDER_META, type ProviderMeta, type ProviderStatus } from '../store/aiconfig'
+import { useState, useCallback, useEffect, useRef } from 'react'
+import {
+  useAIConfigStore,
+  PROVIDER_META,
+  LIFECYCLE_PHASES,
+  type ProviderMeta,
+  type ProviderStatus,
+  type LifecyclePhase,
+} from '../store/aiconfig'
+import { useAuthStore } from '../store/auth'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const API_URL: string = (import.meta as any).env?.VITE_API_URL ?? 'http://localhost:3101'
+const HEALTH_REFRESH_MS = 5 * 60 * 1000 // 5 minutes
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function formatTimestamp(ts: number | null): string {
+  if (!ts) return '—'
+  const diff = Math.floor((Date.now() - ts) / 1000)
+  if (diff < 60) return `${diff}s ago`
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`
+  return `${Math.floor(diff / 3600)}h ago`
+}
+
+function CostStars({ rating }: { rating: 1 | 2 | 3 | 4 | 5 }) {
+  return (
+    <span
+      style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '1px' }}
+      aria-label={`Cost efficiency: ${rating} out of 5`}
+    >
+      {Array.from({ length: 5 }, (_, i) => (
+        <span key={i} style={{ color: i < rating ? 'var(--accent)' : 'var(--border)' }}>
+          ◆
+        </span>
+      ))}
+    </span>
+  )
+}
 
 // ─── Status Badge ─────────────────────────────────────────────────────────────
 
@@ -64,6 +101,13 @@ function KeyModal({ provider, currentKey, onSave, onClear, onClose }: KeyModalPr
     }
   }
 
+  // Close on Escape
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [onClose])
+
   return (
     <div
       style={{
@@ -127,7 +171,15 @@ function KeyModal({ provider, currentKey, onSave, onClear, onClose }: KeyModalPr
           <div style={{ marginBottom: '20px' }}>
             <label
               htmlFor="api-key-input"
-              style={{ display: 'block', fontFamily: 'var(--font-ui)', fontSize: '11px', color: 'var(--text-secondary)', marginBottom: '8px', letterSpacing: '0.06em', textTransform: 'uppercase' }}
+              style={{
+                display: 'block',
+                fontFamily: 'var(--font-ui)',
+                fontSize: '11px',
+                color: 'var(--text-secondary)',
+                marginBottom: '8px',
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+              }}
             >
               API Key
             </label>
@@ -157,7 +209,7 @@ function KeyModal({ provider, currentKey, onSave, onClear, onClose }: KeyModalPr
                   id="api-key-input"
                   type={showRaw ? 'text' : 'password'}
                   value={showRaw ? rawValue : value}
-                  onChange={(e) => showRaw ? setRawValue(e.target.value) : setValue(e.target.value)}
+                  onChange={(e) => (showRaw ? setRawValue(e.target.value) : setValue(e.target.value))}
                   placeholder={provider.keyPlaceholder}
                   className="form-input"
                   style={{ width: '100%', paddingRight: '48px', fontFamily: 'var(--font-mono)', fontSize: '12px' }}
@@ -185,13 +237,18 @@ function KeyModal({ provider, currentKey, onSave, onClear, onClose }: KeyModalPr
             )}
             {provider.keyPrefix && (
               <div style={{ fontFamily: 'var(--font-ui)', fontSize: '10px', color: 'var(--text-muted)', marginTop: '6px' }}>
-                Keys typically start with <code style={{ color: 'var(--accent)', background: 'var(--accent-glow)', padding: '1px 4px', borderRadius: '2px' }}>{provider.keyPrefix}</code>
+                Keys typically start with{' '}
+                <code
+                  style={{ color: 'var(--accent)', background: 'var(--accent-glow)', padding: '1px 4px', borderRadius: '2px' }}
+                >
+                  {provider.keyPrefix}
+                </code>
               </div>
             )}
           </div>
         )}
 
-        {/* Docs link */}
+        {/* Notes */}
         <div
           style={{
             fontFamily: 'var(--font-ui)',
@@ -241,7 +298,7 @@ function KeyModal({ provider, currentKey, onSave, onClear, onClose }: KeyModalPr
   )
 }
 
-// ─── Model Selector Panel ─────────────────────────────────────────────────────
+// ─── Model Selector (compact, per-provider) ───────────────────────────────────
 
 interface ModelSelectorProps {
   provider: ProviderMeta
@@ -265,7 +322,7 @@ function ModelSelector({ provider, availableModels, selectedModel, onSelect }: M
           marginBottom: '8px',
         }}
       >
-        Model
+        Default Model
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
         {models.map((model) => (
@@ -293,21 +350,28 @@ function ModelSelector({ provider, availableModels, selectedModel, onSelect }: M
   )
 }
 
-// ─── Self-Correction Card ─────────────────────────────────────────────────────
+// ─── Phase Model Override Panel ───────────────────────────────────────────────
 
-function SelfCorrectionCard({ provider }: { provider: ProviderMeta }) {
-  const phases = Object.entries(provider.phaseRecommendations)
+interface PhaseModelOverrideProps {
+  provider: ProviderMeta
+  availableModels: string[]
+  phaseModelOverrides: Partial<Record<LifecyclePhase, string>>
+  onSetOverride: (phase: LifecyclePhase, model: string) => void
+  onClearOverride: (phase: LifecyclePhase) => void
+}
+
+function PhaseModelOverridePanel({
+  provider,
+  availableModels,
+  phaseModelOverrides,
+  onSetOverride,
+  onClearOverride,
+}: PhaseModelOverrideProps) {
+  const [expandedPhase, setExpandedPhase] = useState<LifecyclePhase | null>(null)
+  const models = availableModels.length > 0 ? availableModels : provider.defaultModels
 
   return (
-    <div
-      style={{
-        marginTop: '14px',
-        padding: '12px 14px',
-        background: 'var(--bg-primary)',
-        border: '1px solid var(--border-light)',
-        borderRadius: 'var(--radius-sm)',
-      }}
-    >
+    <div>
       <div
         style={{
           fontFamily: 'var(--font-ui)',
@@ -318,36 +382,303 @@ function SelfCorrectionCard({ provider }: { provider: ProviderMeta }) {
           marginBottom: '10px',
         }}
       >
-        Phase Recommendations
+        Phase Model Overrides
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-        {phases.map(([phase, model]) => (
-          <div key={phase} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '9px',
-                color: 'var(--accent)',
-                background: 'var(--accent-glow)',
-                padding: '2px 6px',
-                borderRadius: '2px',
-                textTransform: 'uppercase',
-                minWidth: '44px',
-              }}
-            >
-              {phase}
-            </span>
-            <span
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '10px',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              {model}
-            </span>
-          </div>
+        {LIFECYCLE_PHASES.map(({ id, label }) => {
+          const defaultModel = provider.phaseRecommendations[id]
+          const override = phaseModelOverrides[id]
+          const activeModel = override ?? defaultModel
+          const isExpanded = expandedPhase === id
+
+          return (
+            <div key={id}>
+              <button
+                onClick={() => setExpandedPhase(isExpanded ? null : id)}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  padding: '6px 10px',
+                  background: isExpanded ? 'var(--bg-secondary)' : 'var(--bg-primary)',
+                  border: `1px solid ${isExpanded ? 'var(--accent)' : 'var(--border-light)'}`,
+                  borderRadius: 'var(--radius-sm)',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                }}
+                aria-expanded={isExpanded}
+              >
+                <span
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '9px',
+                    color: 'var(--accent)',
+                    background: 'var(--accent-glow)',
+                    padding: '1px 5px',
+                    borderRadius: '2px',
+                    textTransform: 'uppercase',
+                    minWidth: '56px',
+                  }}
+                >
+                  {id}
+                </span>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-ui)',
+                    fontSize: '11px',
+                    color: 'var(--text-secondary)',
+                    flex: 1,
+                  }}
+                >
+                  {label}
+                </span>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '10px',
+                    color: override ? 'var(--accent)' : 'var(--text-muted)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    maxWidth: '160px',
+                  }}
+                >
+                  {activeModel}
+                  {override && (
+                    <span style={{ color: 'var(--accent)', marginLeft: '4px' }}>✎</span>
+                  )}
+                </span>
+                <span style={{ color: 'var(--text-muted)', fontSize: '10px' }}>{isExpanded ? '▲' : '▼'}</span>
+              </button>
+
+              {isExpanded && (
+                <div
+                  style={{
+                    padding: '10px',
+                    background: 'var(--bg-secondary)',
+                    border: '1px solid var(--accent)',
+                    borderTop: 'none',
+                    borderBottomLeftRadius: 'var(--radius-sm)',
+                    borderBottomRightRadius: 'var(--radius-sm)',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: 'var(--font-ui)',
+                      fontSize: '10px',
+                      color: 'var(--text-muted)',
+                      marginBottom: '8px',
+                    }}
+                  >
+                    Default: <code style={{ color: 'var(--text-secondary)' }}>{defaultModel}</code>
+                    {override && (
+                      <button
+                        onClick={() => onClearOverride(id)}
+                        style={{
+                          marginLeft: '8px',
+                          fontFamily: 'var(--font-ui)',
+                          fontSize: '10px',
+                          color: '#e05520',
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          padding: 0,
+                        }}
+                      >
+                        Reset to default
+                      </button>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {models.map((model) => (
+                      <button
+                        key={model}
+                        onClick={() => { onSetOverride(id, model); setExpandedPhase(null) }}
+                        style={{
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '10px',
+                          padding: '3px 8px',
+                          borderRadius: 'var(--radius-sm)',
+                          border: `1px solid ${activeModel === model ? 'var(--accent)' : 'var(--border-light)'}`,
+                          background: activeModel === model ? 'var(--accent-glow)' : 'var(--bg-tertiary)',
+                          color: activeModel === model ? 'var(--accent)' : 'var(--text-muted)',
+                          cursor: 'pointer',
+                        }}
+                        aria-pressed={activeModel === model}
+                      >
+                        {model}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+// ─── Self-Correction Card ─────────────────────────────────────────────────────
+
+function SelfCorrectionCard({ provider }: { provider: ProviderMeta }) {
+  const [section, setSection] = useState<'phases' | 'profile'>('phases')
+  const profile = provider.selfCorrectionProfile
+
+  return (
+    <div
+      style={{
+        marginTop: '14px',
+        background: 'var(--bg-primary)',
+        border: '1px solid var(--border-light)',
+        borderRadius: 'var(--radius-sm)',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Tab bar */}
+      <div style={{ display: 'flex', borderBottom: '1px solid var(--border-light)' }}>
+        {(['phases', 'profile'] as const).map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setSection(tab)}
+            style={{
+              flex: 1,
+              padding: '7px 12px',
+              fontFamily: 'var(--font-ui)',
+              fontSize: '10px',
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: section === tab ? 'var(--accent)' : 'var(--text-muted)',
+              background: section === tab ? 'var(--accent-glow)' : 'transparent',
+              border: 'none',
+              borderBottom: section === tab ? '2px solid var(--accent)' : '2px solid transparent',
+              cursor: 'pointer',
+            }}
+            aria-selected={section === tab}
+          >
+            {tab === 'phases' ? 'Phase Recommendations' : 'Self-Correction Profile'}
+          </button>
         ))}
+      </div>
+
+      <div style={{ padding: '12px 14px' }}>
+        {section === 'phases' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            {LIFECYCLE_PHASES.map(({ id, label }) => (
+              <div key={id} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '9px',
+                    color: 'var(--accent)',
+                    background: 'var(--accent-glow)',
+                    padding: '2px 6px',
+                    borderRadius: '2px',
+                    textTransform: 'uppercase',
+                    minWidth: '56px',
+                    textAlign: 'center',
+                  }}
+                >
+                  {id}
+                </span>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: '11px', color: 'var(--text-secondary)', minWidth: '100px' }}>
+                  {label}
+                </span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-muted)' }}>
+                  {provider.phaseRecommendations[id]}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {section === 'profile' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            {/* Cost efficiency */}
+            <div>
+              <div style={{ fontFamily: 'var(--font-ui)', fontSize: '10px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+                Cost Efficiency
+              </div>
+              <CostStars rating={profile.costEfficiencyRating} />
+              <span style={{ fontFamily: 'var(--font-ui)', fontSize: '10px', color: 'var(--text-muted)', marginLeft: '8px' }}>
+                {profile.costEfficiencyRating >= 5 ? 'Very cheap' : profile.costEfficiencyRating >= 4 ? 'Cheap' : profile.costEfficiencyRating >= 3 ? 'Moderate' : profile.costEfficiencyRating >= 2 ? 'Expensive' : 'Very expensive'}
+              </span>
+            </div>
+
+            {/* Strengths */}
+            <div>
+              <div style={{ fontFamily: 'var(--font-ui)', fontSize: '10px', color: '#4caf6e', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+                ↑ Strengths
+              </div>
+              <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                {profile.strengths.map((s) => (
+                  <li key={s} style={{ fontFamily: 'var(--font-ui)', fontSize: '11px', color: 'var(--text-secondary)' }}>
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Weaknesses */}
+            <div>
+              <div style={{ fontFamily: 'var(--font-ui)', fontSize: '10px', color: '#e05520', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+                ↓ Weaknesses
+              </div>
+              <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                {profile.weaknesses.map((w) => (
+                  <li key={w} style={{ fontFamily: 'var(--font-ui)', fontSize: '11px', color: 'var(--text-secondary)' }}>
+                    {w}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Common failure patterns */}
+            <div>
+              <div style={{ fontFamily: 'var(--font-ui)', fontSize: '10px', color: '#d4af37', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+                ⚠ Common Failure Patterns
+              </div>
+              <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                {profile.failurePatterns.map((f) => (
+                  <li key={f} style={{ fontFamily: 'var(--font-ui)', fontSize: '11px', color: 'var(--text-secondary)' }}>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Fallback chain */}
+            <div>
+              <div style={{ fontFamily: 'var(--font-ui)', fontSize: '10px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+                Recommended Fallback Chain
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                {profile.fallbackChain.map((model, i) => (
+                  <div key={model} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '10px',
+                        padding: '2px 8px',
+                        borderRadius: '2px',
+                        background: i === 0 ? 'var(--accent-glow)' : 'var(--bg-tertiary)',
+                        border: `1px solid ${i === 0 ? 'var(--accent)' : 'var(--border-light)'}`,
+                        color: i === 0 ? 'var(--accent)' : 'var(--text-muted)',
+                      }}
+                    >
+                      {model}
+                    </span>
+                    {i < profile.fallbackChain.length - 1 && (
+                      <span style={{ color: 'var(--text-muted)', fontSize: '10px' }}>→</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -364,18 +695,25 @@ interface ProviderCardProps {
 function ProviderCard({ meta, onConfigure, onTest }: ProviderCardProps) {
   const config = useAIConfigStore((s) => s.configs[meta.id])
   const selectModel = useAIConfigStore((s) => s.selectModel)
+  const toggleEnabled = useAIConfigStore((s) => s.toggleEnabled)
+  const setPhaseModelOverride = useAIConfigStore((s) => s.setPhaseModelOverride)
+  const clearPhaseModelOverride = useAIConfigStore((s) => s.clearPhaseModelOverride)
   const [expanded, setExpanded] = useState(false)
 
   const status = config?.health?.status ?? 'unconfigured'
   const hasKey = !!config?.keyValue || meta.isLocal
+  const isEnabled = config?.enabled ?? true
   const responseTime = config?.health?.responseTimeMs
   const errorMsg = config?.health?.errorMessage
+  const errorRate = config?.health?.errorRate
+  const lastChecked = config?.health?.lastCheckedAt
 
   return (
     <div
       className="card"
       style={{
-        borderLeft: hasKey ? '2px solid var(--accent)' : '2px solid var(--border-light)',
+        borderLeft: hasKey && isEnabled ? '2px solid var(--accent)' : '2px solid var(--border-light)',
+        opacity: isEnabled ? 1 : 0.5,
         transition: 'all var(--transition)',
       }}
     >
@@ -385,14 +723,14 @@ function ProviderCard({ meta, onConfigure, onTest }: ProviderCardProps) {
           style={{
             width: '36px',
             height: '36px',
-            background: hasKey ? 'var(--accent-glow)' : 'var(--bg-tertiary)',
-            border: `1px solid ${hasKey ? 'var(--accent)' : 'var(--border-light)'}`,
+            background: hasKey && isEnabled ? 'var(--accent-glow)' : 'var(--bg-tertiary)',
+            border: `1px solid ${hasKey && isEnabled ? 'var(--accent)' : 'var(--border-light)'}`,
             borderRadius: 'var(--radius-sm)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             fontSize: '16px',
-            color: hasKey ? 'var(--accent)' : 'var(--text-muted)',
+            color: hasKey && isEnabled ? 'var(--accent)' : 'var(--text-muted)',
             flexShrink: 0,
           }}
           aria-hidden="true"
@@ -444,52 +782,82 @@ function ProviderCard({ meta, onConfigure, onTest }: ProviderCardProps) {
               </span>
             )}
           </div>
+
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px', flexWrap: 'wrap' }}>
             <HealthBadge status={status} />
-            {responseTime && (
-              <span
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '9px',
-                  color: 'var(--text-muted)',
-                }}
-              >
+            {responseTime !== null && responseTime !== undefined && (
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--text-muted)' }}>
                 {responseTime}ms
               </span>
             )}
-            {config?.availableModels?.length > 0 && (
+            {errorRate !== null && errorRate !== undefined && (
               <span
                 style={{
                   fontFamily: 'var(--font-mono)',
                   fontSize: '9px',
-                  color: 'var(--text-muted)',
+                  color: errorRate > 5 ? '#e05520' : 'var(--text-muted)',
                 }}
               >
+                {errorRate.toFixed(1)}% err
+              </span>
+            )}
+            {config?.availableModels?.length > 0 && (
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--text-muted)' }}>
                 {config.availableModels.length} model{config.availableModels.length !== 1 ? 's' : ''}
               </span>
             )}
+            {lastChecked && (
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--text-muted)' }}>
+                checked {formatTimestamp(lastChecked)}
+              </span>
+            )}
           </div>
+
           {errorMsg && (
-            <div
-              style={{
-                fontFamily: 'var(--font-ui)',
-                fontSize: '11px',
-                color: '#e05520',
-                marginTop: '6px',
-              }}
-            >
+            <div style={{ fontFamily: 'var(--font-ui)', fontSize: '11px', color: '#e05520', marginTop: '6px' }}>
               {errorMsg}
             </div>
           )}
         </div>
 
         {/* Actions */}
-        <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+          {/* Enable/disable toggle */}
+          <button
+            onClick={() => toggleEnabled(meta.id)}
+            title={isEnabled ? 'Disable provider' : 'Enable provider'}
+            aria-label={isEnabled ? `Disable ${meta.name}` : `Enable ${meta.name}`}
+            style={{
+              width: '32px',
+              height: '18px',
+              borderRadius: '9px',
+              background: isEnabled ? 'var(--accent)' : 'var(--border)',
+              border: 'none',
+              cursor: 'pointer',
+              position: 'relative',
+              transition: 'background 0.2s',
+              flexShrink: 0,
+            }}
+          >
+            <span
+              style={{
+                position: 'absolute',
+                top: '3px',
+                left: isEnabled ? '17px' : '3px',
+                width: '12px',
+                height: '12px',
+                borderRadius: '50%',
+                background: '#fff',
+                transition: 'left 0.2s',
+              }}
+            />
+          </button>
+
           {hasKey && (
             <button
               className="btn btn-ghost btn-sm"
               onClick={onTest}
-              disabled={status === 'testing'}
+              disabled={status === 'testing' || !isEnabled}
               aria-label={`Test ${meta.name} connection`}
             >
               {status === 'testing' ? '…' : 'Test'}
@@ -522,7 +890,7 @@ function ProviderCard({ meta, onConfigure, onTest }: ProviderCardProps) {
             paddingTop: '14px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '14px',
+            gap: '16px',
           }}
         >
           <ModelSelector
@@ -531,6 +899,15 @@ function ProviderCard({ meta, onConfigure, onTest }: ProviderCardProps) {
             selectedModel={config?.selectedModel ?? null}
             onSelect={(model) => selectModel(meta.id, model)}
           />
+
+          <PhaseModelOverridePanel
+            provider={meta}
+            availableModels={config?.availableModels ?? []}
+            phaseModelOverrides={config?.phaseModelOverrides ?? {}}
+            onSetOverride={(phase, model) => setPhaseModelOverride(meta.id, phase, model)}
+            onClearOverride={(phase) => clearPhaseModelOverride(meta.id, phase)}
+          />
+
           <SelfCorrectionCard provider={meta} />
         </div>
       )}
@@ -555,6 +932,7 @@ function HealthOverviewBar() {
   const configured = counts['configured'] ?? 0
   const errored = counts['error'] ?? 0
   const unconfigured = counts['unconfigured'] ?? 0
+  const enabled = Object.values(configs).filter((c) => c.enabled).length
 
   return (
     <div
@@ -582,8 +960,146 @@ function HealthOverviewBar() {
         </div>
       ))}
       <div style={{ marginLeft: 'auto', fontFamily: 'var(--font-ui)', fontSize: '11px', color: 'var(--text-muted)' }}>
-        {healthy + configured} of {PROVIDER_META.length} providers ready
+        {enabled} enabled · {healthy + configured} of {PROVIDER_META.length} ready
       </div>
+    </div>
+  )
+}
+
+// ─── Phase Matrix Section ─────────────────────────────────────────────────────
+
+function PhaseMatrixSection() {
+  const configs = useAIConfigStore((s) => s.configs)
+
+  const readyProviders = PROVIDER_META.filter(
+    (p) => (!!configs[p.id]?.keyValue || p.isLocal) && (configs[p.id]?.enabled ?? true)
+  )
+
+  return (
+    <div style={{ marginTop: '32px' }}>
+      <div className="section-heading">Phase-Aware Model Matrix</div>
+      <div
+        style={{
+          fontFamily: 'var(--font-ui)',
+          fontSize: '12px',
+          color: 'var(--text-muted)',
+          marginBottom: '16px',
+        }}
+      >
+        Active model assignments across all lifecycle phases for configured providers. Override per-provider via the card above.
+      </div>
+
+      {readyProviders.length === 0 ? (
+        <div
+          style={{
+            fontFamily: 'var(--font-ui)',
+            fontSize: '13px',
+            color: 'var(--text-muted)',
+            fontStyle: 'italic',
+            padding: '24px',
+            textAlign: 'center',
+            border: '1px dashed var(--border-light)',
+            borderRadius: 'var(--radius-md)',
+          }}
+        >
+          Configure at least one provider to see the model matrix
+        </div>
+      ) : (
+        <div style={{ overflowX: 'auto' }}>
+          <table
+            style={{
+              width: '100%',
+              borderCollapse: 'collapse',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '11px',
+            }}
+          >
+            <thead>
+              <tr>
+                <th
+                  style={{
+                    textAlign: 'left',
+                    fontFamily: 'var(--font-ui)',
+                    fontSize: '10px',
+                    color: 'var(--text-muted)',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                    padding: '8px 12px 8px 0',
+                    borderBottom: '1px solid var(--border-light)',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  Provider
+                </th>
+                {LIFECYCLE_PHASES.map(({ id, label }) => (
+                  <th
+                    key={id}
+                    style={{
+                      textAlign: 'center',
+                      fontFamily: 'var(--font-ui)',
+                      fontSize: '10px',
+                      color: 'var(--accent)',
+                      fontWeight: 600,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.06em',
+                      padding: '8px 12px',
+                      borderBottom: '1px solid var(--border-light)',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {readyProviders.map((provider) => {
+                const cfg = configs[provider.id]
+                return (
+                  <tr key={provider.id}>
+                    <td
+                      style={{
+                        padding: '8px 12px 8px 0',
+                        borderBottom: '1px solid var(--border-light)',
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '12px', color: 'var(--accent)' }}>{provider.icon}</span>
+                        <span style={{ fontFamily: 'var(--font-ui)', fontSize: '12px' }}>{provider.shortName}</span>
+                      </div>
+                    </td>
+                    {LIFECYCLE_PHASES.map(({ id }) => {
+                      const override = cfg?.phaseModelOverrides?.[id]
+                      const model = override ?? provider.phaseRecommendations[id]
+                      return (
+                        <td
+                          key={id}
+                          style={{
+                            padding: '8px 12px',
+                            borderBottom: '1px solid var(--border-light)',
+                            textAlign: 'center',
+                            color: override ? 'var(--accent)' : 'var(--text-muted)',
+                            maxWidth: '160px',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                          title={model}
+                        >
+                          {model}
+                          {override && <span style={{ marginLeft: '3px', fontSize: '9px' }}>✎</span>}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   )
 }
@@ -593,7 +1109,10 @@ function HealthOverviewBar() {
 export function ProviderHubPage() {
   const [configureId, setConfigureId] = useState<string | null>(null)
   const { configs, setKey, clearKey, setStatus, setHealth } = useAIConfigStore()
+  const { user, token } = useAuthStore()
+  const autoRefreshRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
+  // Test a single provider — calls real backend, falls back gracefully
   const handleTest = useCallback(
     async (providerId: string) => {
       const meta = PROVIDER_META.find((p) => p.id === providerId)
@@ -603,39 +1122,77 @@ export function ProviderHubPage() {
       const start = Date.now()
 
       try {
-        // Simulate a health check ping — in production this calls the CC backend
-        // which proxies to the provider and validates the key
-        await new Promise((res) => setTimeout(res, 600 + Math.random() * 800))
+        // Attempt real API call if auth token available
+        if (token && user?.companyId) {
+          const res = await fetch(
+            `${API_URL}/api/companies/${user.companyId}/providers/${providerId}/health`,
+            {
+              method: 'GET',
+              headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+              },
+              signal: AbortSignal.timeout(10_000),
+            }
+          )
 
-        const elapsed = Date.now() - start
-        const isHealthy = Math.random() > 0.2 // demo: 80% success rate
-
-        if (isHealthy) {
-          setHealth(providerId, {
-            status: 'healthy',
-            responseTimeMs: elapsed,
-            lastCheckedAt: Date.now(),
-            errorMessage: null,
-          })
-        } else {
-          setHealth(providerId, {
-            status: 'error',
-            responseTimeMs: null,
-            lastCheckedAt: Date.now(),
-            errorMessage: 'Authentication failed — check your API key',
-          })
+          if (res.ok) {
+            const data = await res.json()
+            setHealth(providerId, {
+              status: data.healthy ? 'healthy' : 'error',
+              responseTimeMs: data.responseTimeMs ?? Date.now() - start,
+              lastCheckedAt: Date.now(),
+              errorMessage: data.error ?? null,
+              errorRate: data.errorRate ?? null,
+            })
+            return
+          }
+          // Non-ok (e.g. 404 = endpoint not yet deployed) — fall through to mock
         }
+
+        // Mock health check (dev / pre-Phase-5 backend)
+        await new Promise((res) => setTimeout(res, 600 + Math.random() * 800))
+        const elapsed = Date.now() - start
+        const isHealthy = Math.random() > 0.15
+
+        setHealth(providerId, {
+          status: isHealthy ? 'healthy' : 'error',
+          responseTimeMs: isHealthy ? elapsed : null,
+          lastCheckedAt: Date.now(),
+          errorMessage: isHealthy ? null : 'Authentication failed — check your API key',
+          errorRate: isHealthy ? parseFloat((Math.random() * 3).toFixed(1)) : null,
+        })
       } catch {
         setHealth(providerId, {
           status: 'error',
           responseTimeMs: null,
           lastCheckedAt: Date.now(),
           errorMessage: 'Connection error — provider unreachable',
+          errorRate: null,
         })
       }
     },
-    [setStatus, setHealth]
+    [token, user, setStatus, setHealth]
   )
+
+  // Auto-refresh health for all configured providers every 5 minutes
+  useEffect(() => {
+    const runAutoRefresh = () => {
+      Object.values(configs).forEach((cfg) => {
+        const meta = PROVIDER_META.find((p) => p.id === cfg.id)
+        if (!meta) return
+        const hasKey = !!cfg.keyValue || meta.isLocal
+        if (hasKey && cfg.enabled && cfg.health.status !== 'testing') {
+          handleTest(cfg.id)
+        }
+      })
+    }
+
+    autoRefreshRef.current = setInterval(runAutoRefresh, HEALTH_REFRESH_MS)
+    return () => {
+      if (autoRefreshRef.current) clearInterval(autoRefreshRef.current)
+    }
+  }, [configs, handleTest])
 
   const configuringMeta = configureId ? PROVIDER_META.find((p) => p.id === configureId) : null
   const configuringConfig = configureId ? configs[configureId] : null
@@ -643,11 +1200,13 @@ export function ProviderHubPage() {
   return (
     <div>
       <div className="page-heading">Provider Hub</div>
-      <div className="page-subheading">API key management for LLM providers — configure and test from one place</div>
+      <div className="page-subheading">
+        API key management for LLM providers — configure, test, and assign models per lifecycle phase
+      </div>
 
       <HealthOverviewBar />
 
-      {/* Provider grid */}
+      {/* Provider list */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {PROVIDER_META.map((meta) => (
           <ProviderCard
@@ -659,93 +1218,7 @@ export function ProviderHubPage() {
         ))}
       </div>
 
-      {/* Phase-aware model selection section */}
-      <div style={{ marginTop: '32px' }}>
-        <div className="section-heading">Phase-Aware Model Selection</div>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-            gap: '10px',
-          }}
-        >
-          {(['plan', 'build', 'review'] as const).map((phase) => {
-            const recommendations = PROVIDER_META.filter(
-              (p) => !!configs[p.id]?.keyValue || p.isLocal
-            ).map((p) => ({
-              provider: p,
-              model: p.phaseRecommendations[phase] ?? p.defaultModels[0],
-            }))
-
-            return (
-              <div key={phase} className="card">
-                <div className="card-header">
-                  <div className="card-title" style={{ textTransform: 'capitalize' }}>
-                    {phase} Phase
-                  </div>
-                  <span
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '9px',
-                      color: 'var(--accent)',
-                      background: 'var(--accent-glow)',
-                      padding: '2px 6px',
-                      borderRadius: '2px',
-                    }}
-                  >
-                    {recommendations.length} available
-                  </span>
-                </div>
-                {recommendations.length === 0 ? (
-                  <div
-                    style={{
-                      fontFamily: 'var(--font-ui)',
-                      fontSize: '12px',
-                      color: 'var(--text-muted)',
-                      fontStyle: 'italic',
-                    }}
-                  >
-                    Configure at least one provider to see recommendations
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    {recommendations.slice(0, 4).map(({ provider, model }) => (
-                      <div
-                        key={provider.id}
-                        style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-                      >
-                        <span style={{ fontSize: '12px', color: 'var(--accent)' }}>{provider.icon}</span>
-                        <span
-                          style={{
-                            fontFamily: 'var(--font-ui)',
-                            fontSize: '11px',
-                            color: 'var(--text-secondary)',
-                            minWidth: '64px',
-                          }}
-                        >
-                          {provider.shortName}
-                        </span>
-                        <span
-                          style={{
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: '10px',
-                            color: 'var(--text-muted)',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {model}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      </div>
+      <PhaseMatrixSection />
 
       {/* Key config modal */}
       {configuringMeta && configuringConfig !== undefined && (

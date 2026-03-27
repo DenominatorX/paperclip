@@ -3,19 +3,40 @@ import { persist } from 'zustand/middleware'
 
 export type ProviderStatus = 'unconfigured' | 'configured' | 'testing' | 'healthy' | 'error'
 
+// Deployment lifecycle phases for model selection
+export type LifecyclePhase = 'poc' | 'alpha' | 'beta' | 'production'
+export const LIFECYCLE_PHASES: { id: LifecyclePhase; label: string; description: string }[] = [
+  { id: 'poc', label: 'Proof of Concept', description: 'Rapid prototyping — cost matters less than speed' },
+  { id: 'alpha', label: 'Alpha', description: 'Internal testing — balance quality and cost' },
+  { id: 'beta', label: 'Beta', description: 'Limited external users — quality is critical' },
+  { id: 'production', label: 'Production', description: 'Full deployment — reliability and performance paramount' },
+]
+
 export interface ProviderHealth {
   status: ProviderStatus
   responseTimeMs: number | null
   lastCheckedAt: number | null
   errorMessage: string | null
+  errorRate: number | null // percentage 0–100
 }
 
 export interface ProviderConfig {
   id: string
   keyValue: string // stored masked — raw key only lives in session
+  enabled: boolean
   health: ProviderHealth
   availableModels: string[]
   selectedModel: string | null
+  // Per-lifecycle-phase model override
+  phaseModelOverrides: Partial<Record<LifecyclePhase, string>>
+}
+
+export interface SelfCorrectionProfile {
+  failurePatterns: string[]
+  fallbackChain: string[]
+  costEfficiencyRating: 1 | 2 | 3 | 4 | 5 // 1=expensive, 5=very cheap
+  strengths: string[]
+  weaknesses: string[]
 }
 
 export interface ProviderMeta {
@@ -31,7 +52,9 @@ export interface ProviderMeta {
   isLocal: boolean
   defaultModels: string[]
   selfCorrectionNotes: string
-  phaseRecommendations: Record<string, string> // phaseId -> suggested model
+  selfCorrectionProfile: SelfCorrectionProfile
+  // Default recommended model per lifecycle phase
+  phaseRecommendations: Record<LifecyclePhase, string>
 }
 
 export const PROVIDER_META: ProviderMeta[] = [
@@ -48,7 +71,19 @@ export const PROVIDER_META: ProviderMeta[] = [
     isLocal: false,
     defaultModels: ['claude-opus-4-6', 'claude-sonnet-4-6', 'claude-haiku-4-5-20251001'],
     selfCorrectionNotes: 'Best for complex reasoning. Use Sonnet for speed, Opus for quality. Supports extended thinking.',
-    phaseRecommendations: { plan: 'claude-opus-4-6', build: 'claude-sonnet-4-6', review: 'claude-sonnet-4-6' },
+    phaseRecommendations: {
+      poc: 'claude-haiku-4-5-20251001',
+      alpha: 'claude-sonnet-4-6',
+      beta: 'claude-sonnet-4-6',
+      production: 'claude-opus-4-6',
+    },
+    selfCorrectionProfile: {
+      failurePatterns: ['Over-refusal on edge cases', 'Verbose outputs in tight token budgets', 'Occasional tool-call hallucinations under load'],
+      fallbackChain: ['claude-opus-4-6', 'claude-sonnet-4-6', 'claude-haiku-4-5-20251001'],
+      costEfficiencyRating: 3,
+      strengths: ['Extended thinking mode', 'Superior instruction following', 'Strong tool use + code generation', 'Consistent quality across tasks'],
+      weaknesses: ['Higher cost at Opus tier', 'No built-in image generation', 'Rate limits on free tiers'],
+    },
   },
   {
     id: 'openai',
@@ -63,7 +98,19 @@ export const PROVIDER_META: ProviderMeta[] = [
     isLocal: false,
     defaultModels: ['gpt-4o', 'gpt-4o-mini', 'o1', 'o1-mini', 'o3-mini'],
     selfCorrectionNotes: 'Strong tool use. o1/o3 for deep reasoning. GPT-4o for balanced speed and quality.',
-    phaseRecommendations: { plan: 'o1', build: 'gpt-4o', review: 'gpt-4o' },
+    phaseRecommendations: {
+      poc: 'gpt-4o-mini',
+      alpha: 'gpt-4o',
+      beta: 'gpt-4o',
+      production: 'o1',
+    },
+    selfCorrectionProfile: {
+      failurePatterns: ['Tool call loops in complex chains', 'Markdown formatting leakage in JSON outputs', 'Context drift in very long conversations'],
+      fallbackChain: ['o1', 'gpt-4o', 'gpt-4o-mini'],
+      costEfficiencyRating: 2,
+      strengths: ['Best ecosystem + library support', 'Reliable structured output / JSON mode', 'Strong at function calling', 'Wide model variety'],
+      weaknesses: ['o1 series slow for real-time', 'Higher cost vs alternatives', 'Rate limits on burst traffic'],
+    },
   },
   {
     id: 'xai',
@@ -78,7 +125,19 @@ export const PROVIDER_META: ProviderMeta[] = [
     isLocal: false,
     defaultModels: ['grok-3', 'grok-3-mini', 'grok-2'],
     selfCorrectionNotes: 'Excellent for code generation. Grok-3 rivals GPT-4o. Strong at following instructions.',
-    phaseRecommendations: { plan: 'grok-3', build: 'grok-3', review: 'grok-3-mini' },
+    phaseRecommendations: {
+      poc: 'grok-3-mini',
+      alpha: 'grok-3',
+      beta: 'grok-3',
+      production: 'grok-3',
+    },
+    selfCorrectionProfile: {
+      failurePatterns: ['Occasional confident hallucinations on obscure facts', 'Less predictable with complex multi-step tool chains'],
+      fallbackChain: ['grok-3', 'grok-3-mini', 'grok-2'],
+      costEfficiencyRating: 4,
+      strengths: ['Real-time web access option', 'Strong code generation', 'Cost-competitive vs GPT-4o', 'Fast inference'],
+      weaknesses: ['Smaller model variety', 'Less mature tool-use ecosystem', 'Newer — less battle-tested'],
+    },
   },
   {
     id: 'google',
@@ -93,7 +152,19 @@ export const PROVIDER_META: ProviderMeta[] = [
     isLocal: false,
     defaultModels: ['gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-1.5-pro'],
     selfCorrectionNotes: 'Long context window. Gemini 2.5 Pro excels at multi-file analysis and large codebases.',
-    phaseRecommendations: { plan: 'gemini-2.5-pro', build: 'gemini-2.0-flash', review: 'gemini-2.5-pro' },
+    phaseRecommendations: {
+      poc: 'gemini-2.0-flash',
+      alpha: 'gemini-2.0-flash',
+      beta: 'gemini-2.5-pro',
+      production: 'gemini-2.5-pro',
+    },
+    selfCorrectionProfile: {
+      failurePatterns: ['Inconsistent formatting in code blocks', 'Safety filters trigger false positives', 'Context window degradation past 500K tokens'],
+      fallbackChain: ['gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-1.5-pro'],
+      costEfficiencyRating: 4,
+      strengths: ['Longest context window (2M tokens)', 'Strong multimodal capability', 'Excellent at multi-file codebase analysis', 'Competitive pricing on Flash tier'],
+      weaknesses: ['Safety filters can be overly aggressive', 'Inconsistent tool use reliability', 'Flash tier quality trade-offs'],
+    },
   },
   {
     id: 'openrouter',
@@ -108,7 +179,19 @@ export const PROVIDER_META: ProviderMeta[] = [
     isLocal: false,
     defaultModels: ['openrouter/auto', 'anthropic/claude-sonnet-4-6', 'openai/gpt-4o'],
     selfCorrectionNotes: 'Gateway to 200+ models. Use for model comparison or fallback routing. Live model list synced.',
-    phaseRecommendations: { plan: 'anthropic/claude-opus-4-6', build: 'openrouter/auto', review: 'openai/gpt-4o' },
+    phaseRecommendations: {
+      poc: 'openrouter/auto',
+      alpha: 'openrouter/auto',
+      beta: 'anthropic/claude-sonnet-4-6',
+      production: 'anthropic/claude-opus-4-6',
+    },
+    selfCorrectionProfile: {
+      failurePatterns: ['Routing inconsistency — same prompt, different model each time', 'Higher latency from routing layer', 'Fallback model quality variance'],
+      fallbackChain: ['anthropic/claude-sonnet-4-6', 'openai/gpt-4o', 'openrouter/auto'],
+      costEfficiencyRating: 3,
+      strengths: ['Access to 200+ models via one key', 'Automatic fallback routing', 'Cost comparison across providers', 'Unified API surface'],
+      weaknesses: ['Added latency layer', 'Less predictable model selection in auto mode', 'Some models have restricted access'],
+    },
   },
   {
     id: 'mistral',
@@ -123,7 +206,19 @@ export const PROVIDER_META: ProviderMeta[] = [
     isLocal: false,
     defaultModels: ['mistral-large-2', 'mistral-medium', 'mistral-small'],
     selfCorrectionNotes: 'European data residency. Strong at code and instruction following. Cost-effective.',
-    phaseRecommendations: { plan: 'mistral-large-2', build: 'mistral-medium', review: 'mistral-large-2' },
+    phaseRecommendations: {
+      poc: 'mistral-small',
+      alpha: 'mistral-medium',
+      beta: 'mistral-large-2',
+      production: 'mistral-large-2',
+    },
+    selfCorrectionProfile: {
+      failurePatterns: ['Less reliable at very long instruction chains', 'Occasional instruction drift in multi-turn conversations'],
+      fallbackChain: ['mistral-large-2', 'mistral-medium', 'mistral-small'],
+      costEfficiencyRating: 5,
+      strengths: ['GDPR-compliant EU data residency', 'Strong code generation', 'Cost-competitive with strong quality', 'Fast inference speeds'],
+      weaknesses: ['Smaller community vs OpenAI/Anthropic', 'Less ecosystem tooling', 'Fewer advanced features'],
+    },
   },
   {
     id: 'deepseek',
@@ -138,7 +233,19 @@ export const PROVIDER_META: ProviderMeta[] = [
     isLocal: false,
     defaultModels: ['deepseek-reasoner', 'deepseek-chat'],
     selfCorrectionNotes: 'Best cost/performance ratio. DeepSeek-R1 excels at reasoning tasks. Open weights available.',
-    phaseRecommendations: { plan: 'deepseek-reasoner', build: 'deepseek-chat', review: 'deepseek-reasoner' },
+    phaseRecommendations: {
+      poc: 'deepseek-chat',
+      alpha: 'deepseek-chat',
+      beta: 'deepseek-reasoner',
+      production: 'deepseek-reasoner',
+    },
+    selfCorrectionProfile: {
+      failurePatterns: ['Verbose chain-of-thought outputs in non-reasoning tasks', 'Occasional latency spikes', 'Less reliable for multi-modal tasks'],
+      fallbackChain: ['deepseek-reasoner', 'deepseek-chat'],
+      costEfficiencyRating: 5,
+      strengths: ['Exceptional cost/performance ratio', 'Open weights available for self-hosting', 'R1 rivals o1 on reasoning benchmarks', 'Very fast token throughput'],
+      weaknesses: ['Fewer model variants', 'Less ecosystem maturity', 'Geopolitical data residency concerns for some use cases'],
+    },
   },
   {
     id: 'cohere',
@@ -153,7 +260,19 @@ export const PROVIDER_META: ProviderMeta[] = [
     isLocal: false,
     defaultModels: ['command-r-plus', 'command-r', 'command-light'],
     selfCorrectionNotes: 'Excellent RAG and search-augmented generation. Command R+ designed for enterprise workloads.',
-    phaseRecommendations: { plan: 'command-r-plus', build: 'command-r', review: 'command-r-plus' },
+    phaseRecommendations: {
+      poc: 'command-light',
+      alpha: 'command-r',
+      beta: 'command-r-plus',
+      production: 'command-r-plus',
+    },
+    selfCorrectionProfile: {
+      failurePatterns: ['Less strong at general creative tasks', 'Weaker on code generation vs Anthropic/OpenAI', 'Prompt format sensitivity'],
+      fallbackChain: ['command-r-plus', 'command-r', 'command-light'],
+      costEfficiencyRating: 3,
+      strengths: ['Best-in-class for RAG pipelines', 'Rerank API for search quality', 'Enterprise SLA available', 'Strong embeddings ecosystem'],
+      weaknesses: ['Not the strongest for general reasoning', 'Smaller model family', 'Less versatile than GPT-4o/Claude'],
+    },
   },
   {
     id: 'minimax',
@@ -168,7 +287,19 @@ export const PROVIDER_META: ProviderMeta[] = [
     isLocal: false,
     defaultModels: ['MiniMax-Text-01', 'abab6.5s-chat'],
     selfCorrectionNotes: 'Strong multilingual support. Good for international deployments.',
-    phaseRecommendations: { plan: 'MiniMax-Text-01', build: 'MiniMax-Text-01', review: 'MiniMax-Text-01' },
+    phaseRecommendations: {
+      poc: 'abab6.5s-chat',
+      alpha: 'MiniMax-Text-01',
+      beta: 'MiniMax-Text-01',
+      production: 'MiniMax-Text-01',
+    },
+    selfCorrectionProfile: {
+      failurePatterns: ['English-centric tasks may underperform vs dedicated providers', 'Less community documentation'],
+      fallbackChain: ['MiniMax-Text-01', 'abab6.5s-chat'],
+      costEfficiencyRating: 4,
+      strengths: ['Strong multilingual (CJK especially)', 'Competitive pricing', 'Good for international products', 'Long context support'],
+      weaknesses: ['Smaller English-language community', 'Less mature tooling', 'Fewer integrations'],
+    },
   },
   {
     id: 'ollama',
@@ -183,7 +314,19 @@ export const PROVIDER_META: ProviderMeta[] = [
     isLocal: true,
     defaultModels: ['llama3.3', 'mistral', 'codestral', 'phi4', 'qwen2.5-coder'],
     selfCorrectionNotes: 'Runs entirely local — zero API cost, full privacy. Requires Ollama installed on host machine.',
-    phaseRecommendations: { plan: 'llama3.3', build: 'codestral', review: 'llama3.3' },
+    phaseRecommendations: {
+      poc: 'llama3.3',
+      alpha: 'codestral',
+      beta: 'llama3.3',
+      production: 'llama3.3',
+    },
+    selfCorrectionProfile: {
+      failurePatterns: ['Performance varies by local hardware', 'Smaller models miss complex reasoning', 'No guaranteed uptime vs cloud providers'],
+      fallbackChain: ['llama3.3', 'mistral', 'phi4'],
+      costEfficiencyRating: 5,
+      strengths: ['Zero API cost', 'Full data privacy (no external calls)', 'Works offline', 'Open weights — fully auditable'],
+      weaknesses: ['Requires local GPU/CPU resources', 'Model quality varies widely', 'No SLA or uptime guarantees', 'Setup complexity'],
+    },
   },
 ]
 
@@ -194,6 +337,7 @@ interface AIConfigState {
   // Key management
   setKey: (providerId: string, keyValue: string) => void
   clearKey: (providerId: string) => void
+  toggleEnabled: (providerId: string) => void
 
   // Health
   setHealth: (providerId: string, health: Partial<ProviderHealth>) => void
@@ -202,6 +346,8 @@ interface AIConfigState {
   // Models
   setAvailableModels: (providerId: string, models: string[]) => void
   selectModel: (providerId: string, model: string) => void
+  setPhaseModelOverride: (providerId: string, phase: LifecyclePhase, model: string) => void
+  clearPhaseModelOverride: (providerId: string, phase: LifecyclePhase) => void
 
   setActiveProvider: (providerId: string | null) => void
 }
@@ -211,14 +357,17 @@ const defaultHealth = (): ProviderHealth => ({
   responseTimeMs: null,
   lastCheckedAt: null,
   errorMessage: null,
+  errorRate: null,
 })
 
 const defaultConfig = (id: string): ProviderConfig => ({
   id,
   keyValue: '',
+  enabled: true,
   health: defaultHealth(),
   availableModels: PROVIDER_META.find((p) => p.id === id)?.defaultModels ?? [],
   selectedModel: null,
+  phaseModelOverrides: {},
 })
 
 export const useAIConfigStore = create<AIConfigState>()(
@@ -251,6 +400,17 @@ export const useAIConfigStore = create<AIConfigState>()(
               ...s.configs[providerId],
               keyValue: '',
               health: defaultHealth(),
+            },
+          },
+        })),
+
+      toggleEnabled: (providerId) =>
+        set((s) => ({
+          configs: {
+            ...s.configs,
+            [providerId]: {
+              ...s.configs[providerId],
+              enabled: !s.configs[providerId]?.enabled,
             },
           },
         })),
@@ -292,6 +452,29 @@ export const useAIConfigStore = create<AIConfigState>()(
             [providerId]: { ...s.configs[providerId], selectedModel: model },
           },
         })),
+
+      setPhaseModelOverride: (providerId, phase, model) =>
+        set((s) => ({
+          configs: {
+            ...s.configs,
+            [providerId]: {
+              ...s.configs[providerId],
+              phaseModelOverrides: { ...s.configs[providerId]?.phaseModelOverrides, [phase]: model },
+            },
+          },
+        })),
+
+      clearPhaseModelOverride: (providerId, phase) =>
+        set((s) => {
+          const overrides = { ...s.configs[providerId]?.phaseModelOverrides }
+          delete overrides[phase]
+          return {
+            configs: {
+              ...s.configs,
+              [providerId]: { ...s.configs[providerId], phaseModelOverrides: overrides },
+            },
+          }
+        }),
 
       setActiveProvider: (providerId) => set({ activeProviderId: providerId }),
     }),
