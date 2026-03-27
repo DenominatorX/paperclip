@@ -1,6 +1,12 @@
 import { GeminiProvider } from './providers/gemini';
 import { ClaudeProvider } from './providers/claude';
 import { OpenAIProvider } from './providers/openai';
+import { XAIProvider } from './providers/xai';
+import { MinimaxProvider } from './providers/minimax';
+import { CohereProvider } from './providers/cohere';
+import { MistralProvider } from './providers/mistral';
+import { DeepSeekProvider } from './providers/deepseek';
+import { OllamaProvider } from './providers/ollama';
 import type { AIProvider, ChatCompletionOptions, ChatCompletionChunk, ChatCompletionResponse } from './types';
 import { useConfigStore } from './config';
 import { providerRegistry, type ProviderType } from './provider-registry';
@@ -18,23 +24,36 @@ class ModelRouter implements AIProvider {
       throw new Error(`No provider found for model: ${model}. Please check the provider registry.`);
     }
 
-    // Get API key for this provider
-    const apiKey = this.getApiKeyForProvider(providerConfig.id);
-    if (!apiKey) {
+    // Get API key/URL for this provider
+    const apiKeyOrUrl = this.getApiKeyForProvider(providerConfig.id);
+    if (!apiKeyOrUrl) {
       throw new Error(`API key not configured for provider: ${providerConfig.name}`);
     }
 
     // Instantiate the appropriate provider implementation
-    if (providerConfig.id === 'google') {
-      return new GeminiProvider(apiKey);
+    switch (providerConfig.id) {
+      case 'google':
+        return new GeminiProvider(apiKeyOrUrl);
+      case 'anthropic':
+        return new ClaudeProvider(apiKeyOrUrl);
+      case 'xai':
+        return new XAIProvider(apiKeyOrUrl);
+      case 'minimax':
+        return new MinimaxProvider(apiKeyOrUrl);
+      case 'cohere':
+        return new CohereProvider(apiKeyOrUrl);
+      case 'mistral':
+        return new MistralProvider(apiKeyOrUrl);
+      case 'deepseek':
+        return new DeepSeekProvider(apiKeyOrUrl);
+      case 'ollama':
+        return new OllamaProvider(apiKeyOrUrl);
+      case 'openai':
+      case 'openrouter':
+      default:
+        // For OpenAI-compatible APIs
+        return new OpenAIProvider(apiKeyOrUrl, providerConfig.baseUrl);
     }
-
-    if (providerConfig.id === 'anthropic') {
-      return new ClaudeProvider(apiKey);
-    }
-
-    // For OpenAI-compatible APIs (OpenAI, xAI, OpenRouter, etc.)
-    return new OpenAIProvider(apiKey, providerConfig.baseUrl);
   }
 
   private getApiKeyForProvider(providerId: ProviderType): string | undefined {
@@ -51,13 +70,16 @@ class ModelRouter implements AIProvider {
         return config.googleKey;
       case 'openrouter':
         return config.openRouterKey;
-      // TODO: Add config keys for additional providers
       case 'minimax':
+        return config.minimaxKey;
       case 'cohere':
+        return config.cohereKey;
       case 'mistral':
+        return config.mistralKey;
       case 'deepseek':
+        return config.deepseekKey;
       case 'ollama':
-        return undefined;
+        return config.ollamaUrl || 'http://localhost:11434';
       default:
         return undefined;
     }
