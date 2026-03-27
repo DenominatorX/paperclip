@@ -14,6 +14,8 @@ import agents from "./routes/agents";
 import projects from "./routes/projects";
 import issues from "./routes/issues";
 import approvals from "./routes/approvals";
+import analytics from "./routes/analytics";
+import companyUsers from "./routes/company-users";
 import type { Env } from "./types";
 import { drizzle } from "drizzle-orm/d1";
 import { ccAgents } from "./db/schema";
@@ -52,6 +54,8 @@ app.route("/api/companies/:companyId/agents", agents);
 app.route("/api/companies/:companyId/projects", projects);
 app.route("/api/companies/:companyId/issues", issues);
 app.route("/api/companies/:companyId/approvals", approvals);
+app.route("/api/companies/:companyId/analytics", analytics);
+app.route("/api/companies/:companyId/users", companyUsers);
 
 // ---------------------------------------------------------------------------
 // 404 fallthrough

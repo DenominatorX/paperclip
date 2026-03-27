@@ -7,6 +7,7 @@ import {
   sqliteTable,
   text,
   integer,
+  real,
   uniqueIndex,
   index,
 } from "drizzle-orm/sqlite-core";
@@ -257,5 +258,99 @@ export const ccApprovals = sqliteTable(
   (t) => ({
     companyIdx: index("cc_approvals_company_idx").on(t.companyId),
     issueIdx: index("cc_approvals_issue_idx").on(t.issueId),
+  })
+);
+
+// ---------------------------------------------------------------------------
+// PHASE 4 — Analytics & Owner Dashboard
+// ---------------------------------------------------------------------------
+
+/**
+ * Raw analytics events — mode runs, model usage, token/cost tracking.
+ * eventType: "mode_run" | "issue_complete" | "model_used" | "agent_velocity"
+ */
+export const ccAnalyticsEvents = sqliteTable(
+  "cc_analytics_events",
+  {
+    id: text("id").primaryKey(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    eventType: text("event_type", {
+      enum: ["mode_run", "issue_complete", "model_used", "agent_velocity"],
+    }).notNull(),
+    agentId: text("agent_id").references(() => ccAgents.id, { onDelete: "set null" }),
+    projectId: text("project_id").references(() => ccProjects.id, { onDelete: "set null" }),
+    issueId: text("issue_id").references(() => ccIssues.id, { onDelete: "set null" }),
+    modeId: text("mode_id"),          // "low" | "medium" | "high" | "premium" | custom
+    modelId: text("model_id"),        // e.g. "claude-sonnet-4-6"
+    providerId: text("provider_id"),  // e.g. "anthropic" | "openrouter"
+    tokenCount: integer("token_count").default(0),
+    costCents: integer("cost_cents").default(0),  // micro-cents (×100 for display)
+    durationMs: integer("duration_ms"),
+    payload: text("payload"),         // JSON blob for extra metadata
+    ...timestamps,
+  },
+  (t) => ({
+    companyIdx: index("cc_analytics_events_company_idx").on(t.companyId),
+    typeIdx: index("cc_analytics_events_type_idx").on(t.eventType),
+    agentIdx: index("cc_analytics_events_agent_idx").on(t.agentId),
+    projectIdx: index("cc_analytics_events_project_idx").on(t.projectId),
+  })
+);
+
+/**
+ * Per-project complexity scores — computed and stored after analysis.
+ */
+export const ccProjectComplexity = sqliteTable(
+  "cc_project_complexity",
+  {
+    id: text("id").primaryKey(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => ccProjects.id, { onDelete: "cascade" }),
+    complexityScore: real("complexity_score").notNull().default(0),  // 0–100
+    linesOfCode: integer("lines_of_code").default(0),
+    issueCount: integer("issue_count").default(0),
+    agentCount: integer("agent_count").default(0),
+    estimatedHours: real("estimated_hours").default(0),
+    suggestedMode: text("suggested_mode"),  // recommended tier
+    metadata: text("metadata"),             // JSON blob
+    scoredAt: integer("scored_at", { mode: "timestamp" }).notNull(),
+    ...timestamps,
+  },
+  (t) => ({
+    companyIdx: index("cc_project_complexity_company_idx").on(t.companyId),
+    projectIdx: index("cc_project_complexity_project_idx").on(t.projectId),
+  })
+);
+
+/**
+ * Pre-aggregated mode efficiency stats — updated after each mode_run event.
+ * One row per (companyId, modeId) pair.
+ */
+export const ccModeStats = sqliteTable(
+  "cc_mode_stats",
+  {
+    id: text("id").primaryKey(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    modeId: text("mode_id").notNull(),
+    totalRuns: integer("total_runs").notNull().default(0),
+    totalTokens: integer("total_tokens").notNull().default(0),
+    totalCostCents: integer("total_cost_cents").notNull().default(0),
+    avgDurationMs: integer("avg_duration_ms").default(0),
+    successRate: real("success_rate").default(1.0),  // 0.0–1.0
+    efficiencyScore: real("efficiency_score").default(0),  // 0–100
+    lastRunAt: integer("last_run_at", { mode: "timestamp" }),
+    ...timestamps,
+  },
+  (t) => ({
+    companyIdx: index("cc_mode_stats_company_idx").on(t.companyId),
+    modeCompanyUniq: uniqueIndex("cc_mode_stats_mode_company_uniq").on(t.companyId, t.modeId),
   })
 );
