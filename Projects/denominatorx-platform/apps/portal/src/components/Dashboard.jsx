@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, GitBranch, Bell, User, LogOut, ChevronRight, Home, KeyRound, X, MessageSquare, Cpu, Scale, HeartPulse, Target } from 'lucide-react'
+import { BookOpen, GitBranch, Bell, User, LogOut, ChevronRight, Home, KeyRound, X, MessageSquare, Cpu, Scale, HeartPulse, Target, Activity, Crosshair, FileText, Shield } from 'lucide-react'
 import AppCard from './AppCard'
 import { changePassword } from '../api/auth'
 
@@ -11,7 +11,7 @@ const APPS = [
     icon: BookOpen,
     color: '#d4af37',
     badge: 'Active',
-    path: '/apps/lumina',
+    path: '/apps/lumina/',
   },
   {
     id: 'nexus',
@@ -20,7 +20,7 @@ const APPS = [
     icon: GitBranch,
     color: '#7c9ef0',
     badge: 'Active',
-    path: '/apps/nexus',
+    path: '/apps/nexus/',
   },
   {
     id: 'beach',
@@ -29,7 +29,7 @@ const APPS = [
     icon: Home,
     color: '#38bdf8',
     badge: 'Active',
-    path: '/apps/beach',
+    path: 'https://beach.denominatorx.com',
   },
   {
     id: 'dx-chat',
@@ -38,7 +38,7 @@ const APPS = [
     icon: MessageSquare,
     color: '#a78bfa',
     badge: 'Active',
-    path: '/apps/dx-chat',
+    path: '/apps/dx-chat/',
   },
   {
     id: 'cortex',
@@ -52,20 +52,29 @@ const APPS = [
   {
     id: 'spectarget',
     name: 'SpecTarget',
-    description: 'Market intelligence and audience targeting platform. ICP analysis, signal intel, campaigns.',
+    description: 'B2B marketing strategy platform — campaigns, personas, competitive analysis.',
     icon: Target,
     color: '#f59e0b',
     badge: 'Active',
-    path: '/apps/spectarget',
+    path: 'https://spectarget.com',
+  },
+  {
+    id: 'maxtarget',
+    name: 'MaxTarget',
+    description: 'SpecTarget command center — galaxy view, intelligence, strategy, and campaign tools.',
+    icon: Crosshair,
+    color: '#fb923c',
+    badge: 'Active',
+    path: '/apps/spectarget-cmd/',
   },
   {
     id: 'legal',
-    name: 'Legal Dashboard',
+    name: 'Case Review — Lane v. Kayani',
     description: 'Medical negligence case tracking, documentation, and legal research tools.',
     icon: Scale,
     color: '#f87171',
     badge: 'Active',
-    path: '/apps/legal',
+    path: '/apps/legal/',
   },
   {
     id: 'health',
@@ -76,12 +85,35 @@ const APPS = [
     badge: 'Active',
     path: '/apps/health',
   },
+  {
+    id: 'dx-hub',
+    name: 'DX Hub',
+    description: 'Health tracking, AI integrations, and smart home command center.',
+    icon: Activity,
+    color: '#22d3ee',
+    badge: 'Active',
+    path: '/apps/dx-hub/',
+  },
+  {
+    id: 'plans',
+    name: 'Plans & Docs',
+    description: 'All project plans, requirements docs, design specs, and guides in one place.',
+    icon: FileText,
+    color: '#94a3b8',
+    badge: 'Active',
+    path: '/apps/plans/',
+  },
 ]
 
-export default function Dashboard({ user, onSignOut, token }) {
+export default function Dashboard({ user, onSignOut, token, onAdmin }) {
   const [showPwModal, setShowPwModal] = useState(false)
   const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' })
   const [pwStatus, setPwStatus] = useState(null) // null | 'loading' | 'success' | string(error)
+
+  // Filter apps: admin sees all; users see only their granted tools (null = all)
+  const visibleApps = user?.is_admin || user?.tools === null
+    ? APPS
+    : APPS.filter(app => Array.isArray(user?.tools) && user.tools.includes(app.id))
 
   function handleLaunch(app) {
     window.location.href = app.path
@@ -121,13 +153,18 @@ export default function Dashboard({ user, onSignOut, token }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <button className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
-            style={{ color: 'var(--text-muted)' }}
-            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-elevated)'}
-            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-          >
-            <Bell size={16} />
-          </button>
+          {user?.is_admin && (
+            <button
+              onClick={onAdmin}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+              style={{ color: 'var(--gold)', border: '1px solid var(--gold-border)', background: 'var(--gold-dim)' }}
+              onMouseEnter={e => e.currentTarget.style.background = 'rgba(212,175,55,0.25)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'var(--gold-dim)'}
+            >
+              <Shield size={13} />
+              <span className="hidden sm:inline">Admin</span>
+            </button>
+          )}
 
           <button
             onClick={onSignOut}
@@ -200,7 +237,7 @@ export default function Dashboard({ user, onSignOut, token }) {
             Your Apps &amp; Tools
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {APPS.map(app => (
+            {visibleApps.map(app => (
               <AppCard key={app.id} app={app} onLaunch={handleLaunch} />
             ))}
           </div>
