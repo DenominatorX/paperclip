@@ -1,0 +1,28 @@
+name = "central-cortex-api"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "CC_DB"
+database_name = "central-cortex"
+database_id = "placeholder-set-after-wrangler-d1-create"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "CC_KV"
+id = "placeholder-set-after-wrangler-kv-create"
+
+[dev]
+port = 3101
+
+[vars]
+ENVIRONMENT = "development"
+
+# Secrets (set via `wrangler secret put`):
+# CC_JWT_SECRET        — HS256 signing key (32+ bytes)
+# CC_KV_ENCRYPTION_KEY — AES-256-GCM key for provider key vault
+# CC_BCRYPT_SEED_HASH  — bcrypt hash of owner seed password
+
+[triggers]
+crons = ["*/5 * * * *"]
