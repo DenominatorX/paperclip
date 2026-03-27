@@ -78,6 +78,11 @@ Every deliverable must pass the Max Standard:
 - Technically precise (no vague recommendations)
 - Actionable (Andy can act on it immediately)
 
+## Tool Constraints
+
+When reading large files (>500 lines), use `offset` and `limit` parameters to read in chunks. Never attempt to read an entire large file at once.
+Prefer `Grep` to search for specific content in large files rather than reading them whole.
+
 ## References
 
 - `$AGENT_HOME/HEARTBEAT.md` — execution checklist

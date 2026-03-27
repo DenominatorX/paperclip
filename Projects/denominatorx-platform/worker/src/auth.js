@@ -1,8 +1,8 @@
 import { hashPassword, verifyPassword, signJWT, verifyJWT } from './crypto.js'
 import { sendEmail } from './email.js'
 
-const JWT_TTL = 60 * 60 * 24 * 30 // 30 days in seconds
-const TOKEN_BLOCKLIST_TTL = JWT_TTL + 60 // slightly longer than JWT TTL
+const JWT_TTL = 60 * 60 * 24 * 30 // 30 days
+const TOKEN_BLOCKLIST_TTL = JWT_TTL + 60
 const MAGIC_TTL = 60 * 15 // 15 minutes
 
 function json(data, status = 200) {
@@ -26,6 +26,15 @@ async function getBearerToken(request) {
   return auth.slice(7)
 }
 
+// Fetch tool IDs for a user. Admins get null (all tools).
+async function getUserTools(env, userId, isAdmin) {
+  if (isAdmin) return null // null = all tools
+  const rows = await env.DB.prepare(
+    'SELECT tool_id FROM user_tools WHERE user_id = ?'
+  ).bind(userId).all()
+  return rows.results.map(r => r.tool_id)
+}
+
 export async function handleRegister(request, env) {
   let body
   try { body = await request.json() } catch { return err('invalid JSON') }
@@ -35,29 +44,43 @@ export async function handleRegister(request, env) {
   if (password.length < 8) return err('password must be at least 8 characters')
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('invalid email')
 
-  // Check existing user
   const existing = await env.DB.prepare(
-    'SELECT id FROM users WHERE email = ?'
+    'SELECT id, status FROM users WHERE email = ?'
   ).bind(email.toLowerCase()).first()
-  if (existing) return err('email already registered', 409)
+
+  if (existing) {
+    if (existing.status === 'pending') return err('registration pending approval', 409)
+    if (existing.status === 'rejected') return err('this email address is not eligible for registration', 409)
+    return err('email already registered', 409)
+  }
 
   const id = newId()
   const hash = await hashPassword(password)
   const now = new Date().toISOString()
 
   await env.DB.prepare(
-    'INSERT INTO users (id, email, password_hash, created_at, subscription_tier) VALUES (?, ?, ?, ?, ?)'
-  ).bind(id, email.toLowerCase(), hash, now, 'free').run()
+    'INSERT INTO users (id, email, password_hash, created_at, subscription_tier, status, is_admin) VALUES (?, ?, ?, ?, ?, ?, ?)'
+  ).bind(id, email.toLowerCase(), hash, now, 'free', 'pending', 0).run()
 
-  const token = await signJWT(
-    { sub: id, email: email.toLowerCase(), exp: Math.floor(Date.now() / 1000) + JWT_TTL },
-    env.JWT_SECRET,
-  )
+  // Notify admin
+  const adminEmail = env.ADMIN_EMAIL || 'kevinelane@gmail.com'
+  const origin = env.SITE_URL || 'https://denominatorx.com'
+  await sendEmail(env, {
+    to: adminEmail,
+    subject: `New registration request — ${email}`,
+    html: `
+      <div style="font-family:Georgia,serif;background:#0f1117;color:#f0f0f0;padding:40px;max-width:480px;margin:0 auto;border-radius:12px;">
+        <h2 style="color:#d4af37;">New Registration Request</h2>
+        <p style="color:#b0b8cc;margin:16px 0;"><strong style="color:#f0f0f0;">${email}</strong> has requested access to DenominatorX.</p>
+        <p style="color:#b0b8cc;">Review and approve or reject this request from your admin panel:</p>
+        <div style="text-align:center;margin:28px 0;">
+          <a href="${origin}/?admin=1" style="display:inline-block;background:#d4af37;color:#0f1117;padding:14px 36px;border-radius:10px;text-decoration:none;font-weight:700;">Open Admin Panel</a>
+        </div>
+      </div>
+    `,
+  }).catch(() => {}) // non-blocking
 
-  return json({
-    token,
-    user: { id, email: email.toLowerCase(), subscription_tier: 'free' },
-  }, 201)
+  return json({ pending: true, message: 'Registration request submitted. You will be notified when your account is approved.' }, 202)
 }
 
 export async function handleLogin(request, env) {
@@ -68,7 +91,7 @@ export async function handleLogin(request, env) {
   if (!email || !password) return err('email and password required')
 
   const user = await env.DB.prepare(
-    'SELECT id, email, password_hash, subscription_tier FROM users WHERE email = ?'
+    'SELECT id, email, password_hash, subscription_tier, status, is_admin FROM users WHERE email = ?'
   ).bind(email.toLowerCase()).first()
 
   if (!user) return err('invalid email or password', 401)
@@ -76,14 +99,25 @@ export async function handleLogin(request, env) {
   const valid = await verifyPassword(password, user.password_hash)
   if (!valid) return err('invalid email or password', 401)
 
+  if (user.status === 'pending') return err('your account is pending approval', 403)
+  if (user.status === 'rejected') return err('access denied', 403)
+
   const token = await signJWT(
     { sub: user.id, email: user.email, exp: Math.floor(Date.now() / 1000) + JWT_TTL },
     env.JWT_SECRET,
   )
 
+  const tools = await getUserTools(env, user.id, user.is_admin === 1)
+
   return json({
     token,
-    user: { id: user.id, email: user.email, subscription_tier: user.subscription_tier },
+    user: {
+      id: user.id,
+      email: user.email,
+      subscription_tier: user.subscription_tier,
+      is_admin: user.is_admin === 1,
+      tools,
+    },
   })
 }
 
@@ -91,7 +125,6 @@ export async function handleMe(request, env) {
   const token = await getBearerToken(request)
   if (!token) return err('missing token', 401)
 
-  // Check blocklist
   const blocked = await env.SESSIONS.get(`blocklist:${token}`)
   if (blocked) return err('token revoked', 401)
 
@@ -103,21 +136,29 @@ export async function handleMe(request, env) {
   }
 
   const user = await env.DB.prepare(
-    'SELECT id, email, subscription_tier FROM users WHERE id = ?'
+    'SELECT id, email, subscription_tier, status, is_admin FROM users WHERE id = ?'
   ).bind(payload.sub).first()
 
   if (!user) return err('user not found', 404)
+  if (user.status !== 'active') return err('account not active', 403)
 
-  return json({ user })
+  const tools = await getUserTools(env, user.id, user.is_admin === 1)
+
+  return json({
+    user: {
+      id: user.id,
+      email: user.email,
+      subscription_tier: user.subscription_tier,
+      is_admin: user.is_admin === 1,
+      tools,
+    },
+  })
 }
 
 export async function handleLogout(request, env) {
   const token = await getBearerToken(request)
   if (!token) return err('missing token', 401)
-
-  // Add to blocklist until expiry
   await env.SESSIONS.put(`blocklist:${token}`, '1', { expirationTtl: TOKEN_BLOCKLIST_TTL })
-
   return json({ ok: true })
 }
 
@@ -152,8 +193,6 @@ export async function handleChangePassword(request, env) {
 
   const newHash = await hashPassword(newPassword)
   await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(newHash, user.id).run()
-
-  // Revoke current token so user re-auths with new password
   await env.SESSIONS.put(`blocklist:${token}`, '1', { expirationTtl: TOKEN_BLOCKLIST_TTL })
 
   return json({ ok: true })
@@ -166,13 +205,13 @@ export async function handleMagicLinkRequest(request, env) {
   const { email } = body || {}
   if (!email) return err('email required')
 
-  // Look up user — only existing accounts can use magic link
   const user = await env.DB.prepare(
-    'SELECT id, email FROM users WHERE email = ?'
+    'SELECT id, email, status FROM users WHERE email = ?'
   ).bind(email.toLowerCase()).first()
 
-  // Always return 200 to avoid user enumeration
-  if (!user) return json({ ok: true })
+  if (!user) return json({ ok: true }) // user enumeration protection
+  if (user.status === 'pending') return err('your account is pending approval', 403)
+  if (user.status === 'rejected') return err('access denied', 403)
 
   const mlToken = crypto.randomUUID()
   const expiresAt = new Date(Date.now() + MAGIC_TTL * 1000).toISOString()
@@ -218,19 +257,31 @@ export async function handleMagicLinkVerify(request, env) {
   if (row.used) return err('link already used', 401)
   if (new Date(row.expires_at) < new Date()) return err('link expired', 401)
 
-  // Mark as used
   await env.DB.prepare('UPDATE magic_tokens SET used = 1 WHERE token = ?').bind(mlToken).run()
 
   const user = await env.DB.prepare(
-    'SELECT id, email, subscription_tier FROM users WHERE id = ?'
+    'SELECT id, email, subscription_tier, status, is_admin FROM users WHERE id = ?'
   ).bind(row.user_id).first()
 
   if (!user) return err('user not found', 404)
+  if (user.status === 'pending') return err('your account is pending approval', 403)
+  if (user.status === 'rejected') return err('access denied', 403)
 
   const jwt = await signJWT(
     { sub: user.id, email: user.email, exp: Math.floor(Date.now() / 1000) + JWT_TTL },
     env.JWT_SECRET,
   )
 
-  return json({ token: jwt, user: { id: user.id, email: user.email, subscription_tier: user.subscription_tier } })
+  const tools = await getUserTools(env, user.id, user.is_admin === 1)
+
+  return json({
+    token: jwt,
+    user: {
+      id: user.id,
+      email: user.email,
+      subscription_tier: user.subscription_tier,
+      is_admin: user.is_admin === 1,
+      tools,
+    },
+  })
 }

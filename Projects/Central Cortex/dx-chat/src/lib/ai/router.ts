@@ -3,6 +3,7 @@ import { ClaudeProvider } from './providers/claude';
 import { OpenAIProvider } from './providers/openai';
 import type { AIProvider, ChatCompletionOptions, ChatCompletionChunk, ChatCompletionResponse } from './types';
 import { useConfigStore } from './config';
+import { providerRegistry, type ProviderType } from './provider-registry';
 
 class ModelRouter implements AIProvider {
   id = 'router';
@@ -11,53 +12,55 @@ class ModelRouter implements AIProvider {
   private getProvider(model: string): AIProvider {
     const config = useConfigStore.getState().config;
 
-    if (model.startsWith('openrouter/')) {
-      if (!config.openRouterKey) {
-        throw new Error('OpenRouter API key not configured');
-      }
-      return new OpenAIProvider(config.openRouterKey, 'https://openrouter.ai/api/v1');
+    // Use registry to find provider by model prefix
+    const providerConfig = providerRegistry.getProviderByModel(model);
+    if (!providerConfig) {
+      throw new Error(`No provider found for model: ${model}. Please check the provider registry.`);
     }
 
-    if (model.startsWith('gemini-')) {
-      if (!config.googleKey) {
-        throw new Error('Google API key not configured');
-      }
-      return new GeminiProvider(config.googleKey);
+    // Get API key for this provider
+    const apiKey = this.getApiKeyForProvider(providerConfig.id);
+    if (!apiKey) {
+      throw new Error(`API key not configured for provider: ${providerConfig.name}`);
     }
 
-    if (model.startsWith('claude-')) {
-      if (!config.anthropicKey) {
-        throw new Error('Anthropic API key not configured');
-      }
-      return new ClaudeProvider(config.anthropicKey);
+    // Instantiate the appropriate provider implementation
+    if (providerConfig.id === 'google') {
+      return new GeminiProvider(apiKey);
     }
 
-    if (model.startsWith('grok-')) {
-      if (!config.xaiKey) {
-        throw new Error('xAI API key not configured');
-      }
-      return new OpenAIProvider(config.xaiKey, 'https://api.x.ai/v1');
+    if (providerConfig.id === 'anthropic') {
+      return new ClaudeProvider(apiKey);
     }
 
-    if (
-      model.startsWith('gpt-') ||
-      model.startsWith('codex-') ||
-      model.startsWith('o1') ||
-      model.startsWith('o3') ||
-      model.startsWith('o4')
-    ) {
-      if (!config.openaiKey) {
-        throw new Error('OpenAI API key not configured');
-      }
-      return new OpenAIProvider(config.openaiKey);
-    }
+    // For OpenAI-compatible APIs (OpenAI, xAI, OpenRouter, etc.)
+    return new OpenAIProvider(apiKey, providerConfig.baseUrl);
+  }
 
-    // Default to OpenRouter if no other match and key exists
-    if (config.openRouterKey) {
-      return new OpenAIProvider(config.openRouterKey, 'https://openrouter.ai/api/v1');
-    }
+  private getApiKeyForProvider(providerId: ProviderType): string | undefined {
+    const config = useConfigStore.getState().config;
 
-    throw new Error(`No provider found for model: ${model}. Please configure API keys.`);
+    switch (providerId) {
+      case 'anthropic':
+        return config.anthropicKey;
+      case 'openai':
+        return config.openaiKey;
+      case 'xai':
+        return config.xaiKey;
+      case 'google':
+        return config.googleKey;
+      case 'openrouter':
+        return config.openRouterKey;
+      // TODO: Add config keys for additional providers
+      case 'minimax':
+      case 'cohere':
+      case 'mistral':
+      case 'deepseek':
+      case 'ollama':
+        return undefined;
+      default:
+        return undefined;
+    }
   }
 
   async chat(options: ChatCompletionOptions): Promise<ChatCompletionResponse> {

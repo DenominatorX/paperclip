@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central Cortex — Build Plan v1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0a0a;
+  --bg2: #111111;
+  --bg3: #1a1a1a;
+  --bg4: #141414;
+  --text: #e8e0d0;
+  --text2: #a09880;
+  --text3: #6b6358;
+  --gold: #d4af37;
+  --gold2: #b8952a;
+  --gold-glow: rgba(212,175,55,0.15);
+  --gold-border: rgba(212,175,55,0.2);
+  --border: rgba(255,255,255,0.06);
+  --nav-bg: #050505;
+  --font-h: 'Playfair Display', Georgia, serif;
+  --font-b: 'Cormorant Garamond', Garamond, Georgia, serif;
+  --font-ui: 'Raleway', sans-serif;
+  --font-mono: 'Courier New', monospace;
+  --phase1: #d4af37;
+  --phase2: #7eb8d8;
+  --phase3: #4ade80;
+  --phase4: #a78bfa;
+  --phase5: #fb923c;
+  --phase6: #f472b6;
+  --status-todo: rgba(100,100,100,0.3);
+  --status-active: rgba(212,175,55,0.2);
+  --status-done: rgba(74,222,128,0.2);
+}
+
+html { font-size: 15px; scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-b); line-height: 1.7; min-height: 100vh; }
+
+/* NAV */
+.topnav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: 52px; background: var(--nav-bg);
+  border-bottom: 1px solid var(--gold-border);
+  display: flex; align-items: center; padding: 0 32px; gap: 24px;
+}
+.nav-brand { font-family: var(--font-h); font-size: 16px; color: var(--gold); letter-spacing: 0.5px; }
+.nav-brand span { color: var(--text2); font-size: 12px; font-family: var(--font-ui); letter-spacing: 2px; margin-left: 8px; text-transform: uppercase; }
+.nav-tabs { display: flex; gap: 2px; margin-left: 24px; }
+.ntab { font-family: var(--font-ui); font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; padding: 0 14px; height: 52px; background: none; border: none; border-bottom: 2px solid transparent; color: var(--text3); cursor: pointer; transition: all 0.15s; }
+.ntab:hover { color: var(--text2); }
+.ntab.active { color: var(--gold); border-bottom-color: var(--gold); }
+.nav-status { margin-left: auto; display: flex; align-items: center; gap: 8px; font-family: var(--font-ui); font-size: 11px; color: var(--text3); }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* PANELS */
+.main { padding-top: 52px; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* HERO */
+.hero {
+  padding: 56px 48px 48px;
+  border-bottom: 1px solid var(--gold-border);
+  background: linear-gradient(135deg, rgba(212,175,55,0.04) 0%, rgba(0,0,0,0) 60%);
+}
+.hero-inner { max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: start; }
+.hero-eyebrow { font-family: var(--font-ui); font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+.hero-title { font-family: var(--font-h); font-size: 56px; font-weight: 700; line-height: 1.1; color: var(--text); margin-bottom: 8px; }
+.hero-title span { color: var(--gold); }
+.hero-sub { font-family: var(--font-ui); font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--text3); margin-bottom: 20px; }
+.hero-desc { font-size: 16px; color: var(--text2); max-width: 600px; line-height: 1.8; }
+.hero-stats { display: flex; flex-direction: column; gap: 16px; align-items: flex-end; }
+.stat-row { display: flex; gap: 20px; }
+.stat { text-align: right; }
+.stat-val { font-family: var(--font-h); font-size: 32px; font-weight: 700; color: var(--gold); line-height: 1; }
+.stat-val.blue { color: var(--phase2); }
+.stat-val.green { color: var(--phase3); }
+.stat-label { font-family: var(--font-ui); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text3); margin-top: 2px; }
+.hero-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-top: 8px; }
+.badge { font-family: var(--font-ui); font-size: 9px; letter-spacing: 1.5px; padding: 4px 10px; border: 1px solid; text-transform: uppercase; }
+.badge-gold { color: var(--gold); border-color: rgba(212,175,55,0.4); background: rgba(212,175,55,0.06); }
+.badge-blue { color: var(--phase2); border-color: rgba(126,184,216,0.4); background: rgba(126,184,216,0.06); }
+.badge-green { color: var(--phase3); border-color: rgba(74,222,128,0.4); background: rgba(74,222,128,0.06); }
+.badge-purple { color: var(--phase4); border-color: rgba(167,139,250,0.4); background: rgba(167,139,250,0.06); }
+
+/* CONTAINER */
+.container { max-width: 1300px; margin: 0 auto; padding: 40px 48px; }
+
+/* SECTION HEADERS */
+.section-label { font-family: var(--font-ui); font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--gold-border); }
+.section-label.blue { color: var(--phase2); }
+.section-label.green { color: var(--phase3); }
+.section-label.purple { color: var(--phase4); }
+.mb-section { margin-bottom: 56px; }
+.mb-md { margin-bottom: 32px; }
+
+/* PHASE TIMELINE */
+.phase-timeline { display: flex; flex-direction: column; gap: 0; }
+.phase-row { display: grid; grid-template-columns: 80px 40px 1fr; gap: 0; align-items: stretch; }
+.phase-num-col { display: flex; flex-direction: column; align-items: center; }
+.phase-circle { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-h); font-size: 18px; font-weight: 700; flex-shrink: 0; border: 2px solid; margin-top: 4px; }
+.phase-line { flex: 1; width: 2px; background: var(--gold-border); margin: 4px 0; }
+.phase-dot-col { display: flex; align-items: flex-start; justify-content: center; padding-top: 14px; }
+.phase-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.phase-content { padding: 16px 0 32px 24px; }
+.phase-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.phase-name { font-family: var(--font-h); font-size: 22px; font-weight: 600; }
+.phase-tag { font-family: var(--font-ui); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; padding: 2px 8px; border: 1px solid; }
+.phase-agent-line { font-family: var(--font-ui); font-size: 10px; letter-spacing: 1px; color: var(--text3); text-transform: uppercase; margin-bottom: 12px; }
+.phase-desc { font-size: 14px; color: var(--text2); margin-bottom: 14px; line-height: 1.7; }
+.deliverables { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.deliv { font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.5px; padding: 3px 10px; background: var(--bg3); border: 1px solid var(--border); color: var(--text2); }
+.gate-badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 10px; border: 1px solid; margin-top: 4px; }
+.gate-hard { color: #f87171; border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.06); }
+.gate-review { color: var(--gold); border-color: rgba(212,175,55,0.4); background: rgba(212,175,55,0.06); }
+.gate-deploy { color: var(--phase3); border-color: rgba(74,222,128,0.4); background: rgba(74,222,128,0.06); }
+
+/* PHASE COLORS */
+.p1 { color: var(--phase1); border-color: rgba(212,175,55,0.5); }
+.p2 { color: var(--phase2); border-color: rgba(126,184,216,0.5); }
+.p3 { color: var(--phase3); border-color: rgba(74,222,128,0.5); }
+.p4 { color: var(--phase4); border-color: rgba(167,139,250,0.5); }
+.p5 { color: var(--phase5); border-color: rgba(251,146,60,0.5); }
+.p6 { color: var(--phase6); border-color: rgba(244,114,182,0.5); }
+
+.dot1 { background: var(--phase1); }
+.dot2 { background: var(--phase2); }
+.dot3 { background: var(--phase3); }
+.dot4 { background: var(--phase4); }
+.dot5 { background: var(--phase5); }
+.dot6 { background: var(--phase6); }
+
+/* AGENT GRID */
+.agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.agent-card {
+  background: var(--bg4); border: 1px solid var(--border);
+  padding: 20px 24px; position: relative;
+  transition: border-color 0.2s;
+}
+.agent-card:hover { border-color: var(--gold-border); }
+.agent-status { position: absolute; top: 14px; right: 16px; font-family: var(--font-ui); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; padding: 2px 7px; border: 1px solid; }
+.status-new { color: var(--phase4); border-color: rgba(167,139,250,0.4); }
+.status-existing { color: var(--phase3); border-color: rgba(74,222,128,0.4); }
+.status-ceo { color: var(--gold); border-color: rgba(212,175,55,0.4); }
+.agent-id { font-family: var(--font-mono); font-size: 10px; color: var(--gold); letter-spacing: 2px; margin-bottom: 6px; }
+.agent-name { font-family: var(--font-h); font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.agent-role { font-family: var(--font-ui); font-size: 11px; color: var(--text3); letter-spacing: 1px; margin-bottom: 12px; }
+.agent-responsibilities { list-style: none; }
+.agent-responsibilities li { font-size: 13px; color: var(--text2); padding: 3px 0; padding-left: 14px; position: relative; }
+.agent-responsibilities li::before { content: '–'; position: absolute; left: 0; color: var(--text3); }
+
+/* TECH STACK */
+.tech-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.tech-card { background: var(--bg4); border: 1px solid var(--border); padding: 18px 20px; }
+.tech-layer { font-family: var(--font-ui); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+.tech-title { font-family: var(--font-h); font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+.tech-items { display: flex; flex-wrap: wrap; gap: 5px; }
+.tech-item { font-family: var(--font-ui); font-size: 10px; padding: 2px 8px; background: var(--bg3); border: 1px solid var(--border); color: var(--text2); }
+
+/* MILESTONES */
+.milestone-list { display: flex; flex-direction: column; gap: 12px; }
+.milestone { background: var(--bg4); border: 1px solid var(--border); padding: 16px 20px; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; }
+.milestone-num { font-family: var(--font-h); font-size: 28px; font-weight: 700; color: var(--text3); line-height: 1; }
+.milestone-body {}
+.milestone-title { font-family: var(--font-h); font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.milestone-desc { font-size: 13px; color: var(--text2); }
+.milestone-status { font-family: var(--font-ui); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; padding: 3px 10px; border: 1px solid; }
+.ms-planning { color: var(--gold); border-color: rgba(212,175,55,0.4); background: rgba(212,175,55,0.08); }
+.ms-pending { color: var(--text3); border-color: rgba(100,100,100,0.3); background: rgba(100,100,100,0.06); }
+.ms-done { color: var(--phase3); border-color: rgba(74,222,128,0.4); background: rgba(74,222,128,0.06); }
+
+/* DX FRAMEWORK */
+.framework-layers { display: flex; flex-direction: column; gap: 12px; }
+.fw-layer { border: 1px solid var(--border); padding: 18px 24px; display: grid; grid-template-columns: 48px 1fr auto; gap: 16px; align-items: center; position: relative; }
+.fw-layer::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+.fw-l1::before { background: var(--phase1); }
+.fw-l2::before { background: var(--phase2); }
+.fw-l3::before { background: var(--phase3); }
+.fw-l4::before { background: var(--phase4); }
+.fw-icon { font-size: 28px; text-align: center; }
+.fw-title { font-family: var(--font-h); font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.fw-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.fw-badge { font-family: var(--font-ui); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; padding: 3px 10px; border: 1px solid; white-space: nowrap; }
+
+/* PUBLISH SKILL */
+.skill-card { background: var(--bg4); border: 1px solid var(--gold-border); padding: 24px 28px; margin-bottom: 16px; }
+.skill-name { font-family: var(--font-h); font-size: 22px; color: var(--gold); margin-bottom: 8px; }
+.skill-desc { font-size: 14px; color: var(--text2); margin-bottom: 16px; }
+.skill-usage { font-family: var(--font-mono); font-size: 12px; background: var(--bg3); border: 1px solid var(--border); padding: 12px 16px; color: var(--phase3); }
+
+/* TABLE */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th { font-family: var(--font-ui); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text3); padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--gold-border); background: var(--bg3); }
+.data-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text2); vertical-align: top; }
+.data-table tr:last-child td { border-bottom: none; }
+
+/* TIER GRID */
+.tier-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.tier-card { border: 1px solid var(--border); padding: 20px; background: var(--bg4); }
+.tier-badge { font-family: var(--font-ui); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; }
+.tier-name { font-family: var(--font-h); font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.tier-desc { font-size: 12px; color: var(--text2); margin-bottom: 12px; line-height: 1.6; }
+.tier-features { list-style: none; }
+.tier-features li { font-size: 11px; color: var(--text2); padding: 3px 0; padding-left: 14px; position: relative; font-family: var(--font-ui); }
+.tier-features li::before { content: '◆'; position: absolute; left: 0; color: var(--text3); font-size: 7px; top: 5px; }
+
+.t-low { border-top: 3px solid #6b7280; }
+.t-low .tier-badge, .t-low .tier-name { color: #9ca3af; }
+.t-medium { border-top: 3px solid var(--phase2); }
+.t-medium .tier-badge, .t-medium .tier-name { color: var(--phase2); }
+.t-high { border-top: 3px solid var(--gold); }
+.t-high .tier-badge, .t-high .tier-name { color: var(--gold); }
+.t-premium { border-top: 3px solid var(--phase4); }
+.t-premium .tier-badge, .t-premium .tier-name { color: var(--phase4); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold-border); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="nav-brand">Central Cortex <span>Build Plan v1.0</span></div>
+  <div class="nav-tabs">
+    <button class="ntab active" onclick="showPanel('overview')">Overview</button>
+    <button class="ntab" onclick="showPanel('phases')">Phases</button>
+    <button class="ntab" onclick="showPanel('agents')">Agent Roster</button>
+    <button class="ntab" onclick="showPanel('tech')">Tech Stack</button>
+    <button class="ntab" onclick="showPanel('framework')">DX-Framework</button>
+    <button class="ntab" onclick="showPanel('tiers')">Tier Modes</button>
+    <button class="ntab" onclick="showPanel('publish')">Publish Skill</button>
+    <button class="ntab" onclick="showPanel('milestones')">Milestones</button>
+  </div>
+  <div class="nav-status">
+    <div class="status-dot"></div>
+    Planning Phase &nbsp;·&nbsp; BAC-153
+  </div>
+</nav>
+
+<div class="main">
+
+<!-- ============================================================ OVERVIEW ============================================================ -->
+<div id="panel-overview" class="panel active">
+  <div class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow">DenominatorX · Build Plan</div>
+        <div class="hero-title">Central <span>Cortex</span></div>
+        <div class="hero-sub">Mission Control Meets Agentic Factory</div>
+        <div class="hero-desc">
+          A multi-tenant agentic project management platform powered by the DX-Framework lifecycle engine.
+          Built Cloudflare-native. Deployed to <code style="font-family:var(--font-mono);font-size:13px;color:var(--gold)">cortex.denominatorx.com</code>.
+          Every project passes through a 7-phase conveyor belt from inception to completion.
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-row">
+          <div class="stat"><div class="stat-val">6</div><div class="stat-label">Build Phases</div></div>
+          <div class="stat"><div class="stat-val blue">3</div><div class="stat-label">New Agents</div></div>
+          <div class="stat"><div class="stat-val green">4</div><div class="stat-label">Tier Modes</div></div>
+        </div>
+        <div class="hero-badges">
+          <span class="badge badge-gold">Cloudflare Native</span>
+          <span class="badge badge-blue">DX-Framework v3.1</span>
+          <span class="badge badge-green">Multi-Model</span>
+          <span class="badge badge-purple">Owner Dashboard</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="mb-section">
+      <div class="section-label">What We're Building</div>
+      <div class="tech-grid" style="grid-template-columns: repeat(2, 1fr);">
+        <div class="tech-card" style="border-left: 3px solid var(--gold);">
+          <div class="tech-layer">Core Platform</div>
+          <div class="tech-title">Agentic PM Engine</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.7;">Multi-tenant agent orchestration with heartbeat execution, issue tracking, project boards, approvals, budget governance, and full audit trail. The same BACA/Paperclip system you're running — productized, packaged, and deployed under your own brand.</div>
+        </div>
+        <div class="tech-card" style="border-left: 3px solid var(--phase4);">
+          <div class="tech-layer">DX-Framework Engine</div>
+          <div class="tech-title">Project Lifecycle Pipeline</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.7;">7-phase conveyor belt from idea to deployment. Enforces phase gates (hard stops). Each phase must be validated before progression. Supports human-in-the-loop at any step. Oracle intelligence layer (3 tiers) provides persistent project context across all agents.</div>
+        </div>
+        <div class="tech-card" style="border-left: 3px solid var(--phase2);">
+          <div class="tech-layer">Multi-Model Layer</div>
+          <div class="tech-title">Bring Your Own Keys</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.7;">10+ LLM providers: Claude, OpenAI, xAI, Gemini, OpenRouter, Minimax, Cohere, Mistral, DeepSeek, Ollama (local). API keys stored encrypted. Any model from entered providers is selectable. Right-fit model matching for each lifecycle phase.</div>
+        </div>
+        <div class="tech-card" style="border-left: 3px solid var(--phase3);">
+          <div class="tech-layer">Owner Dashboard</div>
+          <div class="tech-title">Full Admin Control</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.7;">Owner account (kevinelane@gmail.com) gets full admin: user management, tier configuration, analytics across all users, pre-built mode editing, model assignment, custom mode builder. Tier system determines access levels per user account.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-section">
+      <div class="section-label">What's Clarified vs. The Brief</div>
+      <table class="data-table">
+        <thead><tr><th>Item</th><th>Original Ask</th><th>Our Interpretation / Adjustment</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Port 3100</strong></td><td>Not required</td><td>✅ We'll use 3101 locally. Cloudflare Workers for production — no port constraints.</td></tr>
+          <tr><td><strong>Design System</strong></td><td>design-v2 at denominatorx.com/apps/plans/design-v2</td><td>✅ Using the luxury dark theme (Playfair + Cormorant + Raleway, gold #d4af37 accent) already in the workspace.</td></tr>
+          <tr><td><strong>PostgreSQL + Redis</strong></td><td>User guide specifies these</td><td>🔄 Local: SQLite (via D1 adapter). Production: Cloudflare D1 + KV. Same schema, no ops overhead.</td></tr>
+          <tr><td><strong>Central Cortex tile on dx.com</strong></td><td>Add to back-end section</td><td>✅ Added as part of Phase 6. Will update denominatorx-platform portal to include CC tile.</td></tr>
+          <tr><td><strong>Password123! forced reset</strong></td><td>Change on first login</td><td>✅ Owner account seeded with password, forced-change flag set on first login.</td></tr>
+          <tr><td><strong>75-year-old dad UX</strong></td><td>Conversational, accessible</td><td>✅ DX-Framework wizard mode uses plain-language prompting with AI-guided step-by-step. No jargon.</td></tr>
+          <tr><td><strong>Agent model lock</strong></td><td>"Impossible for agents to use wrong models"</td><td>✅ Each phase has an allowed-model allowlist. Agent runtime checks against plan config before execution — hard reject if mismatch.</td></tr>
+          <tr><td><strong>Agent role lock</strong></td><td>"Impossible for agents to do other agents' work"</td><td>✅ Worker packets have an assigned_agent_id field. Execution layer validates agent identity matches packet owner before running.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ PHASES ============================================================ -->
+<div id="panel-phases" class="panel">
+  <div class="container">
+    <div class="mb-section">
+      <div class="section-label">Build Phases</div>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:32px;">Six build phases, each with a hard quality gate before progression. The plan dashboard (this file) is Phase 0 — the deliverable you're reviewing right now.</p>
+
+      <div class="phase-timeline">
+
+        <!-- PHASE 0 (done) -->
+        <div class="phase-row">
+          <div class="phase-num-col">
+            <div class="phase-circle" style="color:var(--phase3);border-color:rgba(74,222,128,0.5);background:rgba(74,222,128,0.06);">0</div>
+            <div class="phase-line"></div>
+          </div>
+          <div class="phase-dot-col"><div class="phase-dot" style="background:var(--phase3);"></div></div>
+          <div class="phase-content">
+            <div class="phase-header">
+              <div class="phase-name" style="color:var(--phase3);">Planning & Architecture Review</div>
+              <span class="phase-tag" style="color:var(--phase3);border-color:rgba(74,222,128,0.4);">Complete</span>
+            </div>
+            <div class="phase-agent-line">CEO (you're reading the output now)</div>
+            <div class="phase-desc">Synthesize requirements from the 195-requirement audit, design-v2, user-guide-v2, and DX-Framework docs. Produce this plan dashboard. Hire the CC build team. Create all Paperclip subtasks. Board reviews and approves before Phase 1 begins.</div>
+            <div class="deliverables">
+              <span class="deliv">build-plan.html (this file)</span>
+              <span class="deliv">BAC-153 plan in issue</span>
+              <span class="deliv">CC Architect hired</span>
+              <span class="deliv">CC Backend hired</span>
+              <span class="deliv">CC Frontend hired</span>
+              <span class="deliv">Phase subtasks created</span>
+            </div>
+            <span class="gate-badge gate-review">✦ Board review required before Phase 1</span>
+          </div>
+        </div>
+
+        <!-- PHASE 1 -->
+        <div class="phase-row">
+          <div class="phase-num-col">
+            <div class="phase-circle p1">1</div>
+            <div class="phase-line"></div>
+          </div>
+          <div class="phase-dot-col"><div class="phase-dot dot1"></div></div>
+          <div class="phase-content">
+            <div class="phase-header">
+              <div class="phase-name" style="color:var(--phase1);">Foundation</div>
+              <span class="phase-tag p1">Pending</span>
+            </div>
+            <div class="phase-agent-line">Lead: CC Architect · Hands: CC Backend</div>
+            <div class="phase-desc">Database schema (D1/SQLite), auth system (JWT multi-tenant), owner account seed, API scaffolding (Cloudflare Workers + Hono), provider key vault, health endpoint, and the dev/prod environment setup.</div>
+            <div class="deliverables">
+              <span class="deliv">D1 schema migrations</span>
+              <span class="deliv">JWT auth (register/login)</span>
+              <span class="deliv">Owner seed (kevinelane@gmail.com)</span>
+              <span class="deliv">Forced password change flow</span>
+              <span class="deliv">Provider key vault (encrypted KV)</span>
+              <span class="deliv">GET /health endpoint</span>
+              <span class="deliv">Wrangler dev environment</span>
+              <span class="deliv">Cloudflare Pages scaffold</span>
+            </div>
+            <span class="gate-badge gate-hard">⊘ Hard Gate — Auth + DB verified before Phase 2</span>
+          </div>
+        </div>
+
+        <!-- PHASE 2 -->
+        <div class="phase-row">
+          <div class="phase-num-col">
+            <div class="phase-circle p2">2</div>
+            <div class="phase-line"></div>
+          </div>
+          <div class="phase-dot-col"><div class="phase-dot dot2"></div></div>
+          <div class="phase-content">
+            <div class="phase-header">
+              <div class="phase-name" style="color:var(--phase2);">Core Platform</div>
+              <span class="phase-tag p2">Pending</span>
+            </div>
+            <div class="phase-agent-line">Lead: CC Backend · UI: CC Frontend · Parallel</div>
+            <div class="phase-desc">Agent management CRUD, issues/tasks lifecycle, project boards, heartbeat scheduler (Cloudflare Cron Triggers), approval workflow, and the luxury UI shell matching the design-v2 system. Frontend and backend run in parallel.</div>
+            <div class="deliverables">
+              <span class="deliv">Agent CRUD API</span>
+              <span class="deliv">Issues lifecycle API</span>
+              <span class="deliv">Project management API</span>
+              <span class="deliv">Heartbeat cron trigger</span>
+              <span class="deliv">Approval workflow</span>
+              <span class="deliv">Budget cap enforcement</span>
+              <span class="deliv">React app shell (luxury design)</span>
+              <span class="deliv">Dashboard layout + sidebar</span>
+              <span class="deliv">Project board UI</span>
+              <span class="deliv">Agent roster UI</span>
+              <span class="deliv">Issue detail view</span>
+            </div>
+            <span class="gate-badge gate-hard">⊘ Hard Gate — Full CRUD verified, UI matches design-v2</span>
+          </div>
+        </div>
+
+        <!-- PHASE 3 -->
+        <div class="phase-row">
+          <div class="phase-num-col">
+            <div class="phase-circle p3">3</div>
+            <div class="phase-line"></div>
+          </div>
+          <div class="phase-dot-col"><div class="phase-dot dot3"></div></div>
+          <div class="phase-content">
+            <div class="phase-header">
+              <div class="phase-name" style="color:var(--phase3);">DX-Framework Engine</div>
+              <span class="phase-tag p3">Pending</span>
+            </div>
+            <div class="phase-agent-line">Lead: CC Architect · Backend: CC Backend · UI: CC Frontend</div>
+            <div class="phase-desc">The conveyor belt. 7-phase project lifecycle pipeline with hard gate validation, Oracle 3-tier intelligence layer, worker packet generation, phase gate enforcement (model allowlists + agent role locks), human-in-the-loop checkpoints, and the 4 pre-built tier modes.</div>
+            <div class="deliverables">
+              <span class="deliv">7-phase pipeline engine</span>
+              <span class="deliv">Phase gate validator</span>
+              <span class="deliv">Model allowlist enforcement</span>
+              <span class="deliv">Agent role lock</span>
+              <span class="deliv">Worker packet schema + generator</span>
+              <span class="deliv">Oracle tier 1 (Data Guy)</span>
+              <span class="deliv">Oracle tier 2 (Project Oracle)</span>
+              <span class="deliv">Oracle tier 3 (Main Oracle)</span>
+              <span class="deliv">Human-in-loop checkpoints</span>
+              <span class="deliv">Conversational wizard mode</span>
+              <span class="deliv">Low / Medium / High / Premium modes</span>
+              <span class="deliv">Custom mode builder</span>
+              <span class="deliv">DX-Framework UI panel</span>
+            </div>
+            <span class="gate-badge gate-hard">⊘ Hard Gate — Pipeline runs end-to-end with a test project</span>
+          </div>
+        </div>
+
+        <!-- PHASE 4 -->
+        <div class="phase-row">
+          <div class="phase-num-col">
+            <div class="phase-circle p4">4</div>
+            <div class="phase-line"></div>
+          </div>
+          <div class="phase-dot-col"><div class="phase-dot dot4"></div></div>
+          <div class="phase-content">
+            <div class="phase-header">
+              <div class="phase-name" style="color:var(--phase4);">Analytics & Owner Dashboard</div>
+              <span class="phase-tag p4">Pending</span>
+            </div>
+            <div class="phase-agent-line">Lead: CC Frontend · Backend: CC Backend</div>
+            <div class="phase-desc">Owner-only admin dashboard, cross-user analytics (efficiency scores, model performance, project complexity ratings), estimator tool improvements via aggregated mode data, cost/token tracking, agent velocity, and system health monitoring.</div>
+            <div class="deliverables">
+              <span class="deliv">Owner admin dashboard</span>
+              <span class="deliv">User management panel</span>
+              <span class="deliv">Mode efficiency analytics</span>
+              <span class="deliv">Model performance tracking</span>
+              <span class="deliv">Project complexity scoring</span>
+              <span class="deliv">Cross-user aggregate stats</span>
+              <span class="deliv">Cost / token dashboards</span>
+              <span class="deliv">Agent velocity metrics</span>
+              <span class="deliv">System health panel</span>
+              <span class="deliv">Estimator improvement engine</span>
+            </div>
+            <span class="gate-badge gate-review">✦ Review Gate — Owner reviews analytics before Phase 5</span>
+          </div>
+        </div>
+
+        <!-- PHASE 5 -->
+        <div class="phase-row">
+          <div class="phase-num-col">
+            <div class="phase-circle p5">5</div>
+            <div class="phase-line"></div>
+          </div>
+          <div class="phase-dot-col"><div class="phase-dot dot5"></div></div>
+          <div class="phase-content">
+            <div class="phase-header">
+              <div class="phase-name" style="color:var(--phase5);">Multi-Model Provider Hub</div>
+              <span class="phase-tag p5">Pending</span>
+            </div>
+            <div class="phase-agent-line">Lead: CC Backend · UI: CC Frontend</div>
+            <div class="phase-desc">API key management UI for 10+ providers. Secure key storage (Cloudflare KV encrypted). OpenRouter model list sync (live). Provider health checks. Model selection UI for each lifecycle phase. OAuth where supported. Self-correction suggestion engine per model.</div>
+            <div class="deliverables">
+              <span class="deliv">Provider key management UI</span>
+              <span class="deliv">Claude / OpenAI / xAI / Gemini</span>
+              <span class="deliv">OpenRouter (live model list)</span>
+              <span class="deliv">Minimax / Cohere / Mistral</span>
+              <span class="deliv">DeepSeek / Ollama (local LLM)</span>
+              <span class="deliv">Model health check service</span>
+              <span class="deliv">OAuth connector (where available)</span>
+              <span class="deliv">Self-correction suggestions</span>
+              <span class="deliv">Model-to-phase assignment UI</span>
+            </div>
+            <span class="gate-badge gate-hard">⊘ Hard Gate — All provider keys testable from UI</span>
+          </div>
+        </div>
+
+        <!-- PHASE 6 -->
+        <div class="phase-row">
+          <div class="phase-num-col">
+            <div class="phase-circle p6">6</div>
+          </div>
+          <div class="phase-dot-col"><div class="phase-dot dot6"></div></div>
+          <div class="phase-content">
+            <div class="phase-header">
+              <div class="phase-name" style="color:var(--phase6);">Deploy, Publish & Polish</div>
+              <span class="phase-tag p6">Pending</span>
+            </div>
+            <div class="phase-agent-line">Lead: CEO · All agents contribute</div>
+            <div class="phase-desc">Cloudflare deployment (Pages + Workers), cortex.denominatorx.com subdomain, denominatorx.com/cortex tile in back-end section, publish skill for CEO, QA pass, first-run UX, and user guide integration.</div>
+            <div class="deliverables">
+              <span class="deliv">cortex.denominatorx.com live</span>
+              <span class="deliv">denominatorx.com/cortex tile</span>
+              <span class="deliv">publish-to-dx skill</span>
+              <span class="deliv">First-run setup wizard</span>
+              <span class="deliv">In-app user guide (from user-guide-v2)</span>
+              <span class="deliv">First-time tips system</span>
+              <span class="deliv">Full QA pass (QA Engineer)</span>
+              <span class="deliv">Smoke test suite</span>
+            </div>
+            <span class="gate-badge gate-deploy">✔ Deploy Gate — Live URL + owner login verified</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ AGENTS ============================================================ -->
+<div id="panel-agents" class="panel">
+  <div class="container">
+    <div class="mb-section">
+      <div class="section-label">Agent Roster — Central Cortex Build Team</div>
+      <div class="agent-grid">
+
+        <div class="agent-card" style="border-top: 3px solid var(--gold);">
+          <span class="agent-status status-ceo">Orchestrator</span>
+          <div class="agent-id">AGENT-CEO</div>
+          <div class="agent-name">CEO</div>
+          <div class="agent-role">Strategic Lead · Paperclip Coordinator</div>
+          <ul class="agent-responsibilities">
+            <li>Writes the plan (this dashboard)</li>
+            <li>Creates all Paperclip subtasks</li>
+            <li>Hires CC Architect, Backend, Frontend</li>
+            <li>Builds the publish-to-dx.com skill</li>
+            <li>Approves phase gate transitions</li>
+            <li>Final integration oversight</li>
+          </ul>
+        </div>
+
+        <div class="agent-card" style="border-top: 3px solid var(--phase1);">
+          <span class="agent-status status-new">New Hire</span>
+          <div class="agent-id">AGENT-CC-ARCH</div>
+          <div class="agent-name">CC Architect</div>
+          <div class="agent-role">System Architecture · API Design · Database</div>
+          <ul class="agent-responsibilities">
+            <li>D1 schema design + migrations</li>
+            <li>Cloudflare Workers API structure (Hono)</li>
+            <li>DX-Framework data models + pipeline design</li>
+            <li>Security architecture (JWT, key vault)</li>
+            <li>Oracle tier data design</li>
+            <li>Worker packet schema</li>
+            <li>Phase gate enforcement design</li>
+          </ul>
+        </div>
+
+        <div class="agent-card" style="border-top: 3px solid var(--phase2);">
+          <span class="agent-status status-new">New Hire</span>
+          <div class="agent-id">AGENT-CC-BE</div>
+          <div class="agent-name">CC Backend Engineer</div>
+          <div class="agent-role">Cloudflare Workers · D1 · REST API</div>
+          <ul class="agent-responsibilities">
+            <li>Implements all API endpoints</li>
+            <li>Auth service (JWT, bcrypt, multi-tenant)</li>
+            <li>Heartbeat cron trigger + scheduler</li>
+            <li>Provider key vault (Cloudflare KV)</li>
+            <li>DX-Framework pipeline execution engine</li>
+            <li>Oracle tier integration</li>
+            <li>Analytics aggregation service</li>
+            <li>OpenRouter model list sync</li>
+          </ul>
+        </div>
+
+        <div class="agent-card" style="border-top: 3px solid var(--phase3);">
+          <span class="agent-status status-new">New Hire</span>
+          <div class="agent-id">AGENT-CC-FE</div>
+          <div class="agent-name">CC Frontend Engineer</div>
+          <div class="agent-role">React · Vite · Cloudflare Pages · Luxury UI</div>
+          <ul class="agent-responsibilities">
+            <li>Luxury design system (design-v2 exact match)</li>
+            <li>Dashboard layout, sidebar, nav</li>
+            <li>Project board UI (drag-and-drop issues)</li>
+            <li>DX-Framework wizard + pipeline UI</li>
+            <li>Owner admin panel</li>
+            <li>Analytics + charts</li>
+            <li>Provider key management UI</li>
+            <li>In-app user guide (from user-guide-v2.html)</li>
+          </ul>
+        </div>
+
+        <div class="agent-card" style="border-top: 3px solid var(--phase4);">
+          <span class="agent-status status-existing">Existing</span>
+          <div class="agent-id">AGENT-QA</div>
+          <div class="agent-name">QA Engineer</div>
+          <div class="agent-role">Testing · Validation · Phase Gates</div>
+          <ul class="agent-responsibilities">
+            <li>Phase gate validation (hard stops)</li>
+            <li>API integration test suite</li>
+            <li>UI smoke tests</li>
+            <li>Auth + multi-tenancy security tests</li>
+            <li>DX-Framework pipeline E2E test</li>
+            <li>Deploy verification</li>
+          </ul>
+        </div>
+
+        <div class="agent-card" style="border-top: 3px solid var(--phase6);">
+          <span class="agent-status status-existing">Existing</span>
+          <div class="agent-id">AGENT-DESIGNER</div>
+          <div class="agent-name">Designer Engineer</div>
+          <div class="agent-role">Design System · UX Review · Visual QA</div>
+          <ul class="agent-responsibilities">
+            <li>Design system oversight</li>
+            <li>UX review of DX-Framework wizard</li>
+            <li>Accessibility review</li>
+            <li>Logos + visual assets as needed</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ TECH STACK ============================================================ -->
+<div id="panel-tech" class="panel">
+  <div class="container">
+    <div class="mb-section">
+      <div class="section-label">Technology Stack</div>
+      <div class="tech-grid">
+
+        <div class="tech-card" style="border-left: 3px solid var(--gold);">
+          <div class="tech-layer">Frontend</div>
+          <div class="tech-title">React SPA</div>
+          <div class="tech-items">
+            <span class="tech-item">React 18</span>
+            <span class="tech-item">Vite 5</span>
+            <span class="tech-item">React Router</span>
+            <span class="tech-item">Zustand (state)</span>
+            <span class="tech-item">Recharts (analytics)</span>
+            <span class="tech-item">Cloudflare Pages</span>
+          </div>
+        </div>
+
+        <div class="tech-card" style="border-left: 3px solid var(--phase2);">
+          <div class="tech-layer">Backend API</div>
+          <div class="tech-title">Cloudflare Workers</div>
+          <div class="tech-items">
+            <span class="tech-item">Hono (framework)</span>
+            <span class="tech-item">Cloudflare Workers</span>
+            <span class="tech-item">Wrangler CLI</span>
+            <span class="tech-item">Zod (validation)</span>
+            <span class="tech-item">jose (JWT)</span>
+          </div>
+        </div>
+
+        <div class="tech-card" style="border-left: 3px solid var(--phase3);">
+          <div class="tech-layer">Database / Storage</div>
+          <div class="tech-title">Cloudflare D1 + KV</div>
+          <div class="tech-items">
+            <span class="tech-item">Cloudflare D1 (SQLite)</span>
+            <span class="tech-item">Cloudflare KV (cache/secrets)</span>
+            <span class="tech-item">Drizzle ORM</span>
+            <span class="tech-item">Migrations (wrangler)</span>
+          </div>
+        </div>
+
+        <div class="tech-card" style="border-left: 3px solid var(--phase4);">
+          <div class="tech-layer">Scheduling</div>
+          <div class="tech-title">Cron Triggers</div>
+          <div class="tech-items">
+            <span class="tech-item">Cloudflare Cron Triggers</span>
+            <span class="tech-item">Durable Objects (run state)</span>
+            <span class="tech-item">Worker Queues (job queue)</span>
+          </div>
+        </div>
+
+        <div class="tech-card" style="border-left: 3px solid var(--phase5);">
+          <div class="tech-layer">Authentication</div>
+          <div class="tech-title">JWT Multi-Tenant</div>
+          <div class="tech-items">
+            <span class="tech-item">JWT (jose library)</span>
+            <span class="tech-item">bcrypt (passwords)</span>
+            <span class="tech-item">Row-level tenant isolation</span>
+            <span class="tech-item">Role: Owner / Admin / Member</span>
+          </div>
+        </div>
+
+        <div class="tech-card" style="border-left: 3px solid var(--phase6);">
+          <div class="tech-layer">Deployment</div>
+          <div class="tech-title">Cloudflare + DX.com</div>
+          <div class="tech-items">
+            <span class="tech-item">cortex.denominatorx.com</span>
+            <span class="tech-item">denominatorx.com/cortex</span>
+            <span class="tech-item">Cloudflare DNS</span>
+            <span class="tech-item">wrangler deploy</span>
+            <span class="tech-item">GitHub Actions CI</span>
+          </div>
+        </div>
+
+        <div class="tech-card" style="border-left: 3px solid #9ca3af;">
+          <div class="tech-layer">Local Development</div>
+          <div class="tech-title">Dev Environment</div>
+          <div class="tech-items">
+            <span class="tech-item">wrangler dev (port 3101)</span>
+            <span class="tech-item">Miniflare (local D1/KV)</span>
+            <span class="tech-item">Vite dev server</span>
+            <span class="tech-item">pnpm workspaces</span>
+          </div>
+        </div>
+
+        <div class="tech-card" style="border-left: 3px solid var(--phase2);">
+          <div class="tech-layer">Real-time</div>
+          <div class="tech-title">WebSockets</div>
+          <div class="tech-items">
+            <span class="tech-item">Cloudflare Durable Objects</span>
+            <span class="tech-item">WebSocket upgrade</span>
+            <span class="tech-item">Live heartbeat feed</span>
+            <span class="tech-item">Agent activity stream</span>
+          </div>
+        </div>
+
+        <div class="tech-card" style="border-left: 3px solid var(--phase3);">
+          <div class="tech-layer">Directory Structure</div>
+          <div class="tech-title">Monorepo Layout</div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);line-height:1.9;margin-top:8px;">
+            central-cortex/<br>
+            &nbsp;&nbsp;apps/<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;portal/ (React frontend)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;worker/ (CF Worker API)<br>
+            &nbsp;&nbsp;packages/<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;schema/ (Drizzle D1)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;dx-framework/ (engine)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;providers/ (LLM adapters)
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ DX-FRAMEWORK ============================================================ -->
+<div id="panel-framework" class="panel">
+  <div class="container">
+
+    <div class="mb-section">
+      <div class="section-label">DX-Framework v3.1 — Lifecycle Engine</div>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:28px;">The DX-Framework is built into the back-end of every user account in Central Cortex as the Project Lifecycle tool. It's a 7-phase conveyor belt from inception to completion, with enforced phase gates, role locks, and model locks.</p>
+
+      <div class="framework-layers">
+        <div class="fw-layer fw-l1">
+          <div class="fw-icon">📋</div>
+          <div>
+            <div class="fw-title">Phase 1 — Planning & Architecture</div>
+            <div class="fw-desc">CEO orchestrates. Brain (Project Oracle) and Architect run in parallel. Produces task DAG, agent assignments, architecture decisions, security design. Hard gate: spec reviewed, ambiguities resolved, baseline signed.</div>
+          </div>
+          <div><span class="fw-badge" style="color:var(--phase1);border-color:rgba(212,175,55,0.4);">Hard Gate</span></div>
+        </div>
+        <div class="fw-layer fw-l2">
+          <div class="fw-icon">🎨</div>
+          <div>
+            <div class="fw-title">Phase 2 — Design</div>
+            <div class="fw-desc">Pixel (Designer) starts when requirements are available — no waiting for full architecture. Produces UX flows, component specs, design tokens, ARIA specs. Overlaps Phase 1 tail for speed.</div>
+          </div>
+          <div><span class="fw-badge" style="color:var(--phase2);border-color:rgba(126,184,216,0.4);">Plan Review</span></div>
+        </div>
+        <div class="fw-layer fw-l3">
+          <div class="fw-icon">⚡</div>
+          <div>
+            <div class="fw-title">Phase 3 — Development (Maximum Parallelism)</div>
+            <div class="fw-desc">Worker packets generated first. Backend, Frontend, DevOps run in parallel with TDD enforced. Each worker packet has: task_id, objective, inputs, constraints, definition_of_done, output_schema, next_handoff, assigned_agent_id, allowed_models.</div>
+          </div>
+          <div><span class="fw-badge" style="color:var(--phase3);border-color:rgba(74,222,128,0.4);">TDD Gate</span></div>
+        </div>
+        <div class="fw-layer fw-l4">
+          <div class="fw-icon">🔬</div>
+          <div>
+            <div class="fw-title">Phases 4–7 — Testing / Deployment / Monitoring / Retirement</div>
+            <div class="fw-desc">QA runs full integration suite. Deployment to target environment. Monitoring setup (health checks, alerting). Project retirement: Oracle data archived to Main Oracle, resources released.</div>
+          </div>
+          <div><span class="fw-badge" style="color:var(--phase4);border-color:rgba(167,139,250,0.4);">Deploy Gate</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-section">
+      <div class="section-label blue">Oracle Intelligence Layer</div>
+      <div class="framework-layers">
+        <div class="fw-layer" style="border-left: 3px solid var(--phase4);">
+          <div class="fw-icon">🔮</div>
+          <div>
+            <div class="fw-title">Main Oracle — Global Intelligence (Tier 3)</div>
+            <div class="fw-desc">Aggregates all Project Oracles. Sees patterns, cross-project dependencies, systemic risks. Permanently accumulates. Pre-populates new Project Oracles from institutional knowledge.</div>
+          </div>
+          <div><span class="fw-badge" style="color:var(--phase4);border-color:rgba(167,139,250,0.4);">Always On</span></div>
+        </div>
+        <div class="fw-layer" style="border-left: 3px solid var(--phase1);">
+          <div class="fw-icon">🗂️</div>
+          <div>
+            <div class="fw-title">Project Oracle — Project Intelligence (Tier 2)</div>
+            <div class="fw-desc">One per active project. Contains PRD, architecture decisions, task state, agent assignments, blockers. Every agent queries this instead of carrying context. Retires at project ship.</div>
+          </div>
+          <div><span class="fw-badge" style="color:var(--phase1);border-color:rgba(212,175,55,0.4);">Per Project</span></div>
+        </div>
+        <div class="fw-layer" style="border-left: 3px solid var(--phase2);">
+          <div class="fw-icon">👁️</div>
+          <div>
+            <div class="fw-title">Data Guy — Session Intelligence (Tier 1)</div>
+            <div class="fw-desc">Lightweight session watcher. Logs files touched, errors, decisions, task completions. On session close writes summary to Project Oracle. Always on, always cheap (flash-tier model).</div>
+          </div>
+          <div><span class="fw-badge" style="color:var(--phase2);border-color:rgba(126,184,216,0.4);">Per Session</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-section">
+      <div class="section-label green">Human-in-the-Loop Controls</div>
+      <table class="data-table">
+        <thead><tr><th>Checkpoint</th><th>Who Approves</th><th>What They See</th><th>Options</th></tr></thead>
+        <tbody>
+          <tr><td>Phase Gate 1→2</td><td>Owner or designated reviewer</td><td>Full spec, architecture ADRs, security review</td><td>Approve / Request revisions (up to 5 iterations)</td></tr>
+          <tr><td>Phase Gate 2→3</td><td>Owner (optional, based on mode)</td><td>UX flows, component specs, design tokens</td><td>Approve / Revise / Skip (auto-approve in Low tier)</td></tr>
+          <tr><td>Phase Gate 3→4</td><td>QA Engineer + Owner</td><td>Test results, coverage report, code review</td><td>Approve / Reject with required fixes</td></tr>
+          <tr><td>Deploy approval</td><td>Owner only</td><td>Build artifacts, smoke test results, changelog</td><td>Approve deploy / Hold</td></tr>
+          <tr><td>Any step</td><td>Human (interchangeable with AI)</td><td>Full worker packet + AI-assisted guidance</td><td>Do it yourself / Assign to AI / Co-pilot mode</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================ TIERS ============================================================ -->
+<div id="panel-tiers" class="panel">
+  <div class="container">
+    <div class="mb-section">
+      <div class="section-label">DX-Framework Tier Modes</div>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:28px;">Four pre-built modes that set defaults for every step of the project lifecycle. Owner can customize any mode or create new ones. All modes track efficiency and analytics for cross-user optimization.</p>
+      <div class="tier-grid">
+
+        <div class="tier-card t-low">
+          <div class="tier-badge">Tier 01</div>
+          <div class="tier-name">Low</div>
+          <div class="tier-desc">Solo builders, prototypes, learning. Minimal gates, fast iteration. AI does most steps with light human review.</div>
+          <ul class="tier-features">
+            <li>Flash-tier models (cost-optimized)</li>
+            <li>1 agent max per phase</li>
+            <li>Auto-approve Phase 2 gate</li>
+            <li>Conversational wizard required</li>
+            <li>Estimated work breakdown shown</li>
+            <li>No Oracle persistence</li>
+            <li>Basic analytics only</li>
+          </ul>
+        </div>
+
+        <div class="tier-card t-medium">
+          <div class="tier-badge">Tier 02</div>
+          <div class="tier-name">Medium</div>
+          <div class="tier-desc">Small teams, real projects. Balance of AI autonomy and human oversight. Gates at critical phases only.</div>
+          <ul class="tier-features">
+            <li>Mid-tier models (balanced cost/quality)</li>
+            <li>Up to 3 agents per phase</li>
+            <li>Human gates at Phase 1 + Deploy</li>
+            <li>Project Oracle enabled</li>
+            <li>TDD enforced in development</li>
+            <li>Standard analytics</li>
+            <li>AI-assisted artifact review</li>
+          </ul>
+        </div>
+
+        <div class="tier-card t-high">
+          <div class="tier-badge">Tier 03</div>
+          <div class="tier-name">High</div>
+          <div class="tier-desc">Professional teams, production apps. Full governance with hard phase gates. Human can review every artifact.</div>
+          <ul class="tier-features">
+            <li>Full-tier models (quality-optimized)</li>
+            <li>Unlimited agents</li>
+            <li>Hard gates at all 7 phases</li>
+            <li>Full Oracle 3-tier active</li>
+            <li>Security architecture review</li>
+            <li>Advanced analytics + efficiency scoring</li>
+            <li>Spec iteration (up to 5 rounds)</li>
+            <li>Cross-project dependency tracking</li>
+          </ul>
+        </div>
+
+        <div class="tier-card t-premium">
+          <div class="tier-badge">Tier 04</div>
+          <div class="tier-name">Premium</div>
+          <div class="tier-desc">Enterprise, complex systems, regulated environments. Full autonomy controls + maximum human oversight + all analytics.</div>
+          <ul class="tier-features">
+            <li>Any model from any provider</li>
+            <li>Custom agent team assembly</li>
+            <li>Interchangeable human/AI at every step</li>
+            <li>Full Oracle suite + custom memory</li>
+            <li>Compliance gate (legal/audit trail)</li>
+            <li>Real-time complexity scoring</li>
+            <li>Custom mode builder access</li>
+            <li>Estimator AI enhancement</li>
+            <li>OpenRouter latest models priority</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="mb-section">
+      <div class="section-label purple">Custom Mode Builder</div>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:20px;">Owner-only tool to build entirely custom project lifecycle configurations. Every custom mode is tracked for efficiency and contributes to the estimator improvement engine.</p>
+      <table class="data-table">
+        <thead><tr><th>Setting</th><th>Options</th></tr></thead>
+        <tbody>
+          <tr><td>Phase gates</td><td>Per-phase: Auto-approve / Review / Hard stop / Human required</td></tr>
+          <tr><td>Model per phase</td><td>Any model from entered API keys. Can lock to specific model or allow best-fit selection.</td></tr>
+          <tr><td>Agent per phase</td><td>Assign specific agents or allow auto-assignment from available roster</td></tr>
+          <tr><td>Human role</td><td>Observer / Reviewer / Co-pilot / Solo (human does this step)</td></tr>
+          <tr><td>Oracle tier</td><td>None / Data Guy only / Project Oracle / Full 3-tier</td></tr>
+          <tr><td>Analytics</td><td>All modes logged. Efficiency + complexity scores auto-calculated.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ PUBLISH SKILL ============================================================ -->
+<div id="panel-publish" class="panel">
+  <div class="container">
+    <div class="mb-section">
+      <div class="section-label">Publish-to-DX.com Skill</div>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:28px;">A CEO-level Paperclip skill / Claude Code command that encapsulates all the details needed to deploy a front-end asset to the back-end section of denominatorx.com — without the board needing to explain the setup every time.</p>
+
+      <div class="skill-card">
+        <div class="skill-name">publish-to-dx</div>
+        <div class="skill-desc">Deploys an app to the denominatorx.com back-end section. Automatically determines if it goes to Cloudflare Pages, an existing Worker route, or as a new subdomain. Frontend stays clean. Everything goes in the back-end section.</div>
+        <div class="skill-usage">
+# Usage examples:<br>
+/publish-to-dx --app central-cortex --subdomain cortex<br>
+/publish-to-dx --app iron-circuit --path /apps/iron-circuit<br>
+/publish-to-dx --app dx-chat --route /chat<br>
+<br>
+# What it does (auto-handles):<br>
+# 1. Reads app's wrangler.toml / vite config<br>
+# 2. Runs production build<br>
+# 3. wrangler deploy (Worker) or wrangler pages deploy (Pages)<br>
+# 4. Updates Cloudflare DNS if subdomain requested<br>
+# 5. Adds tile to denominatorx-platform portal back-end section<br>
+# 6. Posts confirmation with live URL to Paperclip issue
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-name">Back-End Section Convention</div>
+        <div class="skill-desc">All tools published to dx.com go in the back-end section. Front-end denominatorx.com stays clean. The portal's back-end section shows a tile grid — each tile links to the app's subdomain or /apps/ path.</div>
+        <table class="data-table" style="margin-top:16px;">
+          <thead><tr><th>App</th><th>URL Pattern</th><th>Type</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Central Cortex</td><td>cortex.denominatorx.com</td><td>Pages + Workers</td><td><span style="color:var(--gold);">Building</span></td></tr>
+            <tr><td>DX Chat</td><td>denominatorx.com/chat</td><td>Cloudflare Pages</td><td><span style="color:var(--phase3);">Live</span></td></tr>
+            <tr><td>Iron Circuit</td><td>denominatorx.com/apps/iron-circuit</td><td>Static build</td><td><span style="color:var(--text3);">Pending</span></td></tr>
+            <tr><td>DX Hub Dashboard</td><td>denominatorx.com/apps/hub</td><td>Pages</td><td><span style="color:var(--text3);">Pending</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ MILESTONES ============================================================ -->
+<div id="panel-milestones" class="panel">
+  <div class="container">
+    <div class="mb-section">
+      <div class="section-label">Key Milestones</div>
+      <div class="milestone-list">
+        <div class="milestone">
+          <div class="milestone-num">01</div>
+          <div class="milestone-body">
+            <div class="milestone-title">Plan Approved by Board</div>
+            <div class="milestone-desc">Board reviews this dashboard and BAC-153 plan. Approves or requests revisions. Phase 1 does not begin until approved.</div>
+          </div>
+          <span class="milestone-status ms-planning">Awaiting Review</span>
+        </div>
+        <div class="milestone">
+          <div class="milestone-num">02</div>
+          <div class="milestone-body">
+            <div class="milestone-title">CC Build Team Hired</div>
+            <div class="milestone-desc">CC Architect, CC Backend Engineer, CC Frontend Engineer created in Paperclip with AGENTS.md files and assigned to their Phase 1 tasks.</div>
+          </div>
+          <span class="milestone-status ms-planning">In Progress</span>
+        </div>
+        <div class="milestone">
+          <div class="milestone-num">03</div>
+          <div class="milestone-body">
+            <div class="milestone-title">Health Endpoint Live (Local)</div>
+            <div class="milestone-desc"><code>http://localhost:3101/health</code> returns <code>{"status":"ok"}</code>. D1 connected, auth working, owner account seeded.</div>
+          </div>
+          <span class="milestone-status ms-pending">Pending — Phase 1</span>
+        </div>
+        <div class="milestone">
+          <div class="milestone-num">04</div>
+          <div class="milestone-body">
+            <div class="milestone-title">Owner Can Log In</div>
+            <div class="milestone-desc">kevinelane@gmail.com logs in at <code>localhost:3101/admin</code> with Password123!, sees forced-change screen, sets new password.</div>
+          </div>
+          <span class="milestone-status ms-pending">Pending — Phase 1</span>
+        </div>
+        <div class="milestone">
+          <div class="milestone-num">05</div>
+          <div class="milestone-body">
+            <div class="milestone-title">Dashboard Matches Design-v2</div>
+            <div class="milestone-desc">CC Frontend produces a pixel-faithful implementation of the luxury design system. Visual review against design-v2.html passes.</div>
+          </div>
+          <span class="milestone-status ms-pending">Pending — Phase 2</span>
+        </div>
+        <div class="milestone">
+          <div class="milestone-num">06</div>
+          <div class="milestone-body">
+            <div class="milestone-title">DX-Framework Pipeline E2E</div>
+            <div class="milestone-desc">A test project runs through all 7 phases with phase gates enforced. Model lock and agent role lock both verified. Human checkpoint tested.</div>
+          </div>
+          <span class="milestone-status ms-pending">Pending — Phase 3</span>
+        </div>
+        <div class="milestone">
+          <div class="milestone-num">07</div>
+          <div class="milestone-body">
+            <div class="milestone-title">10 Providers Connectable from UI</div>
+            <div class="milestone-desc">All 10 LLM providers configured from the UI. API key test passes. OpenRouter model list syncs live. At least one model from each provider selectable in a lifecycle phase.</div>
+          </div>
+          <span class="milestone-status ms-pending">Pending — Phase 5</span>
+        </div>
+        <div class="milestone">
+          <div class="milestone-num">08</div>
+          <div class="milestone-body">
+            <div class="milestone-title">cortex.denominatorx.com Live</div>
+            <div class="milestone-desc">Production deploy complete. Owner logs in at live URL. Central Cortex tile appears in denominatorx.com back-end section. publish-to-dx skill functional.</div>
+          </div>
+          <span class="milestone-status ms-pending">Pending — Phase 6</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .main -->
+
+<script>
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

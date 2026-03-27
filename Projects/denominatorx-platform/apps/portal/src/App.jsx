@@ -2,11 +2,13 @@ import { useState } from 'react'
 import LandingPage from './components/LandingPage'
 import LoginPage from './components/LoginPage'
 import Dashboard from './components/Dashboard'
+import AdminPanel from './components/AdminPanel'
 import { useAuth } from './hooks/useAuth'
 
 export default function App() {
   const { user, token, loading, signIn, signOut } = useAuth()
   const [showLogin, setShowLogin] = useState(false)
+  const [showAdmin, setShowAdmin] = useState(false)
 
   if (loading) {
     return (
@@ -21,7 +23,17 @@ export default function App() {
   }
 
   if (user) {
-    return <Dashboard user={user} token={token} onSignOut={signOut} />
+    if (showAdmin && user.is_admin) {
+      return <AdminPanel token={token} onBack={() => setShowAdmin(false)} />
+    }
+    return (
+      <Dashboard
+        user={user}
+        token={token}
+        onSignOut={signOut}
+        onAdmin={() => setShowAdmin(true)}
+      />
+    )
   }
 
   if (showLogin) {

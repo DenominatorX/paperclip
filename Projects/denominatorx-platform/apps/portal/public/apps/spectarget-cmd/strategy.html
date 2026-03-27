@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strategy — MaxTarget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <img src="assets/logo.svg" alt="MaxTarget" class="nav-logo" />
+      <div class="nav-brand-text">
+        <span class="nav-title">Max<span>Target</span></span>
+        <span class="nav-sub">by SpecTarget</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link" data-page="galaxy">🌌 Galaxy</a>
+      <a href="intelligence.html" class="nav-link" data-page="intelligence">🔍 Intelligence</a>
+      <a href="strategy.html" class="nav-link active" data-page="strategy">🧠 Strategy</a>
+      <a href="tools.html" class="nav-link" data-page="tools">🛠️ Tools</a>
+      <a href="report.html" class="nav-link" data-page="report">📊 Report</a>
+    </div>
+    <div class="nav-controls">
+      <div class="theme-switcher">
+        <button class="theme-btn" data-theme="light">☀️</button>
+        <button class="theme-btn active" data-theme="dark">🌑</button>
+        <button class="theme-btn" data-theme="evening">🌆</button>
+      </div>
+      <div class="max-badge"><span class="max-dot"></span><span>Max Online</span></div>
+    </div>
+  </nav>
+
+  <main class="page-inner">
+    <div class="container">
+      <div class="page-header">
+        <h1 class="page-title">🧠 Strategy Lab</h1>
+        <p class="page-subtitle">AI SCENARIO MODELING — POWERED BY MAX$MILLION</p>
+      </div>
+
+      <div class="strategy-layout">
+        <!-- AI Strategy Chat -->
+        <div class="scenario-chat">
+          <div class="chat-header" style="display:flex; align-items:center; gap:12px; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="chat-avatar" id="chat-avatar">🎯</div>
+              <div>
+                <div class="chat-title" id="chat-agent-name">Max$million — Strategy AI</div>
+                <div class="chat-status" id="chat-agent-status">● Online — Ask me anything about SpecTarget's strategy</div>
+              </div>
+            </div>
+            <button onclick="selectAgent(currentAgent)" style="background:none; border:1px solid var(--border); color:var(--text-muted); font-size:10px; padding:4px 10px; border-radius:4px; cursor:pointer; font-family:inherit; letter-spacing:0.5px;" title="Clear chat and start new conversation">↺ New Chat</button>
+          </div>
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-message message-max">
+              <div>Hey there! I'm <strong>Max$million</strong>, your Chief AI Marketing Agent. I've analyzed the full SpecTarget competitive landscape and I'm ready to help you dominate your market.</div>
+              <div class="message-meta">Max$million · Just now</div>
+            </div>
+            <div class="chat-message message-max">
+              <div>I can help you with:
+                <br>• 📍 Geo-fencing strategy for specific verticals
+                <br>• ⚔️ Competitive counter-moves vs. The Media Captain or OuterBox
+                <br>• 🚀 New vertical opportunities (healthcare, legal, finance)
+                <br>• 💰 Budget allocation scenarios
+                <br>• 🗺️ Market expansion planning
+                <br><br>Try: <em>"What should Andy do to beat The Media Captain in Columbus?"</em></div>
+              <div class="message-meta">Max$million · Just now</div>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <textarea class="chat-input" id="chat-input" rows="2" placeholder="Ask Max about SpecTarget strategy..."></textarea>
+            <button class="chat-send" id="chat-send">SEND →</button>
+          </div>
+        </div>
+
+        <!-- SWOT & Analysis Sidebar -->
+        <div style="display:flex; flex-direction:column; gap:16px; overflow-y:auto; max-height:calc(100vh - var(--nav-height) - 120px);">
+          <!-- SWOT -->
+          <div class="card">
+            <div class="card-title">📋 SpecTarget SWOT Analysis</div>
+            <div class="swot-grid">
+              <div class="swot-card swot-s">
+                <div class="swot-title">✅ Strengths</div>
+                <ul class="swot-list">
+                  <li>Geo-fencing precision expertise</li>
+                  <li>20+ years experience</li>
+                  <li>Hyper-specific targeting</li>
+                  <li>AI-driven analytics</li>
+                  <li>IQM platform partnership</li>
+                  <li>White-glove client service</li>
+                </ul>
+              </div>
+              <div class="swot-card swot-w">
+                <div class="swot-title">⚠️ Weaknesses</div>
+                <ul class="swot-list">
+                  <li>Small team size</li>
+                  <li>Limited brand recognition</li>
+                  <li>Content marketing gaps</li>
+                  <li>Content marketing gaps</li>
+                </ul>
+              </div>
+              <div class="swot-card swot-o">
+                <div class="swot-title">🚀 Opportunities</div>
+                <ul class="swot-list">
+                  <li>AI audience prediction wave</li>
+                  <li>First-party data transition</li>
+                  <li>Healthcare vertical</li>
+                  <li>Legal/finance precision targeting</li>
+                  <li>Election cycle political ads</li>
+                  <li>SMB programmatic market</li>
+                </ul>
+              </div>
+              <div class="swot-card swot-t">
+                <div class="swot-title">🔥 Threats</div>
+                <ul class="swot-list">
+                  <li>Platform self-serve erosion</li>
+                  <li>Simpli.fi managed services</li>
+                  <li>Privacy regulation impact</li>
+                  <li>National agency content play</li>
+                  <li>Media Captain local competition</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Scenario Prompts -->
+          <div class="card">
+            <div class="card-title">⚡ Quick Scenarios</div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <button class="scenario-prompt" data-prompt="How can SpecTarget differentiate from The Media Captain in the Columbus market?">🏙️ Beat The Media Captain locally</button>
+              <button class="scenario-prompt" data-prompt="What's the best strategy for SpecTarget to win healthcare clients with geo-fencing?">🏥 Healthcare geo-fencing play</button>
+              <button class="scenario-prompt" data-prompt="How should SpecTarget position against national giants like WebFX and Merkle?">🏢 Counter national agency threat</button>
+              <button class="scenario-prompt" data-prompt="What should SpecTarget do to capitalize on the first-party data transition and cookie deprecation?">🍪 First-party data strategy</button>
+              <button class="scenario-prompt" data-prompt="How can SpecTarget dominate specific US verticals nationally without losing its specialist edge?">🗺️ National vertical domination plan</button>
+              <button class="scenario-prompt" data-prompt="What 3 immediate marketing moves should Andy make this quarter to grow SpecTarget revenue?">💰 Q1 revenue acceleration</button>
+            </div>
+          </div>
+
+          <!-- Max's Current Recommendations -->
+          <div class="card" style="border-color:var(--border-strong);">
+            <div class="card-title">🎯 Max's Top 3 Priority Moves</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="padding:10px; background:var(--accent-dim); border-radius:6px; border-left:3px solid var(--accent);">
+                <div style="font-size:11px; font-weight:700; color:var(--accent); margin-bottom:4px;">① OWN THE HEALTHCARE VERTICAL</div>
+                <div style="font-size:11px; color:var(--text-secondary);">Healthcare needs HIPAA-compliant, hyper-precise targeting. SpecTarget's geo-fencing tech is a natural fit. Build 2-3 healthcare case studies, create a dedicated landing page, and target hospital systems and private practices within 50mi of Columbus.</div>
+              </div>
+              <div style="padding:10px; background:var(--accent-dim); border-radius:6px; border-left:3px solid var(--warning);">
+                <div style="font-size:11px; font-weight:700; color:var(--warning); margin-bottom:4px;">② CONTENT MACHINE TO COUNTER WEBFX</div>
+                <div style="font-size:11px; color:var(--text-secondary);">WebFX wins on content marketing volume. SpecTarget should counter with precision content: "How We Geo-Fence Competitor Parking Lots" type case studies. Quality over quantity — 4 deeply technical pieces/month beats 20 generic ones.</div>
+              </div>
+              <div style="padding:10px; background:rgba(34,197,94,0.07); border-radius:6px; border-left:3px solid var(--success);">
+                <div style="font-size:11px; font-weight:700; color:var(--success); margin-bottom:4px;">③ DOUBLE DOWN ON IQM PARTNERSHIP</div>
+                <div style="font-size:11px; color:var(--text-secondary);">SpecTarget's IQM marketplace presence is a competitive moat. Political advertising cycles (2026 midterms) will surge. Position now as the premium political targeting boutique in Ohio — lobby campaigns, ballot initiatives, PACs.</div>
+              </div>
+            </div>
+            <div style="text-align:right; margin-top:10px;">
+              <span class="max-stamp">MAX APPROVED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent Roster -->
+      <div class="page-header" style="margin-top:40px;">
+        <h2 class="page-title" style="font-size:22px;">🤖 Max's Team — Agent Roster</h2>
+        <p class="page-subtitle">CLICK ANY AGENT TO START A NEW CONVERSATION</p>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:40px;">
+        <div class="card agent-card" data-agent="max" style="cursor:pointer; border-color:var(--border-strong); transition:all 0.2s;" onclick="selectAgent('max')">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+            <div style="font-size:32px; width:52px; height:52px; background:var(--accent-dim); border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid var(--accent);">🎯</div>
+            <div>
+              <div style="font-weight:700; color:var(--text-primary); font-size:14px;">Max$million</div>
+              <div style="font-size:10px; color:var(--accent); font-weight:600; letter-spacing:1px;">CHIEF AI MARKETING AGENT</div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--text-secondary); line-height:1.5; margin-bottom:12px;">Strategic intelligence, competitive analysis, 5x growth planning, and market domination strategy. Andy's CMO in the machine.</div>
+          <button class="tool-btn" style="width:100%; padding:8px;" onclick="event.stopPropagation(); selectAgent('max')">💬 Start New Chat</button>
+        </div>
+        <div class="card agent-card" data-agent="dilby" style="cursor:pointer; transition:all 0.2s;" onclick="selectAgent('dilby')">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+            <div style="font-size:32px; width:52px; height:52px; background:rgba(59,130,246,0.1); border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid rgba(59,130,246,0.4);">🔬</div>
+            <div>
+              <div style="font-weight:700; color:var(--text-primary); font-size:14px;">Dilby Dilblitzen</div>
+              <div style="font-size:10px; color:#3B82F6; font-weight:600; letter-spacing:1px;">LEAD RESEARCH DILBLITZEN</div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--text-secondary); line-height:1.5; margin-bottom:12px;">Synthesizes competitive research across the full swarm. Coordinates Bilby and Gilby. Best for deep market analysis and research briefs.</div>
+          <button class="tool-btn" style="width:100%; padding:8px; background:rgba(59,130,246,0.15); border-color:rgba(59,130,246,0.4); color:#3B82F6;" onclick="event.stopPropagation(); selectAgent('dilby')">💬 Start New Chat</button>
+        </div>
+        <div class="card agent-card" data-agent="bilby" style="cursor:pointer; transition:all 0.2s;" onclick="selectAgent('bilby')">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+            <div style="font-size:32px; width:52px; height:52px; background:rgba(168,85,247,0.1); border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid rgba(168,85,247,0.4);">📊</div>
+            <div>
+              <div style="font-weight:700; color:var(--text-primary); font-size:14px;">Bilby Dilblitzen</div>
+              <div style="font-size:10px; color:#a855f7; font-weight:600; letter-spacing:1px;">RESEARCH SPECIALIST</div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--text-secondary); line-height:1.5; margin-bottom:12px;">Digs deep on competitor intel, market data, and industry trends. Ask Bilby about specific competitors, ad spend estimates, or vertical research.</div>
+          <button class="tool-btn" style="width:100%; padding:8px; background:rgba(168,85,247,0.15); border-color:rgba(168,85,247,0.4); color:#a855f7;" onclick="event.stopPropagation(); selectAgent('bilby')">💬 Start New Chat</button>
+        </div>
+        <div class="card agent-card" data-agent="gilby" style="cursor:pointer; transition:all 0.2s;" onclick="selectAgent('gilby')">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+            <div style="font-size:32px; width:52px; height:52px; background:rgba(34,197,94,0.1); border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid rgba(34,197,94,0.4);">✍️</div>
+            <div>
+              <div style="font-weight:700; color:var(--text-primary); font-size:14px;">Gilby Dilblitzen</div>
+              <div style="font-size:10px; color:#22C55E; font-weight:600; letter-spacing:1px;">CONTENT STRATEGIST</div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--text-secondary); line-height:1.5; margin-bottom:12px;">Copywriting, messaging frameworks, content calendars, email sequences, and brand voice. Ask Gilby for ad copy, blog ideas, or pitch decks.</div>
+          <button class="tool-btn" style="width:100%; padding:8px; background:rgba(34,197,94,0.15); border-color:rgba(34,197,94,0.4); color:#22C55E;" onclick="event.stopPropagation(); selectAgent('gilby')">💬 Start New Chat</button>
+        </div>
+      </div>
+    </div><!-- /container -->
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // ── Agent definitions ──
+    const AGENTS = {
+      max: {
+        name: 'Max$million',
+        title: 'Chief AI Marketing Agent',
+        avatar: '🎯',
+        color: 'var(--accent)',
+        statusColor: 'var(--success)',
+        intro: ["Hey there! I'm <strong>Max$million</strong>, your Chief AI Marketing Agent. I've analyzed the full SpecTarget competitive landscape — 16 companies, every threat vector, every opportunity window. I'm ready to help Andy dominate.", "I can help with: 📍 Geo-fencing strategy &nbsp;|&nbsp; ⚔️ Competitive counter-moves &nbsp;|&nbsp; 🚀 Vertical expansion &nbsp;|&nbsp; 💰 Revenue acceleration &nbsp;|&nbsp; 🗺️ Market domination<br><br>Try: <em>\"What should Andy do to 5x revenue this year?\"</em>"],
+      },
+      dilby: {
+        name: 'Dilby Dilblitzen',
+        title: 'Lead Research Dilblitzen',
+        avatar: '🔬',
+        color: '#3B82F6',
+        statusColor: '#3B82F6',
+        intro: ["Hello! I'm <strong>Dilby Dilblitzen</strong>, Lead Research Dilblitzen. I coordinate the full research swarm (Bilby + Gilby) and synthesize competitive intelligence into actionable briefs.", "Ask me about: 🏢 Competitor deep-dives &nbsp;|&nbsp; 📈 Market sizing &nbsp;|&nbsp; 🔍 Research synthesis &nbsp;|&nbsp; 📋 Competitive briefings<br><br>Try: <em>\"Give me a full breakdown on Moving Traffic Media\"</em>"],
+      },
+      bilby: {
+        name: 'Bilby Dilblitzen',
+        title: 'Research Specialist',
+        avatar: '📊',
+        color: '#a855f7',
+        statusColor: '#a855f7',
+        intro: ["Hi! I'm <strong>Bilby Dilblitzen</strong>, Research Specialist. I dig deep on market data, competitor intel, ad spend estimates, and industry trends.", "Ask me about: 💸 Competitor ad budgets &nbsp;|&nbsp; 🏥 Vertical market data &nbsp;|&nbsp; 🕵️ Competitive intel &nbsp;|&nbsp; 📊 Market sizing<br><br>Try: <em>\"How much does The Media Captain spend on ads?\"</em>"],
+      },
+      gilby: {
+        name: 'Gilby Dilblitzen',
+        title: 'Content Strategist',
+        avatar: '✍️',
+        color: '#22C55E',
+        statusColor: '#22C55E',
+        intro: ["Hey! I'm <strong>Gilby Dilblitzen</strong>, Content Strategist. I write copy, messaging frameworks, content calendars, and pitch decks that actually convert.", "Ask me about: 📝 Ad copy &nbsp;|&nbsp; 📅 Content calendars &nbsp;|&nbsp; 📧 Email sequences &nbsp;|&nbsp; 🎤 Pitch decks &nbsp;|&nbsp; 🗣️ Brand voice<br><br>Try: <em>\"Write me a geo-fencing pitch for a dental chain\"</em>"],
+      },
+    };
+
+    let currentAgent = 'max';
+
+    // ── Response banks ──
+    const RESPONSES = {
+      max: {
+        default: ["Great question. SpecTarget's hyper-specific targeting expertise is the key differentiator here. Let me break this down...", "From a strategic standpoint, SpecTarget has a strong position in this area. Here's what I'd recommend...", "Max here — I've analyzed this scenario against all 16 competitors. My take is: SpecTarget's geo-fencing moat is real and defensible. The play is to double down on vertical specialization, not try to compete on breadth."],
+        media_captain: "The Media Captain is the most dangerous LOCAL competitor — same Columbus market, full-service, good reviews. Counter-strategy: SpecTarget positions as the precision specialist, not the full-service generalist. When a prospect chooses between full-service (Media Captain) vs. precision targeting (SpecTarget), SpecTarget wins on ROI per dollar. Lead with geo-fencing case studies showing 3-5x better conversion. The Media Captain can't replicate that precision.",
+        healthcare: "Healthcare is SpecTarget's golden vertical. Three reasons: (1) HIPAA compliance creates a high barrier most agencies can't clear, (2) Healthcare needs precision targeting — cardiology patients near a specific hospital, not just 'adults in Ohio,' (3) Patient acquisition is high-value — a single patient worth $10k+ lifetime. Strategy: Land 2 healthcare logos ASAP. Then every other healthcare prospect sees you as the space expert. Target: dental chains, urgent care, orthopedics, fertility clinics — nationally.",
+        webfx: "WebFX is a content machine — 500+ employees, millions in SEO spend. SpecTarget can't out-volume them. But SpecTarget can out-specialize them. Create deeply technical, case-study-driven content only a true geo-fencing expert could write. Titles like 'How We Served Ads to 94% of Chipotle Customers Within 1 Mile' win high-intent commercial keywords. WebFX can't fake that precision expertise.",
+        firstparty: "Cookie deprecation is a massive tailwind for SpecTarget. The play: Position as the post-cookie transition expert. SpecTarget's IP targeting and geo-fencing don't rely on third-party cookies — that's a genuine differentiator. Create a 'Post-Cookie Playbook' landing page. Run LinkedIn campaigns to marketing directors: 'Your cookies are expiring. Your targeting doesn't have to.' This is a 12-month window to capture market share from agencies scrambling to adapt.",
+        expansion: "Geographic expansion is a trap if done wrong. My advice: Don't expand geographically — expand vertically. Pick 2-3 industries where SpecTarget's precision creates undeniable ROI (legal, healthcare, automotive dealerships) and dominate those industries NATIONALLY. A personal injury law firm in Miami pays premium for the agency claiming 'we've done more geo-fencing for law firms than anyone in America.' You don't need a local office for that positioning.",
+        revenue: "Q1 revenue acceleration — three moves that work: (1) REACTIVATE past clients — send a personalized video with a specific insight about their competitors' current digital spend. (2) LAUNCH a referral program — existing clients get a compelling incentive to refer. Happy clients talk; you need to make it easy and rewarded. (3) PRODUCTIZE one service — 'SpecTarget Geo-Target Starter Pack' at a flat $X/month makes it easy for SMBs to say yes to a scoped, predictable engagement.",
+        fivex: "5x in 12 months is aggressive but achievable. The math: if Andy is at $X MRR, 5x means landing larger retainers + more clients. Strategy: (1) Raise prices 20-30% on new clients — SpecTarget is undercharging for specialist expertise, (2) Move upmarket — target mid-market clients ($10-50k/mo budgets) not just SMBs, (3) Productize geo-fencing as a premium add-on with setup + management fees, (4) Build a healthcare vertical practice with dedicated case studies and pricing, (5) Close 2-3 anchor clients for referral flywheel. 5x isn't about more clients — it's about bigger clients.",
+      },
+      dilby: {
+        default: ["From my research synthesis: SpecTarget's competitive position is strong in the geo-fencing and precision programmatic categories. Let me pull the relevant data points for you.", "I've cross-referenced this across my research database. Here's what the competitive intelligence shows...", "Good question for my specialty. I'll synthesize what we know across all 16 tracked competitors on this topic."],
+        moving_traffic: "Moving Traffic Media — key intel: Founded 2014 by ex-Sapient Razorfish execs. 11 employees. October 2025 acquisition of SpiderBoost adds dev capability. Estimated ad spend: $8-15k/month. Their ICP is enterprise (100+ employee clients) — SpecTarget's SMB/mid-market focus means minimal direct overlap. The SpiderBoost integration is still early stage and likely creating internal chaos — SpecTarget has an 18-month distraction window here.",
+        outerbox: "OuterBox deep-dive: Akron, OH. One of Ohio's largest eCommerce digital agencies. Strong SEO and PPC for eCommerce clients specifically. Weakness: zero geo-fencing capability, eCommerce-only focus. SpecTarget has almost no overlap with OuterBox's ICP — OuterBox serves online retailers, SpecTarget serves businesses with physical locations or service areas. They're in the same galaxy but different orbits.",
+        media_captain: "The Media Captain competitive brief: Columbus, OH. Full-service digital (web design, SEO, PPC, social). Strong local brand, good reviews. Direct geographic and ICP overlap with SpecTarget. Their programmatic score is 58/100 vs SpecTarget's 92/100 — significant gap. Geo-fencing capability: 35/100 vs SpecTarget's 95/100. Recommendation: SpecTarget should actively target The Media Captain's clients who have geo-specific needs.",
+        market: "Market sizing for SpecTarget's addressable market: The US programmatic advertising market is ~$100B+ annually. Geo-fencing specifically: estimated $3-4B market growing 25%+ YoY. SpecTarget's sweet spot — mid-market businesses spending $3-15k/month on programmatic — represents roughly $8-12B of that market. With 0.01% market share, that's $800k-1.2M ARR. Current trajectory suggests $3-5M ARR is achievable within 24 months with vertical focus.",
+      },
+      bilby: {
+        default: ["Let me dig into the research on that. My intel database has coverage on all 16 tracked competitors and US market data by vertical.", "Good research question. Here's what the data shows...", "I've tracked this space closely. Here are the key data points on your question."],
+        spend: "Competitor ad spend estimates (monthly): Moving Traffic Media ~$8-15k, The Media Captain ~$5-10k, OuterBox ~$15-25k (eCommerce focused), WebFX ~$200-400k (national), thunder::tech ~$10-20k. SpecTarget's estimated spend should be in the $8-15k range to compete effectively in Columbus, with higher spend for targeted vertical campaigns nationally.",
+        healthcare: "Healthcare vertical market data: US healthcare digital ad spend is ~$12B annually. Medical practices spend average $2-8k/month on digital advertising. Geo-fencing has a particularly strong use case: targeting people who visited competitor clinics, hospitals, or specific zip codes. Healthcare CPAs (cost per acquisition) are 3-8x higher than retail, meaning SpecTarget can charge premium rates. HIPAA compliance is a genuine barrier — maybe 20% of agencies can claim it credibly.",
+        legal: "Legal vertical intel: Personal injury law firms spend $5-30k/month on digital advertising nationally. Average case value $50k+, so CPAs of $2-5k are acceptable. Geo-fencing use cases: target people who were in accident-prone areas, courthouse zones, competitor firm locations. This is one of SpecTarget's highest-value verticals. High churn risk if you can't prove leads → cases, but high lifetime value for sticky clients.",
+        political: "Political advertising data: 2026 midterms will drive an estimated $8-10B in political ad spend. State legislative races: $50-500k budgets. Congressional: $500k-5M. Geo-fencing and IP targeting are dominant tactics in political campaigns — targeting by precinct, competitive districts, event venues. IQM partnership gives SpecTarget a direct path to political buyers. Ohio alone has 16 competitive state legislative races in 2026.",
+        webfx: "WebFX research brief: York, PA. 500+ employees. Estimated $15-20M ARR. Content marketing juggernaut — 1000+ blog posts/year. Primary ICP: mid-market companies with $2-15k/month budgets. Strong SEO capability (94/100) but programmatic is secondary (72/100) and geo-fencing is weak (40/100). SpecTarget cannot compete on content volume or brand recognition — but can outperform on precision targeting ROI.",
+      },
+      gilby: {
+        default: ["Great brief! Here's copy I'd recommend for SpecTarget's positioning...", "Let me draft some messaging for that. SpecTarget's brand voice should be: precise, confident, data-driven, and specialist-focused.", "Copy and content is my world. Here's what I'd write for SpecTarget on this topic."],
+        pitch: "Geo-fencing pitch framework for SpecTarget:\n\n<strong>Subject line:</strong> \"Your competitor is serving ads to people in your parking lot right now\"\n\n<strong>Opening hook:</strong> Imagine knowing the exact moment a potential customer walked into your top competitor's location — and being able to reach them with your message within 24 hours.\n\n<strong>Value prop:</strong> SpecTarget's geo-fencing technology creates virtual fences around any location on Earth. We serve your ads to people who've been inside competitor locations, industry events, or your ideal customer neighborhoods.\n\n<strong>Proof point:</strong> Our campaigns average 3.2x better conversion rates than standard display advertising.\n\n<strong>CTA:</strong> \"Can I show you a free competitive geo-fence analysis of your market?\"",
+        email: "5-touch geo-fencing cold email sequence:\n\n<strong>Touch 1 (Day 1):</strong> Subject: \"[First Name], your competitor is advertising to your prospects right now\" — Short, punchy pain-point email.\n\n<strong>Touch 2 (Day 3):</strong> Subject: \"How [Industry] businesses are winning with geo-fencing\" — Case study email with specific results.\n\n<strong>Touch 3 (Day 7):</strong> Subject: \"Quick question about your Q2 marketing budget\" — Direct outreach asking about ad spend.\n\n<strong>Touch 4 (Day 12):</strong> Subject: \"We ran a free competitive analysis on [their market]\" — Share a PDF or screenshot showing competitors' digital activity.\n\n<strong>Touch 5 (Day 18):</strong> Subject: \"Last email — want the analysis?\" — Final follow-up, creates FOMO.",
+        content: "30-day content calendar for SpecTarget's LinkedIn:\n\n<strong>Week 1 — Educate:</strong> Mon: 'What is geo-fencing and why 2026 is the year to use it' | Wed: 'The difference between programmatic and geo-fencing (most marketers confuse these)' | Fri: Data stat post + branded graphic\n\n<strong>Week 2 — Case studies:</strong> Mon: Healthcare geo-fencing win (anonymized) | Wed: 'We geo-fenced a competitor's parking lot. Here's what happened.' | Fri: Client result carousel\n\n<strong>Week 3 — Thought leadership:</strong> Mon: 'Post-cookie targeting: what works in 2026' | Wed: 'Why your Google Ads agency can't do what SpecTarget does' | Fri: Andy's personal story post\n\n<strong>Week 4 — Conversion:</strong> Mon: 'Are you wasting your ad budget?' quiz | Wed: Case study deep-dive | Fri: CTA post — 'Book a free targeting audit'",
+        ad: "Google Search ad copy for SpecTarget:\n\n<strong>Headline 1:</strong> Geo-Fencing Experts | SpecTarget\n<strong>Headline 2:</strong> Target Exact Locations & Audiences\n<strong>Headline 3:</strong> 3x Better Conversions. Free Analysis.\n\n<strong>Description 1:</strong> Stop wasting ad budget on people who'll never buy. SpecTarget's precision targeting reaches your exact customer. 20+ years expertise.\n\n<strong>Description 2:</strong> Programmatic, geo-fencing & IP targeting that finds your buyer — wherever they are in the US. No long contracts. Free strategy call.",
+      },
+    };
+
+    function getResponse(message) {
+      const msg = message.toLowerCase();
+      const bank = RESPONSES[currentAgent];
+      if (!bank) return "I'm processing your request...";
+
+      if (currentAgent === 'max') {
+        if (msg.includes('5x') || msg.includes('five x') || msg.includes('grow') || msg.includes('multimillion')) return bank.fivex;
+        if (msg.includes('media captain') || msg.includes('columbus') || msg.includes('local competitor')) return bank.media_captain;
+        if (msg.includes('health') || msg.includes('hospital') || msg.includes('medical') || msg.includes('hipaa')) return bank.healthcare;
+        if (msg.includes('webfx') || msg.includes('national agency') || msg.includes('merkle') || msg.includes('content')) return bank.webfx;
+        if (msg.includes('cookie') || msg.includes('first-party') || msg.includes('first party') || msg.includes('privacy')) return bank.firstparty;
+        if (msg.includes('expand') || msg.includes('geographic') || msg.includes('national market')) return bank.expansion;
+        if (msg.includes('revenue') || msg.includes('q1') || msg.includes('quarter') || msg.includes('sales') || msg.includes('immediate')) return bank.revenue;
+        return bank.default[Math.floor(Math.random() * bank.default.length)] + "\n\nSpecTarget's geo-fencing and precision targeting capabilities are top 2% in the industry. Every move should amplify this differentiation. What specific outcome are you targeting?";
+      }
+      if (currentAgent === 'dilby') {
+        if (msg.includes('moving traffic') || msg.includes('sapient')) return bank.moving_traffic;
+        if (msg.includes('outerbox') || msg.includes('outer box') || msg.includes('akron')) return bank.outerbox;
+        if (msg.includes('media captain')) return bank.media_captain;
+        if (msg.includes('market size') || msg.includes('addressable') || msg.includes('tam') || msg.includes('opportunity')) return bank.market;
+        return bank.default[Math.floor(Math.random() * bank.default.length)] + "\n\nMy swarm has tracked 16 competitors and 7 market verticals. What specific competitive intelligence would be most useful right now?";
+      }
+      if (currentAgent === 'bilby') {
+        if (msg.includes('spend') || msg.includes('budget') || msg.includes('how much')) return bank.spend;
+        if (msg.includes('health') || msg.includes('medical') || msg.includes('hipaa')) return bank.healthcare;
+        if (msg.includes('legal') || msg.includes('law') || msg.includes('attorney')) return bank.legal;
+        if (msg.includes('political') || msg.includes('election') || msg.includes('2026') || msg.includes('iqm')) return bank.political;
+        if (msg.includes('webfx') || msg.includes('web fx')) return bank.webfx;
+        return bank.default[Math.floor(Math.random() * bank.default.length)] + "\n\nI have deep data on all 16 tracked competitors plus vertical market sizing across healthcare, legal, automotive, political, and financial services. What do you need?";
+      }
+      if (currentAgent === 'gilby') {
+        if (msg.includes('pitch') || msg.includes('deck') || msg.includes('proposal') || msg.includes('sell')) return bank.pitch;
+        if (msg.includes('email') || msg.includes('outreach') || msg.includes('sequence') || msg.includes('cold')) return bank.email;
+        if (msg.includes('content') || msg.includes('calendar') || msg.includes('linkedin') || msg.includes('social')) return bank.content;
+        if (msg.includes('ad') || msg.includes('copy') || msg.includes('headline') || msg.includes('google')) return bank.ad;
+        return bank.default[Math.floor(Math.random() * bank.default.length)] + "\n\nGive me a topic, vertical, or format and I'll write copy that converts. SpecTarget's brand voice: precise, expert, data-driven, no fluff.";
+      }
+      return "Processing...";
+    }
+
+    function addMessage(text, type, agentId) {
+      const container = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = `chat-message message-${type}`;
+      const agent = AGENTS[agentId || currentAgent];
+      const name = type === 'max' ? (agent ? agent.name : 'Max$million') : 'You';
+      div.innerHTML = `<div>${text.replace(/\n/g, '<br>')}</div><div class="message-meta">${name} · Just now</div>`;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      addMessage(msg, 'user');
+      input.value = '';
+      const agentId = currentAgent;
+      setTimeout(() => { addMessage(getResponse(msg), 'max', agentId); }, 800);
+    }
+
+    function selectAgent(agentId) {
+      const agent = AGENTS[agentId];
+      if (!agent) return;
+      currentAgent = agentId;
+
+      // Update chat header
+      document.getElementById('chat-avatar').textContent = agent.avatar;
+      document.getElementById('chat-agent-name').textContent = agent.name + ' — Strategy AI';
+      document.getElementById('chat-agent-status').textContent = '● Online — ' + agent.title;
+      document.getElementById('chat-agent-status').style.color = agent.statusColor;
+
+      // Clear chat and add intro messages
+      const container = document.getElementById('chat-messages');
+      container.innerHTML = '';
+      agent.intro.forEach(msg => addMessage(msg, 'max', agentId));
+
+      // Update input placeholder
+      const placeholders = {
+        max: 'Ask Max about SpecTarget strategy...',
+        dilby: 'Ask Dilby about competitive research...',
+        bilby: 'Ask Bilby about market data or competitor intel...',
+        gilby: 'Ask Gilby for copy, content, or messaging...',
+      };
+      document.getElementById('chat-input').placeholder = placeholders[agentId] || 'Ask a question...';
+
+      // Highlight active agent card
+      document.querySelectorAll('.agent-card').forEach(c => c.style.opacity = '0.7');
+      const activeCard = document.querySelector(`.agent-card[data-agent="${agentId}"]`);
+      if (activeCard) activeCard.style.opacity = '1';
+
+      // Scroll to chat
+      document.querySelector('.scenario-chat').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    document.getElementById('chat-send').addEventListener('click', sendMessage);
+    document.getElementById('chat-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+
+    // Quick scenario prompts
+    document.querySelectorAll('.scenario-prompt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('chat-input').value = btn.dataset.prompt;
+        sendMessage();
+      });
+    });
+
+    // Style scenario prompts + agent card hover
+    document.head.insertAdjacentHTML('beforeend', `
+      <style>
+        .scenario-prompt {
+          padding: 8px 12px;
+          background: var(--bg-secondary);
+          border: 1px solid var(--border);
+          border-radius: 6px;
+          color: var(--text-secondary);
+          font-family: inherit;
+          font-size: 11px;
+          cursor: pointer;
+          text-align: left;
+          transition: all 0.2s;
+          letter-spacing: 0.3px;
+        }
+        .scenario-prompt:hover { color: var(--accent); border-color: var(--border-strong); background: var(--accent-dim); }
+        .agent-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-glow); }
+      </style>
+    `);
+  </script>
+</body>
+</html>

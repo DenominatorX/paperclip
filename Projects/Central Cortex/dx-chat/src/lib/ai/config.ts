@@ -1,9 +1,18 @@
 export interface AIConfig {
+  // Existing 5 providers
   googleKey?: string;
   anthropicKey?: string;
   openaiKey?: string;
   openRouterKey?: string;
   xaiKey?: string;
+
+  // Phase 5 additional providers
+  minimaxKey?: string;
+  cohereKey?: string;
+  mistralKey?: string;
+  deepseekKey?: string;
+  ollamaUrl?: string; // Ollama is local, uses URL not API key
+
   /** Display name of the human user shown to all agents */
   userName?: string;
   /** Additional context about the user injected into every agent's system prompt */

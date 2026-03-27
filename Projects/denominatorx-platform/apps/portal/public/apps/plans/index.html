@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plans & Docs — DenominatorX</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --bg-card: #161b27;
+      --bg-elevated: #1e2535;
+      --border: rgba(255,255,255,0.08);
+      --text: #f0f0f0;
+      --text-muted: #6b7585;
+      --gold: #d4af37;
+      --gold-dim: rgba(212,175,55,0.15);
+      --gold-border: rgba(212,175,55,0.3);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo {
+      width: 28px; height: 28px;
+      background: var(--gold-dim);
+      border: 1px solid var(--gold-border);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: bold; color: var(--gold);
+      font-family: Georgia, serif;
+      text-decoration: none;
+    }
+    header h1 {
+      font-family: Georgia, serif;
+      font-size: 16px;
+      color: var(--gold);
+    }
+    header a.back {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    header a.back:hover { color: var(--text); }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .card:hover {
+      border-color: var(--gold-border);
+      background: var(--bg-elevated);
+    }
+    .card-icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+    .card-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: Georgia, serif;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+      align-self: flex-start;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="/">X</a>
+    <h1>Plans &amp; Docs</h1>
+    <a class="back" href="/">← Dashboard</a>
+  </header>
+  <main>
+    <div class="section-title">DX-Chat</div>
+    <div class="grid">
+      <a class="card" href="dx-chat-plan.html" target="_blank">
+        <div class="card-icon">💬</div>
+        <div class="card-name">DX-Chat Plan</div>
+        <div class="card-desc">Architecture, feature roadmap, and implementation plan for the DX-Chat system.</div>
+        <span class="tag">Plan</span>
+      </a>
+    </div>
+
+    <div class="section-title">Central Cortex</div>
+    <div class="grid">
+      <a class="card" href="build-plan-v2.html" target="_blank">
+        <div class="card-icon">🏗️</div>
+        <div class="card-name">Build Plan v2.0</div>
+        <div class="card-desc">Complete build plan covering all 93 requirements across 10 domains and 7 phases. Includes Agentic Chat, Integrations, Security, and Launch Plan.</div>
+        <span class="tag">Plan</span>
+      </a>
+      <a class="card" href="requirements-v2.html" target="_blank">
+        <div class="card-icon">📋</div>
+        <div class="card-name">Requirements v2</div>
+        <div class="card-desc">Full requirements specification for Central Cortex v2 — features, flows, and technical requirements.</div>
+        <span class="tag">Requirements</span>
+      </a>
+      <a class="card" href="design-v2.html" target="_blank">
+        <div class="card-icon">🎨</div>
+        <div class="card-name">Design v2</div>
+        <div class="card-desc">Visual design system, component library, and UX framework for Central Cortex v2.</div>
+        <span class="tag">Design</span>
+      </a>
+      <a class="card" href="user-guide-v2.html" target="_blank">
+        <div class="card-icon">📖</div>
+        <div class="card-name">User Guide v2</div>
+        <div class="card-desc">Complete user guide and documentation for DX-1 Central Cortex.</div>
+        <span class="tag">Docs</span>
+      </a>
+    </div>
+
+    <div class="section-title">SpecTarget</div>
+    <div class="grid">
+      <a class="card" href="/apps/spectarget-cmd/tools.html" target="_blank">
+        <div class="card-icon">🛠️</div>
+        <div class="card-name">SpecTarget Tools</div>
+        <div class="card-desc">MaxTarget tools page — campaign builders, audience tools, and targeting utilities.</div>
+        <span class="tag">Tools</span>
+      </a>
+      <a class="card" href="/apps/spectarget-cmd/strategy.html" target="_blank">
+        <div class="card-icon">🧠</div>
+        <div class="card-name">Strategy</div>
+        <div class="card-desc">MaxTarget strategy overview, ICP analysis, and campaign strategy documents.</div>
+        <span class="tag">Strategy</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

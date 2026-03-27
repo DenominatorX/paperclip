@@ -1,8 +1,9 @@
 import { handleRegister, handleLogin, handleMe, handleLogout, handleChangePassword, handleMagicLinkRequest, handleMagicLinkVerify } from './auth.js'
+import { handleAdminListUsers, handleAdminApprove, handleAdminReject, handleAdminUpdateTools } from './admin.js'
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 }
 
@@ -14,7 +15,6 @@ function withCors(response) {
 
 export default {
   async fetch(request, env) {
-    // CORS preflight
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS })
     }
@@ -25,6 +25,7 @@ export default {
     try {
       let response
 
+      // Auth routes
       if (path === '/api/auth/register' && request.method === 'POST') {
         response = await handleRegister(request, env)
       } else if (path === '/api/auth/login' && request.method === 'POST') {
@@ -39,6 +40,20 @@ export default {
         response = await handleMagicLinkRequest(request, env)
       } else if (path === '/api/auth/magic-link/verify' && request.method === 'GET') {
         response = await handleMagicLinkVerify(request, env)
+
+      // Admin routes
+      } else if (path === '/api/admin/users' && request.method === 'GET') {
+        response = await handleAdminListUsers(request, env)
+      } else if (path.match(/^\/api\/admin\/users\/[^/]+\/approve$/) && request.method === 'POST') {
+        const userId = path.split('/')[4]
+        response = await handleAdminApprove(request, env, userId)
+      } else if (path.match(/^\/api\/admin\/users\/[^/]+\/reject$/) && request.method === 'POST') {
+        const userId = path.split('/')[4]
+        response = await handleAdminReject(request, env, userId)
+      } else if (path.match(/^\/api\/admin\/users\/[^/]+\/tools$/) && request.method === 'PATCH') {
+        const userId = path.split('/')[4]
+        response = await handleAdminUpdateTools(request, env, userId)
+
       } else if (path === '/api/health') {
         response = new Response(JSON.stringify({ ok: true }), {
           headers: { 'Content-Type': 'application/json' },
@@ -52,6 +67,7 @@ export default {
 
       return withCors(response)
     } catch (e) {
+      console.error(e)
       return withCors(new Response(
         JSON.stringify({ error: 'internal server error' }),
         { status: 500, headers: { 'Content-Type': 'application/json' } },

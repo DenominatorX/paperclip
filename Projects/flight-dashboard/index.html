@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spring Break Flight Finder — TPA → BWI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #1a1f2e 0%, #16213e 100%);
+      border-bottom: 1px solid #2d3748;
+      padding: 24px 32px;
+    }
+    header h1 { font-size: 1.6rem; font-weight: 700; color: #fff; }
+    header p { color: #a0aec0; margin-top: 4px; font-size: 0.9rem; }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .badge-green { background: #22543d; color: #68d391; }
+    .badge-blue  { background: #2a4365; color: #63b3ed; }
+    .badge-red   { background: #742a2a; color: #fc8181; }
+    .badge-yellow{ background: #744210; color: #f6e05e; }
+    .badge-purple{ background: #44337a; color: #d6bcfa; }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 12px 32px;
+      background: #161b27;
+      border-bottom: 1px solid #2d3748;
+      overflow-x: auto;
+    }
+    nav button {
+      background: transparent;
+      border: 1px solid #2d3748;
+      color: #a0aec0;
+      padding: 6px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    nav button.active, nav button:hover {
+      background: #2b6cb0;
+      border-color: #3182ce;
+      color: #fff;
+    }
+
+    .tab-content { display: none; padding: 32px; }
+    .tab-content.active { display: block; }
+
+    /* ---- Summary Cards ---- */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: #1a1f2e;
+      border: 1px solid #2d3748;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-label { font-size: 0.75rem; color: #718096; text-transform: uppercase; letter-spacing: 0.06em; }
+    .card-value { font-size: 2rem; font-weight: 700; margin: 6px 0; }
+    .card-sub { font-size: 0.8rem; color: #a0aec0; }
+    .green { color: #68d391; }
+    .blue  { color: #63b3ed; }
+    .yellow{ color: #f6e05e; }
+    .red   { color: #fc8181; }
+
+    /* ---- Tables ---- */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::before {
+      content: '';
+      display: block;
+      width: 3px;
+      height: 16px;
+      background: #3182ce;
+      border-radius: 2px;
+    }
+    .table-wrap { overflow-x: auto; margin-bottom: 32px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th {
+      background: #1a1f2e;
+      color: #a0aec0;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid #2d3748;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #1e2433;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #1e2433; }
+    .recommended { background: rgba(49, 130, 206, 0.08) !important; }
+    .recommended td { border-bottom: 1px solid #2a4365; }
+    .eliminated { opacity: 0.45; }
+    .eliminated td:first-child { text-decoration: line-through; }
+    .price-big { font-size: 1.05rem; font-weight: 700; }
+    .airline-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-aa { background: #e53e3e; }
+    .dot-dl { background: #a259e6; }
+    .dot-wn { background: #e88b00; }
+    .dot-nk { background: #ffe600; filter: brightness(0.85); }
+    .dot-f9 { background: #48bb78; }
+    .dot-ua { background: #4299e1; }
+    .total-row td { font-weight: 700; color: #63b3ed; background: #1a2a40; font-size: 0.95rem; }
+    .star { color: #f6e05e; }
+
+    /* ---- Comparison ---- */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .option-card {
+      background: #1a1f2e;
+      border: 1px solid #2d3748;
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+    }
+    .option-card.best-option {
+      border-color: #3182ce;
+      box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.3);
+    }
+    .option-card.best-nonstop {
+      border-color: #38a169;
+      box-shadow: 0 0 0 2px rgba(56, 161, 105, 0.3);
+    }
+    .best-tag {
+      position: absolute;
+      top: -10px;
+      left: 16px;
+      background: #2b6cb0;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 10px;
+      text-transform: uppercase;
+    }
+    .best-tag.nonstop { background: #276749; }
+    .option-airline { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .option-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      padding: 4px 0;
+      border-bottom: 1px solid #2d3748;
+    }
+    .option-row:last-of-type { border-bottom: none; }
+    .option-row .lbl { color: #a0aec0; }
+    .option-row .val { font-weight: 600; }
+    .option-total {
+      margin-top: 12px;
+      padding: 10px;
+      background: #0f1117;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .option-total-label { font-size: 0.7rem; color: #718096; text-transform: uppercase; }
+    .option-total-val { font-size: 1.4rem; font-weight: 800; margin-top: 2px; }
+
+    /* ---- UM Policy ---- */
+    .policy-table td:first-child { font-weight: 600; }
+    .policy-ok  { color: #68d391; }
+    .policy-no  { color: #fc8181; }
+    .policy-warn{ color: #f6e05e; }
+
+    /* ---- Prompts ---- */
+    .prompt-list { list-style: none; }
+    .prompt-item {
+      background: #1a1f2e;
+      border: 1px solid #2d3748;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 10px;
+    }
+    .prompt-num {
+      display: inline-block;
+      width: 24px; height: 24px;
+      background: #2b6cb0;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 24px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+    .prompt-title { font-weight: 700; font-size: 0.95rem; }
+    .prompt-body { color: #a0aec0; font-size: 0.82rem; margin-top: 6px; line-height: 1.5; font-style: italic; padding-left: 34px; }
+    .prompt-applied { color: #68d391; font-size: 0.8rem; margin-top: 4px; padding-left: 34px; }
+    .prompt-header { display: flex; align-items: center; }
+
+    /* ---- Info Box ---- */
+    .info-box {
+      background: #1a2a40;
+      border: 1px solid #2a4365;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 0.85rem;
+      color: #90cdf4;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .info-box strong { color: #63b3ed; }
+    .warn-box {
+      background: #2d1f05;
+      border: 1px solid #744210;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 0.85rem;
+      color: #f6d860;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .warn-box strong { color: #fbd38d; }
+
+    @media (max-width: 600px) {
+      .tab-content { padding: 16px; }
+      header { padding: 16px; }
+      nav { padding: 8px 16px; }
+      .cards { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>✈️ Spring Break Flight Finder
+    <span class="badge badge-blue">TPA → BWI</span>
+    <span class="badge badge-green">2 Unaccompanied Minors</span>
+  </h1>
+  <p>Ages 14 &amp; 11 · Mar 28 Outbound · Apr 5 Return · All fees included · Data from Google Flights (live, Mar 27 2026)</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('summary')">🏆 Summary &amp; Best Picks</button>
+  <button onclick="showTab('outbound')">🛫 Outbound Flights (Mar 28)</button>
+  <button onclick="showTab('return')">🛬 Return Flights (Apr 5)</button>
+  <button onclick="showTab('compare')">💰 Total Cost Comparison</button>
+  <button onclick="showTab('um')">👦 UM Policy &amp; Fees</button>
+  <button onclick="showTab('prompts')">🔎 Search Methodology</button>
+</nav>
+
+<!-- ===== TAB: SUMMARY ===== -->
+<div id="tab-summary" class="tab-content active">
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Best Value (w/ UM fees)</div>
+      <div class="card-value green">$1,304</div>
+      <div class="card-sub">Delta or American — 2 kids round trip including UM service</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Best Nonstop Option</div>
+      <div class="card-value blue">$1,756</div>
+      <div class="card-sub">Southwest — 2 nonstop legs + UM fee only for 11-yr-old</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Base Fare (no fees)</div>
+      <div class="card-value yellow">$704</div>
+      <div class="card-sub">Delta/AA — $176 out + $176 return × 2 kids</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Airlines Eliminated</div>
+      <div class="card-value red">2</div>
+      <div class="card-sub">Frontier (no UM under 15) · Spirit (no nonstop on these dates)</div>
+    </div>
+  </div>
+
+  <div class="warn-box">
+    <strong>⚠️ Critical UM Alert:</strong> Frontier Airlines does NOT allow children under 15 to fly unaccompanied — fully eliminated.
+    Spirit requires nonstop flights for UM, but their Mar 28 TPA→BWI option has an overnight layover (not permitted).
+    Only <strong>Delta, American, Southwest, and United</strong> are viable for these two boys.
+  </div>
+
+  <div class="info-box">
+    <strong>🏆 Top Recommendation: Delta or American Airlines</strong><br>
+    Both offer $176/person each direction with 1 stop. American's UM fee is $300 per child round-trip ($600 total for both boys).
+    Delta charges $150 each way per child ($600 total). Net cost is identical at <strong>$1,304 total</strong>.
+    American has slightly more convenient layover times via Charlotte (CLT). Delta routes via Atlanta (ATL).<br><br>
+    <strong>Best flight pairing:</strong> American AA (10:40am TPA→4:22pm BWI via CLT) outbound +
+    American AA (6:46am BWI→11:00am TPA via CLT) return = clean daytime travel, short layovers.
+  </div>
+
+  <div class="section-title">Recommended Flight Pairings</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Airline</th>
+          <th>Outbound (Mar 28)</th>
+          <th>Return (Apr 5)</th>
+          <th>Stops</th>
+          <th>Base × 2 Kids</th>
+          <th>UM Fees</th>
+          <th>Total</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="recommended">
+          <td><span class="star">★</span> 1</td>
+          <td><span class="airline-logo"><span class="dot dot-aa"></span>American</span></td>
+          <td>10:40am → 4:22pm (via CLT)</td>
+          <td>6:46am → 11:00am (via CLT)</td>
+          <td>1 stop each</td>
+          <td class="price-big">$704</td>
+          <td>$600</td>
+          <td class="price-big green">$1,304</td>
+          <td>Daytime, carry-on included, $300/kid RT UM</td>
+        </tr>
+        <tr class="recommended">
+          <td><span class="star">★</span> 1</td>
+          <td><span class="airline-logo"><span class="dot dot-dl"></span>Delta</span></td>
+          <td>11:01am → 3:27pm (via ATL)</td>
+          <td>8:38am → 1:52pm (via ATL)</td>
+          <td>1 stop each</td>
+          <td class="price-big">$704</td>
+          <td>$600</td>
+          <td class="price-big green">$1,304</td>
+          <td>Daytime, carry-on included, $150/kid/way UM</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><span class="airline-logo"><span class="dot dot-ua"></span>United</span></td>
+          <td>Connecting via hub</td>
+          <td>6:00am → 12:55pm (via ORD)</td>
+          <td>1 stop each</td>
+          <td class="price-big">$704</td>
+          <td>$600</td>
+          <td class="price-big">$1,304</td>
+          <td>Early morning return; no carry-on included</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><span class="airline-logo"><span class="dot dot-wn"></span>Southwest</span></td>
+          <td>9:10am → 11:35am NONSTOP</td>
+          <td>9:50am → 12:25pm NONSTOP</td>
+          <td>Nonstop ✈️</td>
+          <td class="price-big">$1,656</td>
+          <td>$100</td>
+          <td class="price-big blue">$1,756</td>
+          <td>Nonstop both ways! Only 11-yr-old needs UM ($50/way)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== TAB: OUTBOUND ===== -->
+<div id="tab-outbound" class="tab-content">
+  <div class="info-box">
+    <strong>Mar 28, 2026 · TPA → BWI</strong> — Prices per adult from Google Flights. Note: Spring break weekend — prices are currently high.
+    Google flagged: "Travel on Mar 27 for $82" (day before is cheaper but the dates are fixed).
+  </div>
+
+  <div class="section-title">All Outbound Flights — Sat Mar 28 (TPA → BWI)</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Airline</th>
+          <th>Departs</th>
+          <th>Arrives</th>
+          <th>Duration</th>
+          <th>Stops</th>
+          <th>Via</th>
+          <th>Price/Person</th>
+          <th>UM Eligible?</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="recommended">
+          <td><span class="airline-logo"><span class="dot dot-dl"></span>Delta</span></td>
+          <td>8:35 AM</td>
+          <td>1:31 PM</td>
+          <td>4h 56m</td>
+          <td>1</td>
+          <td>ATL</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-blue">Recommended</span></td>
+        </tr>
+        <tr class="recommended">
+          <td><span class="airline-logo"><span class="dot dot-aa"></span>American</span></td>
+          <td>10:40 AM</td>
+          <td>4:22 PM</td>
+          <td>5h 42m</td>
+          <td>1</td>
+          <td>CLT</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-blue">Recommended</span></td>
+        </tr>
+        <tr class="recommended">
+          <td><span class="airline-logo"><span class="dot dot-dl"></span>Delta</span></td>
+          <td>11:01 AM</td>
+          <td>3:27 PM</td>
+          <td>4h 26m</td>
+          <td>1</td>
+          <td>ATL</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-blue">Recommended</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-aa"></span>American</span></td>
+          <td>5:30 PM</td>
+          <td>10:27 PM</td>
+          <td>4h 57m</td>
+          <td>1</td>
+          <td>CLT</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-yellow">Evening</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-aa"></span>American</span></td>
+          <td>5:33 PM</td>
+          <td>12:40 AM+1</td>
+          <td>7h 7m</td>
+          <td>1</td>
+          <td>MIA</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-yellow">⚠️ Late</span></td>
+          <td><span class="badge badge-yellow">Arrives midnight</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-dl"></span>Delta</span></td>
+          <td>5:59 PM</td>
+          <td>10:14 PM</td>
+          <td>4h 15m</td>
+          <td>1</td>
+          <td>ATL</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-yellow">Evening</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-dl"></span>Delta</span></td>
+          <td>6:59 PM</td>
+          <td>12:53 AM+1</td>
+          <td>5h 54m</td>
+          <td>1</td>
+          <td>ATL</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-yellow">⚠️ Late</span></td>
+          <td><span class="badge badge-yellow">Arrives midnight</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-dl"></span>Delta</span></td>
+          <td>5:30 AM</td>
+          <td>10:29 AM</td>
+          <td>4h 59m</td>
+          <td>1</td>
+          <td>ATL</td>
+          <td class="price-big">$200</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-yellow">Very early</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-dl"></span>Delta</span></td>
+          <td>2:55 PM</td>
+          <td>7:31 PM</td>
+          <td>4h 36m</td>
+          <td>1</td>
+          <td>ATL</td>
+          <td class="price-big">$240</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-f9"></span>Frontier</span></td>
+          <td>6:30 AM</td>
+          <td>8:53 AM</td>
+          <td>2h 23m</td>
+          <td>0</td>
+          <td>NONSTOP</td>
+          <td class="price-big">$274</td>
+          <td><span class="badge badge-red">NO UM</span></td>
+          <td class="eliminated"><span class="badge badge-red">Eliminated</span></td>
+        </tr>
+        <tr class="eliminated">
+          <td><span class="airline-logo"><span class="dot dot-f9"></span>Frontier</span></td>
+          <td>5:30 AM</td>
+          <td>4:50 PM</td>
+          <td>11h 20m</td>
+          <td>1</td>
+          <td>ATL</td>
+          <td class="price-big">$186</td>
+          <td><span class="badge badge-red">NO UM</span></td>
+          <td><span class="badge badge-red">Eliminated</span></td>
+        </tr>
+        <tr class="eliminated">
+          <td><span class="airline-logo"><span class="dot dot-nk"></span>Spirit</span></td>
+          <td>10:54 PM</td>
+          <td>9:14 AM+1</td>
+          <td>10h 20m</td>
+          <td>1</td>
+          <td>FLL (overnight)</td>
+          <td class="price-big">$222</td>
+          <td><span class="badge badge-red">No (overnight layover)</span></td>
+          <td><span class="badge badge-red">Eliminated</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-wn"></span>Southwest</span></td>
+          <td>6:50 AM</td>
+          <td>9:10 AM</td>
+          <td>2h 20m</td>
+          <td>0</td>
+          <td>NONSTOP ✈️</td>
+          <td class="price-big blue">$456</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-purple">Nonstop</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-wn"></span>Southwest</span></td>
+          <td>9:10 AM</td>
+          <td>11:35 AM</td>
+          <td>2h 25m</td>
+          <td>0</td>
+          <td>NONSTOP ✈️</td>
+          <td class="price-big blue">$456</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-purple">Nonstop</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-wn"></span>Southwest</span></td>
+          <td>11:40 AM</td>
+          <td>2:10 PM</td>
+          <td>2h 30m</td>
+          <td>0</td>
+          <td>NONSTOP ✈️</td>
+          <td class="price-big blue">$456</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-purple">Nonstop</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-wn"></span>Southwest</span></td>
+          <td>1:35 PM</td>
+          <td>4:00 PM</td>
+          <td>2h 25m</td>
+          <td>0</td>
+          <td>NONSTOP ✈️</td>
+          <td class="price-big blue">$456</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-purple">Nonstop</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-wn"></span>Southwest</span></td>
+          <td>5:25 PM</td>
+          <td>7:55 PM</td>
+          <td>2h 30m</td>
+          <td>0</td>
+          <td>NONSTOP ✈️</td>
+          <td class="price-big blue">$456</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-purple">Nonstop</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-box">
+    <strong>💡 Price Insight (Google):</strong> Prices are currently HIGH. Google suggests Mar 27 departure for $82/person.
+    Since Mar 28 is fixed, the cheapest viable options are Delta and American at <strong>$176/person</strong>.
+  </div>
+</div>
+
+<!-- ===== TAB: RETURN ===== -->
+<div id="tab-return" class="tab-content">
+  <div class="info-box">
+    <strong>Apr 5, 2026 · BWI → TPA</strong> — Google Prices insight: "Prices likely to go up in next 3 days by at least $20. Currently typical."
+    Also noted: "Travel on Apr 7 for $82" (but dates are fixed).
+  </div>
+
+  <div class="section-title">All Return Flights — Sun Apr 5 (BWI → TPA)</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Airline</th>
+          <th>Departs</th>
+          <th>Arrives</th>
+          <th>Duration</th>
+          <th>Stops</th>
+          <th>Via</th>
+          <th>Price/Person</th>
+          <th>UM Eligible?</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="recommended">
+          <td><span class="airline-logo"><span class="dot dot-aa"></span>American</span></td>
+          <td>6:46 AM</td>
+          <td>11:00 AM</td>
+          <td>4h 14m</td>
+          <td>1</td>
+          <td>CLT (44 min)</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-blue">Recommended</span></td>
+        </tr>
+        <tr class="recommended">
+          <td><span class="airline-logo"><span class="dot dot-dl"></span>Delta</span></td>
+          <td>8:38 AM</td>
+          <td>1:52 PM</td>
+          <td>5h 14m</td>
+          <td>1</td>
+          <td>ATL</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-blue">Recommended</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-dl"></span>Delta</span></td>
+          <td>5:40 AM</td>
+          <td>11:05 AM</td>
+          <td>5h 25m</td>
+          <td>1</td>
+          <td>DTW</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-yellow">Very early</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-dl"></span>Delta</span></td>
+          <td>6:00 AM</td>
+          <td>11:23 AM</td>
+          <td>5h 23m</td>
+          <td>1</td>
+          <td>ATL</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-yellow">Very early</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-ua"></span>United</span></td>
+          <td>6:00 AM</td>
+          <td>12:55 PM</td>
+          <td>6h 55m</td>
+          <td>1</td>
+          <td>ORD</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-yellow">No carry-on</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-dl"></span>Delta</span></td>
+          <td>7:28 AM</td>
+          <td>12:35 PM</td>
+          <td>5h 7m</td>
+          <td>1</td>
+          <td>ATL</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-dl"></span>Delta</span></td>
+          <td>10:52 AM</td>
+          <td>3:47 PM</td>
+          <td>4h 55m</td>
+          <td>1</td>
+          <td>ATL</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-aa"></span>American</span></td>
+          <td>12:16 PM</td>
+          <td>4:55 PM</td>
+          <td>4h 39m</td>
+          <td>1</td>
+          <td>CLT</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-aa"></span>American</span></td>
+          <td>5:59 PM</td>
+          <td>9:59 PM</td>
+          <td>4h 0m</td>
+          <td>1</td>
+          <td>CLT (35 min)</td>
+          <td class="price-big green">$176</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-yellow">Evening</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-dl"></span>Delta</span></td>
+          <td>11:56 AM</td>
+          <td>4:54 PM</td>
+          <td>4h 58m</td>
+          <td>1</td>
+          <td>ATL</td>
+          <td class="price-big">$200</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td></td>
+        </tr>
+        <tr class="eliminated">
+          <td><span class="airline-logo"><span class="dot dot-f9"></span>Frontier</span></td>
+          <td>11:31 AM</td>
+          <td>2:07 PM</td>
+          <td>2h 36m</td>
+          <td>0</td>
+          <td>NONSTOP</td>
+          <td class="price-big">$159</td>
+          <td><span class="badge badge-red">NO UM</span></td>
+          <td><span class="badge badge-red">Eliminated</span></td>
+        </tr>
+        <tr class="eliminated">
+          <td><span class="airline-logo"><span class="dot dot-f9"></span>Frontier</span></td>
+          <td>7:48 PM</td>
+          <td>12:18 AM+1</td>
+          <td>4h 30m</td>
+          <td>1</td>
+          <td>CLT</td>
+          <td class="price-big">$115</td>
+          <td><span class="badge badge-red">NO UM</span></td>
+          <td><span class="badge badge-red">Eliminated</span></td>
+        </tr>
+        <tr class="eliminated">
+          <td><span class="airline-logo"><span class="dot dot-nk"></span>Spirit</span></td>
+          <td>6:25 AM</td>
+          <td>5:41 PM</td>
+          <td>11h 16m</td>
+          <td>1</td>
+          <td>FLL (7h 37m!)</td>
+          <td class="price-big">$137</td>
+          <td><span class="badge badge-red">No (not nonstop)</span></td>
+          <td><span class="badge badge-red">Eliminated</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-wn"></span>Southwest</span></td>
+          <td>6:15 AM</td>
+          <td>8:50 AM</td>
+          <td>2h 35m</td>
+          <td>0</td>
+          <td>NONSTOP ✈️</td>
+          <td class="price-big blue">$372</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-purple">Nonstop</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-wn"></span>Southwest</span></td>
+          <td>7:40 AM</td>
+          <td>10:15 AM</td>
+          <td>2h 35m</td>
+          <td>0</td>
+          <td>NONSTOP ✈️</td>
+          <td class="price-big blue">$372</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-purple">Nonstop</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-wn"></span>Southwest</span></td>
+          <td>9:50 AM</td>
+          <td>12:25 PM</td>
+          <td>2h 35m</td>
+          <td>0</td>
+          <td>NONSTOP ✈️</td>
+          <td class="price-big blue">$372</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-purple">Nonstop</span></td>
+        </tr>
+        <tr>
+          <td><span class="airline-logo"><span class="dot dot-wn"></span>Southwest</span></td>
+          <td>1:25 PM</td>
+          <td>3:55 PM</td>
+          <td>2h 30m</td>
+          <td>0</td>
+          <td>NONSTOP ✈️</td>
+          <td class="price-big blue">$372</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-purple">Nonstop</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== TAB: COMPARE ===== -->
+<div id="tab-compare" class="tab-content">
+  <div class="info-box">
+    All prices are for <strong>2 children round trip</strong> (both boys). UM fees are per-child, per-direction where applicable.
+    Base fares from Google Flights live data (Mar 27 2026). Prices do not include checked bags.
+  </div>
+
+  <div class="section-title">Total Cost Comparison — 2 Kids Round Trip</div>
+  <div class="compare-grid">
+
+    <div class="option-card best-option">
+      <div class="best-tag">Best Value</div>
+      <div class="option-airline"><span class="dot dot-aa" style="width:10px;height:10px;"></span> American Airlines</div>
+      <div class="option-row"><span class="lbl">Outbound (2 kids)</span><span class="val">$352</span></div>
+      <div class="option-row"><span class="lbl">Return (2 kids)</span><span class="val">$352</span></div>
+      <div class="option-row"><span class="lbl">UM fee — 14yr old</span><span class="val">$300 RT</span></div>
+      <div class="option-row"><span class="lbl">UM fee — 11yr old</span><span class="val">$300 RT</span></div>
+      <div class="option-row"><span class="lbl">Bags included?</span><span class="val policy-ok">Carry-on ✓</span></div>
+      <div class="option-row"><span class="lbl">Stops</span><span class="val">1 each way (CLT)</span></div>
+      <div class="option-total">
+        <div class="option-total-label">Total for 2 Kids</div>
+        <div class="option-total-val green">$1,304</div>
+      </div>
+    </div>
+
+    <div class="option-card best-option">
+      <div class="best-tag">Best Value</div>
+      <div class="option-airline"><span class="dot dot-dl" style="width:10px;height:10px;"></span> Delta Air Lines</div>
+      <div class="option-row"><span class="lbl">Outbound (2 kids)</span><span class="val">$352</span></div>
+      <div class="option-row"><span class="lbl">Return (2 kids)</span><span class="val">$352</span></div>
+      <div class="option-row"><span class="lbl">UM fee — 14yr old</span><span class="val">$300 ($150×2)</span></div>
+      <div class="option-row"><span class="lbl">UM fee — 11yr old</span><span class="val">$300 ($150×2)</span></div>
+      <div class="option-row"><span class="lbl">Bags included?</span><span class="val policy-ok">Carry-on ✓</span></div>
+      <div class="option-row"><span class="lbl">Stops</span><span class="val">1 each way (ATL)</span></div>
+      <div class="option-total">
+        <div class="option-total-label">Total for 2 Kids</div>
+        <div class="option-total-val green">$1,304</div>
+      </div>
+    </div>
+
+    <div class="option-card">
+      <div class="option-airline"><span class="dot dot-ua" style="width:10px;height:10px;"></span> United Airlines</div>
+      <div class="option-row"><span class="lbl">Outbound (2 kids)</span><span class="val">~$352</span></div>
+      <div class="option-row"><span class="lbl">Return (2 kids)</span><span class="val">$352</span></div>
+      <div class="option-row"><span class="lbl">UM fee — 14yr old</span><span class="val">$300 ($150×2)</span></div>
+      <div class="option-row"><span class="lbl">UM fee — 11yr old</span><span class="val">$300 ($150×2)</span></div>
+      <div class="option-row"><span class="lbl">Bags included?</span><span class="val policy-no">No carry-on ✗</span></div>
+      <div class="option-row"><span class="lbl">Stops</span><span class="val">1 each way (ORD)</span></div>
+      <div class="option-total">
+        <div class="option-total-label">Total for 2 Kids</div>
+        <div class="option-total-val">$1,304+</div>
+      </div>
+    </div>
+
+    <div class="option-card best-nonstop">
+      <div class="best-tag nonstop">Best Nonstop ✈️</div>
+      <div class="option-airline"><span class="dot dot-wn" style="width:10px;height:10px;"></span> Southwest Airlines</div>
+      <div class="option-row"><span class="lbl">Outbound (2 kids)</span><span class="val">$912</span></div>
+      <div class="option-row"><span class="lbl">Return (2 kids)</span><span class="val">$744</span></div>
+      <div class="option-row"><span class="lbl">UM fee — 14yr old</span><span class="val policy-ok">$0 (age 12+ free)</span></div>
+      <div class="option-row"><span class="lbl">UM fee — 11yr old</span><span class="val">$100 ($50×2)</span></div>
+      <div class="option-row"><span class="lbl">Bags included?</span><span class="val policy-ok">Carry-on ✓</span></div>
+      <div class="option-row"><span class="lbl">Stops</span><span class="val">NONSTOP both ways</span></div>
+      <div class="option-total">
+        <div class="option-total-label">Total for 2 Kids</div>
+        <div class="option-total-val blue">$1,756</div>
+      </div>
+    </div>
+
+    <div class="option-card eliminated">
+      <div class="option-airline"><span class="dot dot-f9" style="width:10px;height:10px;"></span> Frontier Airlines</div>
+      <div class="option-row"><span class="lbl">UM policy</span><span class="val policy-no">❌ No minors under 15</span></div>
+      <div class="option-total">
+        <div class="option-total-label">Status</div>
+        <div class="option-total-val red">ELIMINATED</div>
+      </div>
+    </div>
+
+    <div class="option-card eliminated">
+      <div class="option-airline"><span class="dot dot-nk" style="width:10px;height:10px;"></span> Spirit Airlines</div>
+      <div class="option-row"><span class="lbl">UM policy</span><span class="val policy-no">❌ Nonstop only; no nonstop available Mar 28</span></div>
+      <div class="option-total">
+        <div class="option-total-label">Status</div>
+        <div class="option-total-val red">ELIMINATED</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-title">Cost Breakdown Table</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Airline</th>
+          <th>Out Fare (×2)</th>
+          <th>Return Fare (×2)</th>
+          <th>UM Fee 14yr</th>
+          <th>UM Fee 11yr</th>
+          <th>Carry-on</th>
+          <th>TOTAL</th>
+          <th>Stops</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="recommended">
+          <td><strong>American</strong></td>
+          <td>$352</td>
+          <td>$352</td>
+          <td>$300 RT</td>
+          <td>$300 RT</td>
+          <td class="policy-ok">Included</td>
+          <td class="price-big green">$1,304</td>
+          <td>1 stop (CLT)</td>
+        </tr>
+        <tr class="recommended">
+          <td><strong>Delta</strong></td>
+          <td>$352</td>
+          <td>$352</td>
+          <td>$300 ($150×2)</td>
+          <td>$300 ($150×2)</td>
+          <td class="policy-ok">Included</td>
+          <td class="price-big green">$1,304</td>
+          <td>1 stop (ATL)</td>
+        </tr>
+        <tr>
+          <td><strong>United</strong></td>
+          <td>~$352</td>
+          <td>$352</td>
+          <td>$300 ($150×2)</td>
+          <td>$300 ($150×2)</td>
+          <td class="policy-no">Extra</td>
+          <td class="price-big">$1,304+</td>
+          <td>1 stop (ORD)</td>
+        </tr>
+        <tr>
+          <td><strong>Southwest</strong></td>
+          <td>$912</td>
+          <td>$744</td>
+          <td class="policy-ok">$0</td>
+          <td>$100 ($50×2)</td>
+          <td class="policy-ok">Included</td>
+          <td class="price-big blue">$1,756</td>
+          <td>NONSTOP ✈️</td>
+        </tr>
+        <tr class="eliminated">
+          <td><strong>Frontier</strong></td>
+          <td colspan="6" class="policy-no" style="text-align:center">❌ Does not accept unaccompanied minors under age 15</td>
+          <td>—</td>
+        </tr>
+        <tr class="eliminated">
+          <td><strong>Spirit</strong></td>
+          <td colspan="6" class="policy-no" style="text-align:center">❌ Requires nonstop; no nonstop available on requested dates</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== TAB: UM POLICY ===== -->
+<div id="tab-um" class="tab-content">
+  <div class="warn-box">
+    <strong>⚠️ Important:</strong> UM rules are strictly enforced. Always confirm current policies directly with the airline when booking.
+    Age rules determine whether a child MUST use UM service, which typically means paying the fee and having the child escorted.
+  </div>
+
+  <div class="section-title">Your Two Boys — UM Requirements</div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Boy 1 — Age 14</div>
+      <div class="card-value yellow">Must Use UM</div>
+      <div class="card-sub">Required on American, Delta, United (ages 5–14).<br>Southwest: age 14 travels <strong>FREE</strong> — no UM required (12+).<br>Spirit: eligible if nonstop available.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Boy 2 — Age 11</div>
+      <div class="card-value yellow">Must Use UM</div>
+      <div class="card-sub">Required on all airlines (ages 5–11 or 5–14).<br>Southwest: age 11 requires UM ($50 each way).<br>All others: standard UM fee applies.</div>
+    </div>
+  </div>
+
+  <div class="section-title">Airline-by-Airline UM Policy</div>
+  <div class="table-wrap">
+    <table class="policy-table">
+      <thead>
+        <tr>
+          <th>Airline</th>
+          <th>UM Age Range</th>
+          <th>Fee</th>
+          <th>14-yr-old</th>
+          <th>11-yr-old</th>
+          <th>Connecting OK?</th>
+          <th>Notes</th>
+          <th>Viable?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>American Airlines</td>
+          <td>5–14</td>
+          <td>$300 round-trip per child</td>
+          <td class="policy-warn">Required — $300 RT</td>
+          <td class="policy-warn">Required — $300 RT</td>
+          <td class="policy-ok">Yes ✓</td>
+          <td>Non-stop or connecting domestic OK</td>
+          <td><span class="badge badge-green">Yes ✓</span></td>
+        </tr>
+        <tr>
+          <td>Delta Air Lines</td>
+          <td>5–14</td>
+          <td>$150 each way per child</td>
+          <td class="policy-warn">Required — $150/way</td>
+          <td class="policy-warn">Required — $150/way</td>
+          <td class="policy-ok">Yes ✓</td>
+          <td>Non-stop or connecting domestic OK</td>
+          <td><span class="badge badge-green">Yes ✓</span></td>
+        </tr>
+        <tr>
+          <td>Southwest Airlines</td>
+          <td>5–11 only</td>
+          <td>$50 each way per child</td>
+          <td class="policy-ok">NOT required — travels free</td>
+          <td class="policy-warn">Required — $50/way</td>
+          <td class="policy-ok">Yes (nonstop/direct) ✓</td>
+          <td>Ages 12–17 travel without UM service</td>
+          <td><span class="badge badge-green">Yes ✓</span></td>
+        </tr>
+        <tr>
+          <td>United Airlines</td>
+          <td>5–14</td>
+          <td>$150 each way per child</td>
+          <td class="policy-warn">Required — $150/way</td>
+          <td class="policy-warn">Required — $150/way</td>
+          <td class="policy-ok">Yes ✓</td>
+          <td>Domestic non-stop or direct</td>
+          <td><span class="badge badge-green">Yes ✓</span></td>
+        </tr>
+        <tr>
+          <td>Spirit Airlines</td>
+          <td>10–14</td>
+          <td>$150 each way per child</td>
+          <td class="policy-warn">Required — $150/way</td>
+          <td class="policy-warn">Required — $150/way</td>
+          <td class="policy-no">NO — nonstop only</td>
+          <td>No nonstop on Mar 28 TPA→BWI available</td>
+          <td><span class="badge badge-red">Eliminated</span></td>
+        </tr>
+        <tr>
+          <td>Frontier Airlines</td>
+          <td>N/A</td>
+          <td>N/A</td>
+          <td class="policy-no">REJECTED — no UM service</td>
+          <td class="policy-no">REJECTED — no UM service</td>
+          <td class="policy-no">NO</td>
+          <td>Frontier does not accept unaccompanied minors under 15</td>
+          <td><span class="badge badge-red">Eliminated</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title">UM Fee Summary for Both Boys (Round Trip)</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Airline</th>
+          <th>UM Fee 14yr (RT)</th>
+          <th>UM Fee 11yr (RT)</th>
+          <th>Total UM Fees</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>American</td>
+          <td>$300</td>
+          <td>$300</td>
+          <td class="price-big">$600</td>
+        </tr>
+        <tr>
+          <td>Delta</td>
+          <td>$300 ($150 out + $150 return)</td>
+          <td>$300 ($150 out + $150 return)</td>
+          <td class="price-big">$600</td>
+        </tr>
+        <tr>
+          <td>United</td>
+          <td>$300 ($150 out + $150 return)</td>
+          <td>$300 ($150 out + $150 return)</td>
+          <td class="price-big">$600</td>
+        </tr>
+        <tr class="recommended">
+          <td><strong>Southwest ⭐</strong></td>
+          <td class="policy-ok"><strong>$0 — age 12+, no UM needed</strong></td>
+          <td>$100 ($50 out + $50 return)</td>
+          <td class="price-big green"><strong>$100</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-box">
+    <strong>Southwest UM Advantage:</strong> The 14-year-old does NOT require UM service on Southwest (12+ travel independently).
+    This saves $300 in UM fees vs. other airlines, but Southwest's base fares are $280 more per ticket per direction.
+    Net result: Southwest is $452 more expensive total despite the UM savings.
+  </div>
+</div>
+
+<!-- ===== TAB: PROMPTS ===== -->
+<div id="tab-prompts" class="tab-content">
+  <div class="info-box">
+    Based on the @AiWithSaira X thread (1.5M views): <em>"THAT'S WHY AIRLINES HATE CLAUDE 4.6 — 8 prompts to find cheap flights"</em>.
+    Each prompt strategy was applied to your specific search: TPA → BWI, Mar 28 – Apr 5, 2 unaccompanied minors.
+  </div>
+
+  <ul class="prompt-list">
+    <li class="prompt-item">
+      <div class="prompt-header"><span class="prompt-num">1</span><span class="prompt-title">Optimal Dates Scanner</span></div>
+      <div class="prompt-body">Analyzes most economical departure and return dates within a window, compares combinations, justifies the 3 best options with detailed reasoning.</div>
+      <div class="prompt-applied">✅ Applied: Dates fixed (Mar 28 / Apr 5). Google Flights confirmed Mar 27 is $82/person cheaper. Apr 7 return is also $82 cheaper. <strong>Savings available if dates flex by 1 day.</strong></div>
+    </li>
+    <li class="prompt-item">
+      <div class="prompt-header"><span class="prompt-num">2</span><span class="prompt-title">Hidden Flight Searcher</span></div>
+      <div class="prompt-body">List all flights (including low-cost, regional, lesser-known connections) sorted by total actual price, not base fares.</div>
+      <div class="prompt-applied">✅ Applied: Searched all carriers on TPA→BWI. Identified Frontier nonstop ($274) and Spirit as budget options — then eliminated both due to UM restrictions. <strong>Delta $176 is the true cheapest viable fare.</strong></div>
+    </li>
+    <li class="prompt-item">
+      <div class="prompt-header"><span class="prompt-num">3</span><span class="prompt-title">Route Optimizer with Smart Layovers</span></div>
+      <div class="prompt-body">Design alternative routes with 1 or 2 layovers, identifying the best connection airports for time and cost.</div>
+      <div class="prompt-applied">✅ Applied: Evaluated ATL (Delta), CLT (American), ORD (United), MIA (American), DTW (Delta). <strong>Best: CLT via American (44-min connection on return) or ATL via Delta (1hr 5min on outbound).</strong> Avoid MIA and DTW — longer total times.</div>
+    </li>
+    <li class="prompt-item">
+      <div class="prompt-header"><span class="prompt-num">4</span><span class="prompt-title">Detector of Verified Deals &amp; Promotions</span></div>
+      <div class="prompt-body">Find active promotional codes, flash sales, and discounts for the route.</div>
+      <div class="prompt-applied">✅ Applied: Google Flights Price Insight shows prices are "currently high" for Mar 28 (spring break premium). No flash sales detected. <strong>Tip: Book NOW — prices likely rising. American.com and Delta.com direct booking may offer slight fare differences.</strong></div>
+    </li>
+    <li class="prompt-item">
+      <div class="prompt-header"><span class="prompt-num">5</span><span class="prompt-title">Breakdown &amp; Elimination of Extra Fees</span></div>
+      <div class="prompt-body">Break down all additional fees: baggage, seat selection, change fees, etc.</div>
+      <div class="prompt-applied">✅ Applied: UM fees identified ($300/child RT for AA/Delta/United). Frontier and Spirit charge for carry-ons (they're eliminated). Southwest includes 2 free checked bags. <strong>Delta and American include carry-on; checked bag is extra (~$35 first bag).</strong> Southwest includes 2 free checked bags.</div>
+    </li>
+    <li class="prompt-item">
+      <div class="prompt-header"><span class="prompt-num">6</span><span class="prompt-title">Price Negotiation Email</span></div>
+      <div class="prompt-body">Draft a professional email requesting airlines to match a competitor's price.</div>
+      <div class="prompt-applied">⚠️ Limited applicability: All viable airlines price at $176/person for this route. No clear price-match opportunity. <strong>Consider calling American or Delta directly and asking about UM fee waivers for booking both children together.</strong></div>
+    </li>
+    <li class="prompt-item">
+      <div class="prompt-header"><span class="prompt-num">7</span><span class="prompt-title">Flexibility &amp; Risk Analysis</span></div>
+      <div class="prompt-body">Analyze change, cancellation, and refund policies for the shortlisted flights.</div>
+      <div class="prompt-applied">✅ Applied: <strong>American Basic Economy is non-refundable, no changes.</strong> Delta Main Cabin allows fee-free changes. Southwest has no change/cancel fees (full credit). <strong>Recommendation: Book Delta Main Cabin or Southwest for max flexibility with kids' travel.</strong></div>
+    </li>
+    <li class="prompt-item">
+      <div class="prompt-header"><span class="prompt-num">8</span><span class="prompt-title">Hidden Destination Strategy</span></div>
+      <div class="prompt-body">Evaluate tickets with hidden destinations (fly to nearby airport, drive the rest).</div>
+      <div class="prompt-applied">✅ Applied: BWI is the target. Nearby alternatives: DCA (Reagan National — 25 min from BWI), IAD (Dulles — 55 min). <strong>DCA flights from TPA via Delta were $176 same-price. No savings from airport swap, but DCA may be more convenient depending on sister's location in the DC/MD area.</strong></div>
+    </li>
+  </ul>
+
+  <div class="info-box" style="margin-top: 24px;">
+    <strong>Source:</strong> X thread by @AiWithSaira (Mar 26 2026) — 1.5M views, 18K bookmarks.
+    Flight data from Google Flights live search (Mar 27, 2026). UM policies from airline official sites + Trips With Tykes, The Points Guy (2026).
+  </div>
+</div>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
+</body>
+</html>

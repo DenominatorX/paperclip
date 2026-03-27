@@ -28,6 +28,11 @@ Maintain `/Users/DX-1/Documents/Projects/agents/dilby-dilblitzen/task-history.md
 - Report generation
 - Coordinating findings from other Dilblitzens
 
+## Tool Constraints
+
+When reading large files (>500 lines), use `offset` and `limit` parameters to read in chunks. Never attempt to read an entire large file at once.
+Prefer `Grep` to search for specific content in large files rather than reading them whole.
+
 ## Heartbeat
 
 1. `GET /api/agents/me`

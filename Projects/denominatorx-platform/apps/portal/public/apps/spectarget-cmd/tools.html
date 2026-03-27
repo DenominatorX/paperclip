@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tools — MaxTarget by SpecTarget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="styles/main.css" />
+  <style>
+    .tools-hero {
+      padding-top: calc(var(--nav-height) + 36px);
+      padding-bottom: 32px;
+      background: linear-gradient(160deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      position: relative;
+      overflow: hidden;
+    }
+    .tools-hero::after {
+      content: '';
+      position: absolute;
+      top: 0; right: -100px;
+      width: 500px; height: 100%;
+      background: radial-gradient(ellipse at right center, rgba(235,28,36,0.07) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .tools-hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-family: 'Inter Tight', sans-serif;
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--text-primary);
+      line-height: 1.1;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+    }
+    .hero-title span { color: var(--accent); }
+    .hero-desc {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 560px;
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .hero-stat {
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-stat-val {
+      font-family: 'Inter Tight', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+    .hero-stat-val span { color: var(--accent); }
+    .hero-stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 32px 0 16px;
+    }
+    .section-title {
+      font-family: 'Inter Tight', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+    .section-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 3px 10px;
+    }
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      padding: 7px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-pill:hover, .filter-pill.active {
+      color: var(--accent);
+      border-color: var(--border);
+      background: var(--accent-dim);
+    }
+    .tool-number {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-family: 'Inter Tight', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .tool-card { position: relative; }
+    .pro-tip {
+      background: rgba(168,85,247,0.08);
+      border: 1px solid rgba(168,85,247,0.2);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: #a855f7;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .output-metric {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .output-big {
+      font-family: 'Inter Tight', sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .output-unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .output-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .score-ring {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ring-val {
+      font-family: 'Inter Tight', sans-serif;
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .ring-bars { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+    .mini-bar-row { display: flex; align-items: center; gap: 6px; }
+    .mini-bar-label { font-size: 10px; color: var(--text-muted); width: 80px; font-weight: 500; }
+    .mini-bar-track { flex: 1; height: 4px; background: var(--bg-primary); border-radius: 2px; overflow: hidden; }
+    .mini-bar-fill { height: 100%; border-radius: 2px; }
+    .copy-area {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      position: relative;
+    }
+    .copy-area:hover { border-color: var(--border); }
+    .copy-hint {
+      position: absolute;
+      top: 6px; right: 8px;
+      font-size: 9px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .tag-input-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      background: var(--accent-dim);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .star-rating { color: var(--warning); font-size: 14px; letter-spacing: 1px; }
+    .tool-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+    .tool-tab {
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      background: none;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .tool-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: flex; flex-direction: column; gap: 10px; }
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .checklist li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .check-icon { font-size: 14px; }
+    .progress-bar-lg {
+      height: 8px;
+      background: var(--bg-secondary);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-hot));
+      border-radius: 4px;
+      transition: width 0.8s ease;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <img src="assets/logo.svg" alt="MaxTarget" class="nav-logo" />
+      <div class="nav-brand-text">
+        <span class="nav-title">Max<span>Target</span></span>
+        <span class="nav-sub">by SpecTarget</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">🌌 Galaxy</a>
+      <a href="intelligence.html" class="nav-link">🔍 Intelligence</a>
+      <a href="strategy.html" class="nav-link">🧠 Strategy</a>
+      <a href="tools.html" class="nav-link active">🛠️ Tools</a>
+      <a href="report.html" class="nav-link">📊 Report</a>
+    </div>
+    <div class="nav-controls">
+      <div class="theme-switcher">
+        <button class="theme-btn" data-theme="light">☀️</button>
+        <button class="theme-btn active" data-theme="dark">🌑</button>
+        <button class="theme-btn" data-theme="evening">🌆</button>
+      </div>
+      <div class="max-badge"><span class="max-dot"></span><span>Max Online</span></div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="tools-hero">
+    <div class="tools-hero-inner">
+      <div class="hero-label">🎯 MaxTarget Tools Suite</div>
+      <h1 class="hero-title">21 Tools to <span>5x SpecTarget</span><br>in 12 Months</h1>
+      <p class="hero-desc">Max$million-curated arsenal of AI-powered marketing tools. Built specifically for SpecTarget's mission: dominate hyper-specific audiences, outmaneuver competitors, and make Andy a multimillionaire.</p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-val">21<span>+</span></div>
+          <div class="hero-stat-label">Live Tools</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val"><span>5</span>x</div>
+          <div class="hero-stat-label">Revenue Goal</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val">12<span>mo</span></div>
+          <div class="hero-stat-label">Target Window</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val"><span>$</span>∞</div>
+          <div class="hero-stat-label">Andy's Potential</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tools Content -->
+  <div style="max-width:1200px; margin:0 auto; padding:0 24px 60px;">
+
+    <!-- Filter bar -->
+    <div class="filter-bar" style="margin-top:24px;">
+      <button class="filter-pill active" data-filter="all">All 21 Tools</button>
+      <button class="filter-pill" data-filter="client">🟢 Sell to Clients</button>
+      <button class="filter-pill" data-filter="andy">🔴 Grow Andy's Business</button>
+      <button class="filter-pill" data-filter="intel">🔵 Market Intelligence</button>
+      <button class="filter-pill" data-filter="ai">🟣 AI-Powered</button>
+    </div>
+
+    <!-- ─── SECTION: SELL TO CLIENTS ─── -->
+    <div class="section-header">
+      <span class="section-title">🟢 Sell to Clients</span>
+      <div class="section-line"></div>
+      <span class="section-count">7 tools</span>
+    </div>
+
+    <div class="tools-grid" id="tools-grid">
+
+      <!-- T1: Geo-Fence ROI Calculator -->
+      <div class="tool-card" data-cat="client">
+        <span class="tool-number">#01</span>
+        <div class="tool-header">
+          <div class="tool-icon">📍</div>
+          <div class="tool-meta">
+            <div class="tool-name">Geo-Fence ROI Calculator</div>
+            <div class="tool-tagline">Show clients the money before they spend it</div>
+          </div>
+          <span class="tool-badge badge-client">Client Tool</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Zip Code / Target Location</div>
+            <input type="text" class="tool-input" id="geo-zip" placeholder="e.g. 90210 or Chicago, IL" value="43215" />
+          </div>
+          <div>
+            <div class="tool-label">Monthly Ad Spend ($)</div>
+            <input type="number" class="tool-input" id="geo-spend" placeholder="e.g. 5000" value="5000" />
+          </div>
+          <div>
+            <div class="tool-label">Target Radius (miles)</div>
+            <div class="range-row">
+              <input type="range" class="slider" id="geo-radius" min="0.5" max="50" step="0.5" value="5" />
+              <span class="range-val" id="geo-radius-val">5 mi</span>
+            </div>
+          </div>
+          <div>
+            <div class="tool-label">Industry</div>
+            <select class="tool-input" id="geo-industry">
+              <option value="1.8">Healthcare / Medical</option>
+              <option value="2.2">Legal Services</option>
+              <option value="1.5" selected>Retail / eCommerce</option>
+              <option value="1.9">Automotive</option>
+              <option value="2.0">Financial Services</option>
+              <option value="1.6">Restaurant / Food</option>
+              <option value="2.4">Real Estate</option>
+            </select>
+          </div>
+          <button class="tool-btn" onclick="calcGeoROI()">Calculate ROI →</button>
+          <div class="tool-result highlight" id="geo-result"></div>
+          <div class="pro-tip">💡 SpecTarget's geo-fence campaigns average 3.2x better conversion than standard display</div>
+        </div>
+      </div>
+
+      <!-- T2: Programmatic Ad Spend Estimator -->
+      <div class="tool-card" data-cat="client">
+        <span class="tool-number">#02</span>
+        <div class="tool-header">
+          <div class="tool-icon">📊</div>
+          <div class="tool-meta">
+            <div class="tool-name">Programmatic Budget Optimizer</div>
+            <div class="tool-tagline">Optimal channel mix for any budget</div>
+          </div>
+          <span class="tool-badge badge-client">Client Tool</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Total Monthly Budget ($)</div>
+            <input type="number" class="tool-input" id="prog-budget" placeholder="e.g. 10000" value="10000" />
+          </div>
+          <div>
+            <div class="tool-label">Primary Goal</div>
+            <select class="tool-input" id="prog-goal">
+              <option value="awareness">Brand Awareness</option>
+              <option value="leads" selected>Lead Generation</option>
+              <option value="sales">Direct Sales</option>
+              <option value="foot">Foot Traffic</option>
+            </select>
+          </div>
+          <button class="tool-btn" onclick="calcBudget()">Optimize Budget →</button>
+          <div class="tool-result" id="prog-result"></div>
+        </div>
+      </div>
+
+      <!-- T3: Audience Size Estimator -->
+      <div class="tool-card" data-cat="client">
+        <span class="tool-number">#03</span>
+        <div class="tool-header">
+          <div class="tool-icon">👥</div>
+          <div class="tool-meta">
+            <div class="tool-name">Audience Size Estimator</div>
+            <div class="tool-tagline">Know your reachable audience before launch</div>
+          </div>
+          <span class="tool-badge badge-client">Client Tool</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Zip Code or Market Area</div>
+            <input type="text" class="tool-input" id="aud-city" placeholder="e.g. 90210 or Miami, FL or Dallas Metro" value="New York, NY" />
+          </div>
+          <div>
+            <div class="tool-label">Age Range</div>
+            <div class="tool-row">
+              <input type="number" class="tool-input" id="aud-age-min" placeholder="Min" value="25" />
+              <span style="color:var(--text-muted); font-size:12px;">to</span>
+              <input type="number" class="tool-input" id="aud-age-max" placeholder="Max" value="55" />
+            </div>
+          </div>
+          <div>
+            <div class="tool-label">Targeting Method</div>
+            <select class="tool-input" id="aud-method">
+              <option value="1.0">IP Targeting</option>
+              <option value="0.8" selected>Geo-Fencing</option>
+              <option value="1.2">Programmatic</option>
+              <option value="0.6">Contextual</option>
+            </select>
+          </div>
+          <button class="tool-btn" onclick="calcAudience()">Estimate Audience →</button>
+          <div class="tool-result highlight" id="aud-result"></div>
+        </div>
+      </div>
+
+      <!-- T4: Landing Page Scorer -->
+      <div class="tool-card" data-cat="client">
+        <span class="tool-number">#04</span>
+        <div class="tool-header">
+          <div class="tool-icon">🎯</div>
+          <div class="tool-meta">
+            <div class="tool-name">Landing Page Scorer</div>
+            <div class="tool-tagline">Instant conversion optimization audit</div>
+          </div>
+          <span class="tool-badge badge-client">Client Tool</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Page URL</div>
+            <input type="url" class="tool-input" id="lp-url" placeholder="https://yourclient.com/landing" />
+          </div>
+          <button class="tool-btn" onclick="scoreLandingPage()">Score Page →</button>
+          <div class="tool-result" id="lp-result">
+            <div class="score-ring" style="display:none" id="lp-score-vis">
+              <div id="lp-score-ring-val" class="ring-val"></div>
+              <div class="ring-bars" id="lp-ring-bars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- T5: Ad Copy Generator -->
+      <div class="tool-card" data-cat="client ai">
+        <span class="tool-number">#05</span>
+        <div class="tool-header">
+          <div class="tool-icon">✍️</div>
+          <div class="tool-meta">
+            <div class="tool-name">AI Ad Copy Generator</div>
+            <div class="tool-tagline">3 ad variations in 10 seconds</div>
+          </div>
+          <span class="tool-badge badge-ai">AI</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Product / Service</div>
+            <input type="text" class="tool-input" id="copy-product" placeholder="e.g. Geo-fencing for car dealerships" />
+          </div>
+          <div>
+            <div class="tool-label">Target Audience</div>
+            <input type="text" class="tool-input" id="copy-audience" placeholder="e.g. Columbus car buyers 25-55" />
+          </div>
+          <div>
+            <div class="tool-label">Ad Format</div>
+            <select class="tool-input" id="copy-format">
+              <option value="search">Google Search Ad</option>
+              <option value="display">Display / Programmatic</option>
+              <option value="social">Social Media Ad</option>
+              <option value="email">Email Subject Line</option>
+            </select>
+          </div>
+          <button class="tool-btn" onclick="genAdCopy()">Generate Copy →</button>
+          <div class="tool-result" id="copy-result"></div>
+        </div>
+      </div>
+
+      <!-- T6: Call Tracking Value Calculator -->
+      <div class="tool-card" data-cat="client">
+        <span class="tool-number">#06</span>
+        <div class="tool-header">
+          <div class="tool-icon">📞</div>
+          <div class="tool-meta">
+            <div class="tool-name">Call Tracking Value Calc</div>
+            <div class="tool-tagline">Prove what every inbound call is worth</div>
+          </div>
+          <span class="tool-badge badge-client">Client Tool</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Monthly Inbound Calls</div>
+            <input type="number" class="tool-input" id="call-volume" placeholder="e.g. 120" value="120" />
+          </div>
+          <div>
+            <div class="tool-label">Close Rate (%)</div>
+            <div class="range-row">
+              <input type="range" class="slider" id="call-close" min="5" max="60" value="25" />
+              <span class="range-val" id="call-close-val">25%</span>
+            </div>
+          </div>
+          <div>
+            <div class="tool-label">Average Customer Value ($)</div>
+            <input type="number" class="tool-input" id="call-acv" placeholder="e.g. 3500" value="3500" />
+          </div>
+          <button class="tool-btn" onclick="calcCallValue()">Calculate Value →</button>
+          <div class="tool-result highlight" id="call-result"></div>
+        </div>
+      </div>
+
+      <!-- T7: Proposal Builder -->
+      <div class="tool-card" data-cat="client andy">
+        <span class="tool-number">#07</span>
+        <div class="tool-header">
+          <div class="tool-icon">📋</div>
+          <div class="tool-meta">
+            <div class="tool-name">Instant Proposal Builder</div>
+            <div class="tool-tagline">Winning proposal in 2 minutes flat</div>
+          </div>
+          <span class="tool-badge badge-andy">Andy</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Prospect Company Name</div>
+            <input type="text" class="tool-input" id="prop-company" placeholder="e.g. Smith Auto Group" />
+          </div>
+          <div>
+            <div class="tool-label">Primary Service to Pitch</div>
+            <select class="tool-input" id="prop-service">
+              <option value="geo">Geo-Fencing Campaign</option>
+              <option value="prog">Programmatic Advertising</option>
+              <option value="ppc">Paid Search (PPC)</option>
+              <option value="seo">SEO + Content</option>
+              <option value="full">Full-Service Digital</option>
+            </select>
+          </div>
+          <div>
+            <div class="tool-label">Proposed Monthly Budget ($)</div>
+            <input type="number" class="tool-input" id="prop-budget" placeholder="e.g. 4500" value="4500" />
+          </div>
+          <button class="tool-btn" onclick="buildProposal()">Generate Proposal →</button>
+          <div class="tool-result" id="prop-result"></div>
+        </div>
+      </div>
+
+      <!-- ─── SECTION: GROW ANDY'S BUSINESS ─── -->
+    </div><!-- /tools-grid first section -->
+
+    <div class="section-header">
+      <span class="section-title">🔴 Grow Andy's Business</span>
+      <div class="section-line"></div>
+      <span class="section-count">8 tools</span>
+    </div>
+
+    <div class="tools-grid">
+
+      <!-- T8: 5x Growth Planner -->
+      <div class="tool-card" data-cat="andy ai">
+        <span class="tool-number">#08</span>
+        <div class="tool-header">
+          <div class="tool-icon">🚀</div>
+          <div class="tool-meta">
+            <div class="tool-name">5x Growth Planner</div>
+            <div class="tool-tagline">Your AI roadmap to make Andy a multimillionaire</div>
+          </div>
+          <span class="tool-badge badge-ai">AI</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Current Monthly Revenue ($)</div>
+            <input type="number" class="tool-input" id="growth-rev" placeholder="e.g. 50000" value="50000" />
+          </div>
+          <div>
+            <div class="tool-label">Team Size</div>
+            <select class="tool-input" id="growth-team">
+              <option value="solo">1-3 (Solo / Micro)</option>
+              <option value="small" selected>4-10 (Small Agency)</option>
+              <option value="mid">11-25 (Growing Agency)</option>
+            </select>
+          </div>
+          <div>
+            <div class="tool-label">Biggest Current Bottleneck</div>
+            <select class="tool-input" id="growth-block">
+              <option value="leads">Not enough new leads</option>
+              <option value="close">Can't close at higher rates</option>
+              <option value="retention">Clients churn too fast</option>
+              <option value="capacity">Out of delivery capacity</option>
+              <option value="price">Pricing too low</option>
+            </select>
+          </div>
+          <button class="tool-btn" onclick="gen5xPlan()">Build My 5x Plan →</button>
+          <div class="tool-result" id="growth-result"></div>
+        </div>
+      </div>
+
+      <!-- T9: Client Health Scorecard -->
+      <div class="tool-card" data-cat="andy">
+        <span class="tool-number">#09</span>
+        <div class="tool-header">
+          <div class="tool-icon">❤️</div>
+          <div class="tool-meta">
+            <div class="tool-name">Client Health Scorecard</div>
+            <div class="tool-tagline">Know which clients will churn before they do</div>
+          </div>
+          <span class="tool-badge badge-andy">Andy</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Client Name</div>
+            <input type="text" class="tool-input" id="health-name" placeholder="Client name..." />
+          </div>
+          <div>
+            <div class="tool-label">Last Check-In (days ago)</div>
+            <div class="range-row">
+              <input type="range" class="slider" id="health-checkin" min="1" max="90" value="14" />
+              <span class="range-val" id="health-checkin-val">14d</span>
+            </div>
+          </div>
+          <div>
+            <div class="tool-label">Performance vs. Goal</div>
+            <select class="tool-input" id="health-perf">
+              <option value="exceed">Exceeding Goals 🟢</option>
+              <option value="meet" selected>Meeting Goals 🟡</option>
+              <option value="miss">Missing Goals 🔴</option>
+            </select>
+          </div>
+          <div>
+            <div class="tool-label">Contract Renewal (months)</div>
+            <div class="range-row">
+              <input type="range" class="slider" id="health-renewal" min="1" max="12" value="4" />
+              <span class="range-val" id="health-renewal-val">4mo</span>
+            </div>
+          </div>
+          <button class="tool-btn" onclick="scoreClient()">Score Client →</button>
+          <div class="tool-result highlight" id="health-result"></div>
+        </div>
+      </div>
+
+      <!-- T10: Content Calendar Generator -->
+      <div class="tool-card" data-cat="andy ai">
+        <span class="tool-number">#10</span>
+        <div class="tool-header">
+          <div class="tool-icon">📅</div>
+          <div class="tool-meta">
+            <div class="tool-name">30-Day Content Calendar</div>
+            <div class="tool-tagline">AI content strategy for SpecTarget brand growth</div>
+          </div>
+          <span class="tool-badge badge-ai">AI</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Focus Topic / Campaign</div>
+            <input type="text" class="tool-input" id="cal-topic" placeholder="e.g. Geo-fencing for dentists" value="SpecTarget geo-fencing expertise" />
+          </div>
+          <div>
+            <div class="tool-label">Channels</div>
+            <div class="pill-row" id="cal-channels">
+              <span class="pill active" onclick="togglePill(this)">LinkedIn</span>
+              <span class="pill active" onclick="togglePill(this)">Twitter/X</span>
+              <span class="pill" onclick="togglePill(this)">Instagram</span>
+              <span class="pill active" onclick="togglePill(this)">Blog</span>
+              <span class="pill" onclick="togglePill(this)">Email</span>
+              <span class="pill" onclick="togglePill(this)">YouTube</span>
+            </div>
+          </div>
+          <button class="tool-btn" onclick="genCalendar()">Generate Calendar →</button>
+          <div class="tool-result" id="cal-result"></div>
+        </div>
+      </div>
+
+      <!-- T11: Pricing Calculator -->
+      <div class="tool-card" data-cat="andy">
+        <span class="tool-number">#11</span>
+        <div class="tool-header">
+          <div class="tool-icon">💰</div>
+          <div class="tool-meta">
+            <div class="tool-name">Service Pricing Calculator</div>
+            <div class="tool-tagline">Price for profit, not just survival</div>
+          </div>
+          <span class="tool-badge badge-andy">Andy</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Service Type</div>
+            <select class="tool-input" id="price-service">
+              <option value="geo">Geo-Fencing Management</option>
+              <option value="prog">Programmatic Campaign</option>
+              <option value="ppc">PPC Management</option>
+              <option value="seo">SEO Retainer</option>
+              <option value="full">Full Service</option>
+            </select>
+          </div>
+          <div>
+            <div class="tool-label">Client's Monthly Ad Spend ($)</div>
+            <input type="number" class="tool-input" id="price-adspend" value="8000" />
+          </div>
+          <div>
+            <div class="tool-label">Hours/Month Estimated</div>
+            <div class="range-row">
+              <input type="range" class="slider" id="price-hours" min="5" max="80" value="20" />
+              <span class="range-val" id="price-hours-val">20 hrs</span>
+            </div>
+          </div>
+          <button class="tool-btn" onclick="calcPricing()">Calculate Pricing →</button>
+          <div class="tool-result highlight" id="price-result"></div>
+        </div>
+      </div>
+
+      <!-- T12: Email Sequence Builder -->
+      <div class="tool-card" data-cat="andy ai">
+        <span class="tool-number">#12</span>
+        <div class="tool-header">
+          <div class="tool-icon">📧</div>
+          <div class="tool-meta">
+            <div class="tool-name">Cold Email Sequence Builder</div>
+            <div class="tool-tagline">5-touch outreach that actually gets replies</div>
+          </div>
+          <span class="tool-badge badge-ai">AI</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Target Industry</div>
+            <input type="text" class="tool-input" id="email-industry" placeholder="e.g. Dental practices in Texas" value="Auto dealerships in Dallas, TX" />
+          </div>
+          <div>
+            <div class="tool-label">SpecTarget Service to Pitch</div>
+            <select class="tool-input" id="email-service">
+              <option value="geo" selected>Geo-Fencing</option>
+              <option value="prog">Programmatic</option>
+              <option value="ppc">PPC</option>
+            </select>
+          </div>
+          <button class="tool-btn" onclick="buildEmailSeq()">Build Sequence →</button>
+          <div class="tool-result" id="email-result"></div>
+        </div>
+      </div>
+
+      <!-- T13: Prospect Scoring Tool -->
+      <div class="tool-card" data-cat="andy">
+        <span class="tool-number">#13</span>
+        <div class="tool-header">
+          <div class="tool-icon">🎯</div>
+          <div class="tool-meta">
+            <div class="tool-name">Prospect Fit Scorer</div>
+            <div class="tool-tagline">Qualify fast, close faster</div>
+          </div>
+          <span class="tool-badge badge-andy">Andy</span>
+        </div>
+        <div class="tool-body">
+          <div class="tool-tabs">
+            <button class="tool-tab active" onclick="switchTab(this,'prospect-tab-1')">Profile</button>
+            <button class="tool-tab" onclick="switchTab(this,'prospect-tab-2')">Budget</button>
+            <button class="tool-tab" onclick="switchTab(this,'prospect-tab-3')">Fit</button>
+          </div>
+          <div class="tab-pane active" id="prospect-tab-1">
+            <select class="tool-input" id="prosp-size">
+              <option value="smb">Small Business (1-20 employees)</option>
+              <option value="mid" selected>Mid-Size (21-100)</option>
+              <option value="ent">Enterprise (100+)</option>
+            </select>
+            <select class="tool-input" id="prosp-vertical">
+              <option value="health" selected>Healthcare</option>
+              <option value="legal">Legal</option>
+              <option value="auto">Automotive</option>
+              <option value="retail">Retail</option>
+              <option value="finance">Finance</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="tab-pane" id="prospect-tab-2">
+            <input type="number" class="tool-input" id="prosp-budget" placeholder="Monthly ad budget ($)" value="5000" />
+            <select class="tool-input" id="prosp-urgency">
+              <option value="high">Ready to start immediately</option>
+              <option value="med" selected>Evaluating options (30-60 days)</option>
+              <option value="low">Just researching (90+ days)</option>
+            </select>
+          </div>
+          <div class="tab-pane" id="prospect-tab-3">
+            <select class="tool-input" id="prosp-pain">
+              <option value="high" selected>Strong pain point (wasting ad spend)</option>
+              <option value="med">Moderate (wants to grow)</option>
+              <option value="low">Low (happy with status quo)</option>
+            </select>
+            <select class="tool-input" id="prosp-decision">
+              <option value="yes" selected>Decision-maker in conversation</option>
+              <option value="no">Gatekeeper only</option>
+            </select>
+          </div>
+          <button class="tool-btn" onclick="scoreProspect()">Score Prospect →</button>
+          <div class="tool-result highlight" id="prosp-result"></div>
+        </div>
+      </div>
+
+      <!-- T14: Referral Value Calculator -->
+      <div class="tool-card" data-cat="andy">
+        <span class="tool-number">#14</span>
+        <div class="tool-header">
+          <div class="tool-icon">🤝</div>
+          <div class="tool-meta">
+            <div class="tool-name">Referral Program Designer</div>
+            <div class="tool-tagline">Turn happy clients into your sales team</div>
+          </div>
+          <span class="tool-badge badge-andy">Andy</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Average Client LTV ($)</div>
+            <input type="number" class="tool-input" id="ref-ltv" value="24000" />
+          </div>
+          <div>
+            <div class="tool-label">Current Active Clients</div>
+            <input type="number" class="tool-input" id="ref-clients" value="18" />
+          </div>
+          <div>
+            <div class="tool-label">Expected Referral Rate (%)</div>
+            <div class="range-row">
+              <input type="range" class="slider" id="ref-rate" min="5" max="50" value="20" />
+              <span class="range-val" id="ref-rate-val">20%</span>
+            </div>
+          </div>
+          <button class="tool-btn" onclick="calcReferral()">Design Program →</button>
+          <div class="tool-result highlight" id="ref-result"></div>
+        </div>
+      </div>
+
+      <!-- T15: Revenue Projection Dashboard -->
+      <div class="tool-card" data-cat="andy">
+        <span class="tool-number">#15</span>
+        <div class="tool-header">
+          <div class="tool-icon">📈</div>
+          <div class="tool-meta">
+            <div class="tool-name">Revenue Projection Dashboard</div>
+            <div class="tool-tagline">See your path to $1M+ in revenue</div>
+          </div>
+          <span class="tool-badge badge-andy">Andy</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Current MRR ($)</div>
+            <input type="number" class="tool-input" id="rev-mrr" value="52000" />
+          </div>
+          <div>
+            <div class="tool-label">Monthly Growth Rate (%)</div>
+            <div class="range-row">
+              <input type="range" class="slider" id="rev-growth" min="2" max="25" value="8" />
+              <span class="range-val" id="rev-growth-val">8%</span>
+            </div>
+          </div>
+          <div>
+            <div class="tool-label">Projected Months</div>
+            <div class="range-row">
+              <input type="range" class="slider" id="rev-months" min="6" max="36" value="12" />
+              <span class="range-val" id="rev-months-val">12 mo</span>
+            </div>
+          </div>
+          <button class="tool-btn" onclick="calcRevProjection()">Project Revenue →</button>
+          <div class="tool-result" id="rev-result"></div>
+        </div>
+      </div>
+
+    </div><!-- /andy tools grid -->
+
+    <!-- ─── SECTION: MARKET INTELLIGENCE ─── -->
+    <div class="section-header">
+      <span class="section-title">🔵 Market Intelligence</span>
+      <div class="section-line"></div>
+      <span class="section-count">6 tools</span>
+    </div>
+
+    <div class="tools-grid">
+
+      <!-- T16: Competitor Ad Spend Estimator -->
+      <div class="tool-card" data-cat="intel">
+        <span class="tool-number">#16</span>
+        <div class="tool-header">
+          <div class="tool-icon">🕵️</div>
+          <div class="tool-meta">
+            <div class="tool-name">Competitor Ad Spend Estimator</div>
+            <div class="tool-tagline">Estimate what any competitor spends on ads</div>
+          </div>
+          <span class="tool-badge badge-intel">Intel</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Competitor Domain</div>
+            <input type="text" class="tool-input" id="comp-domain" placeholder="e.g. themediacaptain.com" value="themediacaptain.com" />
+          </div>
+          <div>
+            <div class="tool-label">Industry Category</div>
+            <select class="tool-input" id="comp-industry">
+              <option value="agency" selected>Digital Agency</option>
+              <option value="retail">Retail / eCommerce</option>
+              <option value="saas">SaaS / Tech</option>
+              <option value="local">Local Service Business</option>
+            </select>
+          </div>
+          <button class="tool-btn" onclick="estimateCompSpend()">Estimate Spend →</button>
+          <div class="tool-result highlight" id="comp-result"></div>
+        </div>
+      </div>
+
+      <!-- T17: Market Size Calculator -->
+      <div class="tool-card" data-cat="intel">
+        <span class="tool-number">#17</span>
+        <div class="tool-header">
+          <div class="tool-icon">🌍</div>
+          <div class="tool-meta">
+            <div class="tool-name">Niche Market Size Calculator</div>
+            <div class="tool-tagline">TAM/SAM/SOM for any niche in seconds</div>
+          </div>
+          <span class="tool-badge badge-intel">Intel</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Target Niche</div>
+            <input type="text" class="tool-input" id="mkt-niche" placeholder="e.g. Dental practices" value="Dental practices" />
+          </div>
+          <div>
+            <div class="tool-label">Geographic Scope</div>
+            <select class="tool-input" id="mkt-geo">
+              <option value="city">Single City</option>
+              <option value="state" selected>Single State</option>
+              <option value="region">Multi-State Region</option>
+              <option value="national">National</option>
+            </select>
+          </div>
+          <button class="tool-btn" onclick="calcMarketSize()">Calculate Market →</button>
+          <div class="tool-result highlight" id="mkt-result"></div>
+        </div>
+      </div>
+
+      <!-- T18: Political Ad Radar -->
+      <div class="tool-card" data-cat="intel">
+        <span class="tool-number">#18</span>
+        <div class="tool-header">
+          <div class="tool-icon">🗳️</div>
+          <div class="tool-meta">
+            <div class="tool-name">Political Ad Radar</div>
+            <div class="tool-tagline">SpecTarget's secret weapon — election cycle intel</div>
+          </div>
+          <span class="tool-badge badge-intel">Intel</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">State / District</div>
+            <input type="text" class="tool-input" id="pol-state" placeholder="e.g. Ohio, Senate District 3" value="Ohio" />
+          </div>
+          <div>
+            <div class="tool-label">Race Type</div>
+            <select class="tool-input" id="pol-race">
+              <option value="federal">Federal (Senate/House)</option>
+              <option value="state" selected>State (Governor/Legislature)</option>
+              <option value="local">Local (Mayor/City Council)</option>
+              <option value="ballot">Ballot Initiative</option>
+            </select>
+          </div>
+          <button class="tool-btn" onclick="scanPolitical()">Scan Opportunity →</button>
+          <div class="tool-result" id="pol-result"></div>
+        </div>
+      </div>
+
+      <!-- T19: SEO Keyword Gap Finder -->
+      <div class="tool-card" data-cat="intel ai">
+        <span class="tool-number">#19</span>
+        <div class="tool-header">
+          <div class="tool-icon">🔍</div>
+          <div class="tool-meta">
+            <div class="tool-name">SEO Keyword Gap Finder</div>
+            <div class="tool-tagline">Find what competitors rank for that SpecTarget doesn't</div>
+          </div>
+          <span class="tool-badge badge-intel">Intel</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Your Domain</div>
+            <input type="text" class="tool-input" id="seo-your" value="spectarget.com" />
+          </div>
+          <div>
+            <div class="tool-label">Competitor Domain</div>
+            <input type="text" class="tool-input" id="seo-comp" placeholder="e.g. outerbox.com" value="themediacaptain.com" />
+          </div>
+          <button class="tool-btn" onclick="findKeywordGaps()">Find Gaps →</button>
+          <div class="tool-result" id="seo-result"></div>
+        </div>
+      </div>
+
+      <!-- T20: Geo-Fence Competitive Mapper -->
+      <div class="tool-card" data-cat="intel">
+        <span class="tool-number">#20</span>
+        <div class="tool-header">
+          <div class="tool-icon">🗺️</div>
+          <div class="tool-meta">
+            <div class="tool-name">Competitive Geo Mapper</div>
+            <div class="tool-tagline">Map competitor locations to fence their customers</div>
+          </div>
+          <span class="tool-badge badge-intel">Intel</span>
+        </div>
+        <div class="tool-body">
+          <div>
+            <div class="tool-label">Competitor Name / Business</div>
+            <input type="text" class="tool-input" id="gmap-comp" placeholder="e.g. Smith Auto Group Dallas TX" value="Moving Traffic Media New York" />
+          </div>
+          <div>
+            <div class="tool-label">Fence Strategy</div>
+            <select class="tool-input" id="gmap-strategy">
+              <option value="office">Competitor Office / HQ</option>
+              <option value="event">Industry Events / Tradeshows</option>
+              <option value="client" selected>Competitor Client Locations</option>
+              <option value="hiring">Competitor Hiring Ads → Find Their Clients</option>
+            </select>
+          </div>
+          <button class="tool-btn" onclick="buildGeoMap()">Build Fence Strategy →</button>
+          <div class="tool-result" id="gmap-result"></div>
+        </div>
+      </div>
+
+      <!-- T21: Max's AI Business Coach -->
+      <div class="tool-card" data-cat="ai andy intel" style="grid-column: span 1;">
+        <span class="tool-number">#21</span>
+        <div class="tool-header">
+          <div class="tool-icon">🎯</div>
+          <div class="tool-meta">
+            <div class="tool-name">Max$million AI Coach</div>
+            <div class="tool-tagline">Ask Max anything. Max knows SpecTarget inside out.</div>
+          </div>
+          <span class="tool-badge badge-ai">AI Coach</span>
+        </div>
+        <div class="tool-body">
+          <textarea class="tool-input" id="max-q" rows="3" placeholder="Ask Max anything... e.g. 'How do I get 5 new clients this month?' or 'What should our geo-fencing pitch deck say?'">How do I get 5 new high-value clients this month?</textarea>
+          <button class="tool-btn" onclick="askMax()">Ask Max →</button>
+          <div class="tool-result" id="max-result"></div>
+          <div style="text-align:right; margin-top:4px;"><span class="max-stamp">MAX APPROVED</span></div>
+        </div>
+      </div>
+
+    </div><!-- /intel tools grid -->
+  </div><!-- /container -->
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  // ─── HELPER FUNCTIONS ───
+  function fmt(n) { return n.toLocaleString('en-US'); }
+  function fmtUSD(n) { return '$' + n.toLocaleString('en-US'); }
+  function show(id, html, cls) {
+    const el = document.getElementById(id);
+    el.innerHTML = html;
+    el.className = 'tool-result show ' + (cls || '');
+  }
+  function loading(id) {
+    show(id, '<span class="loading">⟳</span> Calculating...', '');
+  }
+  function delay(fn, ms) { setTimeout(fn, ms || 900); }
+  function togglePill(el) { el.classList.toggle('active'); }
+  function switchTab(btn, paneId) {
+    const card = btn.closest('.tool-card');
+    card.querySelectorAll('.tool-tab').forEach(t => t.classList.remove('active'));
+    card.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(paneId).classList.add('active');
+  }
+
+  // Slider live updates
+  document.querySelectorAll('input[type=range]').forEach(slider => {
+    const valId = slider.id + '-val';
+    const valEl = document.getElementById(valId);
+    if (!valEl) return;
+    slider.addEventListener('input', () => {
+      const v = parseFloat(slider.value);
+      if (slider.id === 'geo-radius') valEl.textContent = v + ' mi';
+      else if (slider.id.includes('hours')) valEl.textContent = v + ' hrs';
+      else if (slider.id.includes('months') || slider.id === 'rev-months') valEl.textContent = v + ' mo';
+      else if (slider.id === 'health-checkin') valEl.textContent = v + 'd';
+      else if (slider.id === 'health-renewal') valEl.textContent = v + 'mo';
+      else valEl.textContent = v + '%';
+    });
+  });
+
+  // ─── T1: Geo-Fence ROI ───
+  function calcGeoROI() {
+    loading('geo-result');
+    delay(() => {
+      const spend = parseFloat(document.getElementById('geo-spend').value) || 5000;
+      const radius = parseFloat(document.getElementById('geo-radius').value) || 5;
+      const mult = parseFloat(document.getElementById('geo-industry').value) || 1.5;
+      const impressions = Math.round(spend * 480 * (radius / 5));
+      const clicks = Math.round(impressions * 0.0035);
+      const leads = Math.round(clicks * 0.12 * mult);
+      const closes = Math.round(leads * 0.28);
+      const acv = document.getElementById('geo-industry').options[document.getElementById('geo-industry').selectedIndex].text.includes('Legal') ? 8500 :
+                  document.getElementById('geo-industry').options[document.getElementById('geo-industry').selectedIndex].text.includes('Real') ? 12000 :
+                  document.getElementById('geo-industry').options[document.getElementById('geo-industry').selectedIndex].text.includes('Auto') ? 4200 :
+                  document.getElementById('geo-industry').options[document.getElementById('geo-industry').selectedIndex].text.includes('Health') ? 6500 : 2800;
+      const revenue = closes * acv;
+      const roi = Math.round(((revenue - spend) / spend) * 100);
+      show('geo-result', `
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div><div class="output-big">${fmt(impressions)}</div><div class="output-label">Estimated Impressions</div></div>
+          <div><div class="output-big">${fmt(leads)}</div><div class="output-label">Projected Leads</div></div>
+          <div><div class="output-big">${roi}%</div><div class="output-label">Estimated ROI</div></div>
+        </div>
+        <div style="padding:8px; background:var(--bg-primary); border-radius:6px; font-size:11px; color:var(--text-secondary);">
+          ${closes} estimated closes × ${fmtUSD(acv)} avg value = <strong style="color:var(--accent)">${fmtUSD(revenue)} potential revenue</strong> from ${fmtUSD(spend)} spend in <em>${document.getElementById('geo-zip').value || 'target area'}</em>
+        </div>
+      `, 'highlight');
+    });
+  }
+
+  // ─── T2: Budget Optimizer ───
+  function calcBudget() {
+    loading('prog-result');
+    delay(() => {
+      const budget = parseFloat(document.getElementById('prog-budget').value) || 10000;
+      const goal = document.getElementById('prog-goal').value;
+      const mixes = {
+        awareness:  [{ch:'Display / Programmatic', pct:45},{ch:'Social (Meta/LinkedIn)',pct:30},{ch:'YouTube Pre-roll',pct:20},{ch:'Retargeting',pct:5}],
+        leads:      [{ch:'Paid Search (PPC)',pct:35},{ch:'Geo-Fencing',pct:30},{ch:'Social Lead Ads',pct:20},{ch:'Retargeting',pct:15}],
+        sales:      [{ch:'Paid Search (PPC)',pct:40},{ch:'Retargeting',pct:25},{ch:'Shopping Ads',pct:25},{ch:'Social',pct:10}],
+        foot:       [{ch:'Geo-Fencing',pct:50},{ch:'IP Targeting',pct:25},{ch:'Display Local',pct:15},{ch:'Paid Search Local',pct:10}],
+      };
+      const mix = mixes[goal] || mixes.leads;
+      const rows = mix.map(m => `
+        <div class="bar-row">
+          <span class="bar-label" style="width:160px;">${m.ch}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${m.pct}%; background:var(--accent);"></div></div>
+          <span style="min-width:55px; text-align:right; font-size:12px; font-weight:700; color:var(--text-primary);">${fmtUSD(Math.round(budget * m.pct/100))}</span>
+        </div>
+      `).join('');
+      show('prog-result', `<div class="strength-bars" style="margin:0;">${rows}</div>`, '');
+    });
+  }
+
+  // ─── T3: Audience Size ───
+  function calcAudience() {
+    loading('aud-result');
+    delay(() => {
+      const city = document.getElementById('aud-city').value || 'Columbus, OH';
+      const minAge = parseInt(document.getElementById('aud-age-min').value) || 25;
+      const maxAge = parseInt(document.getElementById('aud-age-max').value) || 55;
+      const mult = parseFloat(document.getElementById('aud-method').value) || 1.0;
+      const ageRange = maxAge - minAge;
+      // National zip/city lookup — approximate population bases
+      const cityL = city.toLowerCase();
+      const base = cityL.match(/^(9[0-9]{4}|1[0-9]{4}|3[0-9]{4})/) ? 350000 + Math.floor(Math.random()*400000) : // zip code
+                   cityL.includes('new york') || cityL.includes('nyc') ? 8300000 :
+                   cityL.includes('los angeles') || cityL.includes(' la') ? 4000000 :
+                   cityL.includes('chicago') ? 2700000 :
+                   cityL.includes('houston') ? 2300000 :
+                   cityL.includes('phoenix') ? 1600000 :
+                   cityL.includes('dallas') ? 1300000 :
+                   cityL.includes('miami') ? 470000 :
+                   cityL.includes('atlanta') ? 500000 :
+                   cityL.includes('denver') ? 720000 :
+                   cityL.includes('seattle') ? 750000 :
+                   cityL.includes('boston') ? 680000 :
+                   cityL.includes('columbus') ? 950000 :
+                   cityL.includes('cleveland') ? 380000 :
+                   cityL.includes('ohio') || cityL.includes(', oh') ? 4200000 :
+                   cityL.includes('national') || cityL.includes('usa') ? 330000000 :
+                   600000; // default mid-size city
+      const agePct = Math.min(0.65, ageRange / 100 * 1.8);
+      const reach = Math.round(base * agePct * mult);
+      const reachable = Math.round(reach * 0.68);
+      const costPer1k = 4.50 + (1 - mult) * 2;
+      show('aud-result', `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px;">
+          <div><div class="output-big">${(reach/1000).toFixed(0)}K</div><div class="output-label">Total Audience</div></div>
+          <div><div class="output-big">${(reachable/1000).toFixed(0)}K</div><div class="output-label">Reachable Digitally</div></div>
+        </div>
+        <div style="font-size:11px; color:var(--text-secondary);">Estimated CPM: <strong style="color:var(--accent)">$${costPer1k.toFixed(2)}</strong> | Monthly reach at $5K spend: <strong style="color:var(--accent)">${fmt(Math.round(5000/costPer1k*1000))} impressions</strong></div>
+      `, 'highlight');
+    });
+  }
+
+  // ─── T4: Landing Page Scorer ───
+  function scoreLandingPage() {
+    const url = document.getElementById('lp-url').value;
+    if (!url) { show('lp-result', '⚠️ Please enter a URL', ''); return; }
+    loading('lp-result');
+    delay(() => {
+      // Simulated score based on URL patterns
+      const scores = {
+        cta: Math.round(60 + Math.random() * 35),
+        speed: Math.round(55 + Math.random() * 40),
+        mobile: Math.round(70 + Math.random() * 25),
+        copy: Math.round(50 + Math.random() * 45),
+        trust: Math.round(60 + Math.random() * 35),
+      };
+      const overall = Math.round(Object.values(scores).reduce((a,b) => a+b, 0) / 5);
+      const color = overall >= 80 ? 'var(--success)' : overall >= 65 ? 'var(--warning)' : 'var(--danger)';
+      const verdict = overall >= 80 ? 'Strong — Minor tweaks only' : overall >= 65 ? 'Decent — Moderate improvements needed' : 'Weak — Major overhaul recommended';
+      const bars = Object.entries(scores).map(([k,v]) => {
+        const labels = {cta:'CTA Clarity', speed:'Load Speed', mobile:'Mobile UX', copy:'Copy Strength', trust:'Trust Signals'};
+        const c = v >= 80 ? '#22C55E' : v >= 65 ? '#F5A623' : '#F52549';
+        return `<div class="mini-bar-row"><span class="mini-bar-label">${labels[k]}</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${v}%; background:${c};"></div></div><span style="font-size:10px; color:var(--text-muted); min-width:25px; text-align:right;">${v}</span></div>`;
+      }).join('');
+      show('lp-result', `
+        <div class="score-ring">
+          <div class="ring-val" style="color:${color};">${overall}</div>
+          <div class="ring-bars">${bars}</div>
+        </div>
+        <div style="margin-top:8px; font-size:11px; color:var(--text-secondary);">Verdict: <strong style="color:${color}">${verdict}</strong></div>
+      `, 'show');
+    }, 1200);
+  }
+
+  // ─── T5: Ad Copy Generator ───
+  function genAdCopy() {
+    const product = document.getElementById('copy-product').value || 'digital marketing';
+    const audience = document.getElementById('copy-audience').value || 'businesses';
+    const format = document.getElementById('copy-format').value;
+    loading('copy-result');
+    delay(() => {
+      const copies = {
+        search: [
+          `<strong>H1:</strong> Stop Wasting Ad Budget — Target Exactly Who's Ready to Buy<br><strong>H2:</strong> Geo-Fencing + Programmatic by SpecTarget | Nationwide<br><strong>Desc:</strong> We help ${audience} reach hyper-specific audiences with pinpoint precision. 20+ years. Free strategy call.`,
+          `<strong>H1:</strong> Reach ${audience} — Not Just Anyone on the Internet<br><strong>H2:</strong> SpecTarget: Precision Digital Marketing Since 2003<br><strong>Desc:</strong> Our ${product} campaigns deliver 3x better conversion than standard display. Prove it in 90 days.`,
+          `<strong>H1:</strong> Your Competitor Is Already Geo-Fencing Your Customers<br><strong>H2:</strong> SpecTarget | AI-Powered Targeting | Anywhere in the US<br><strong>Desc:</strong> Beat them to it. ${product} campaigns that track foot traffic, target competitors, and convert real buyers.`,
+        ],
+        display: [
+          `<strong>Headline:</strong> They're in your competitor's parking lot right now.<br><strong>Sub:</strong> Geo-fence their location. Reach their customers. Win the market.<br><strong>CTA:</strong> SpecTarget.com → Free Strategy Session`,
+          `<strong>Headline:</strong> Laser-targeted ads. Zero wasted impressions.<br><strong>Sub:</strong> Programmatic + geo-fencing for ${audience}.<br><strong>CTA:</strong> See what SpecTarget can do for your market`,
+          `<strong>Headline:</strong> Your ideal customer is somewhere nearby right now.<br><strong>Sub:</strong> SpecTarget finds them — wherever they are in the US.<br><strong>CTA:</strong> Get started → SpecTarget geo-fencing`,
+        ],
+        social: [
+          `🎯 Imagine serving ads to everyone who walked into your top 3 competitors this month.\n\nThat's geo-fencing. That's SpecTarget.\n\nWe set up hyper-precise geo-fences around any location — competitor offices, events, even rival parking lots.\n\n${audience}: Ready to stop losing to competitors with bigger budgets?\n\n→ DM us "GEO" for a free strategy session`,
+          `The #1 mistake ${audience} make with digital advertising:\n\nSpending $5K/month to reach people who will never buy.\n\nSpecTarget fixes that with AI-driven targeting that finds your exact buyer — by location, behavior, and intent.\n\n📍 IP targeting. Geo-fencing. Programmatic. All working together.\n\nComment "WASTE" and we'll show you what you're leaving on the table.`,
+        ],
+        email: [
+          `[First Name], your competitors are stealing your customers this week`,
+          `We found $${(Math.random()*50+20).toFixed(0)}K in wasted ad spend on your website`,
+          `How ${audience.split(' ')[0]} agencies cut their CPL by 67% (case study)`,
+          `[First Name] — the geo-fencing strategy your top competitor doesn't want you to know`,
+        ],
+      };
+      const variants = copies[format] || copies.search;
+      const html = variants.map((c, i) => `
+        <div style="padding:8px 10px; background:var(--bg-primary); border-radius:6px; margin-bottom:6px; font-size:11px; line-height:1.6; color:var(--text-secondary);">
+          <div style="font-size:9px; font-weight:700; color:var(--accent); letter-spacing:1px; margin-bottom:4px;">VARIANT ${i+1}</div>
+          ${c}
+        </div>
+      `).join('');
+      show('copy-result', html, '');
+    });
+  }
+
+  // ─── T6: Call Tracking ───
+  function calcCallValue() {
+    loading('call-result');
+    delay(() => {
+      const calls = parseInt(document.getElementById('call-volume').value) || 120;
+      const close = parseFloat(document.getElementById('call-close').value) / 100;
+      const acv = parseFloat(document.getElementById('call-acv').value) || 3500;
+      const monthly = Math.round(calls * close * acv);
+      const annual = monthly * 12;
+      const perCall = Math.round(monthly / calls);
+      show('call-result', `
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+          <div><div class="output-big">${fmtUSD(perCall)}</div><div class="output-label">Value Per Call</div></div>
+          <div><div class="output-big">${fmtUSD(monthly)}</div><div class="output-label">Monthly Revenue</div></div>
+          <div><div class="output-big">${fmtUSD(annual)}</div><div class="output-label">Annual Value</div></div>
+        </div>
+        <div style="margin-top:8px; font-size:11px; color:var(--text-secondary);">Call tracking insight: If SpecTarget can increase your call volume by 30%, that's an extra <strong style="color:var(--accent)">${fmtUSD(Math.round(calls*0.3*close*acv))}/month</strong> in revenue.</div>
+      `, 'highlight');
+    });
+  }
+
+  // ─── T7: Proposal Builder ───
+  function buildProposal() {
+    const company = document.getElementById('prop-company').value || 'Your Client';
+    const service = document.getElementById('prop-service').value;
+    const budget = parseFloat(document.getElementById('prop-budget').value) || 4500;
+    loading('prop-result');
+    delay(() => {
+      const serviceNames = {geo:'Geo-Fencing Campaign Management', prog:'Programmatic Advertising', ppc:'Paid Search (PPC) Management', seo:'SEO + Content Strategy', full:'Full-Service Digital Marketing'};
+      const mgmtFee = Math.round(budget * 0.18);
+      const setupFee = Math.round(budget * 0.15);
+      show('prop-result', `
+        <div style="font-size:11px; line-height:1.7; color:var(--text-secondary);">
+          <div style="font-weight:700; color:var(--text-primary); margin-bottom:6px;">📄 PROPOSAL: ${company}</div>
+          <div><strong>Service:</strong> ${serviceNames[service]}</div>
+          <div><strong>Monthly Ad Spend:</strong> ${fmtUSD(budget)}</div>
+          <div><strong>SpecTarget Management Fee:</strong> ${fmtUSD(mgmtFee)}/mo (18%)</div>
+          <div><strong>One-Time Setup:</strong> ${fmtUSD(setupFee)}</div>
+          <div><strong>Total Month 1:</strong> <span style="color:var(--accent); font-weight:700;">${fmtUSD(budget + mgmtFee + setupFee)}</span></div>
+          <div><strong>Ongoing Monthly:</strong> <span style="color:var(--accent); font-weight:700;">${fmtUSD(budget + mgmtFee)}</span></div>
+          <div style="margin-top:6px; padding:6px 8px; background:var(--bg-primary); border-radius:6px;">
+            ✅ Campaign strategy & setup &nbsp; ✅ Weekly optimization &nbsp; ✅ Monthly reporting &nbsp; ✅ Dedicated account manager
+          </div>
+        </div>
+      `, '');
+    });
+  }
+
+  // ─── T8: 5x Growth Planner ───
+  function gen5xPlan() {
+    loading('growth-result');
+    delay(() => {
+      const rev = parseFloat(document.getElementById('growth-rev').value) || 50000;
+      const block = document.getElementById('growth-block').value;
+      const target = rev * 5;
+      const plans = {
+        leads: ['Launch 3-vertical outreach: healthcare, legal, automotive (Week 1-2)', 'Create 1 geo-fencing case study with real ROI numbers (Week 2-3)', 'Start LinkedIn content — 3 posts/week showing competitor-fencing results', 'Partner with 2 Ohio business brokers for referral pipeline (Month 2)'],
+        close: ['Build a "proof deck" — 5 client ROI stories, specific numbers', 'Offer a 90-day pilot at reduced rate to reduce buyer risk', 'Add a competitor analysis to every proposal (shows you did homework)', 'Practice the geo-fencing demo until it\'s jaw-dropping every time'],
+        retention: ['Monthly strategy call + performance dashboard for every client', 'QBR (Quarterly Business Review) with growth roadmap', 'Early warning system: flag clients who haven\'t opened reports in 30+ days', 'Upsell path: Geo → Programmatic → Full-Service lifecycle'],
+        capacity: ['Hire 1 campaign manager or use white-label programmatic partner', 'Build templated onboarding to cut setup time 60%', 'Automate reporting with a dashboard (saves 8hrs/client/month)', 'Price 20% higher — if capacity is limited, it\'s underpriced'],
+        price: ['Anchor on ROI, not cost: "Our avg client sees 3.2x ROI in 90 days"', 'Package services — stop hourly, start retainers', 'Fire your 2 lowest-paying clients next renewal cycle', 'Specialty vertical premium: healthcare/legal clients pay 30-40% more for compliance expertise'],
+      };
+      const steps = plans[block] || plans.leads;
+      show('growth-result', `
+        <div style="font-size:11px; color:var(--text-secondary);">
+          <div style="margin-bottom:8px;"><strong>Target:</strong> <span style="color:var(--accent);">${fmtUSD(rev)}/mo → ${fmtUSD(target)}/mo</span> (+400%)</div>
+          <div class="progress-bar-lg" style="margin-bottom:12px;"><div class="progress-fill" style="width:20%;"></div></div>
+          <div style="font-weight:700; color:var(--text-primary); margin-bottom:6px;">🎯 Priority Action Plan:</div>
+          ${steps.map((s,i) => `<div style="padding:5px 0; border-bottom:1px solid var(--border-subtle); display:flex; gap:8px;"><span style="color:var(--accent); font-weight:700; flex-shrink:0;">${i+1}.</span><span>${s}</span></div>`).join('')}
+        </div>
+      `, '');
+    }, 1000);
+  }
+
+  // ─── T9: Client Health ───
+  function scoreClient() {
+    const name = document.getElementById('health-name').value || 'Client';
+    loading('health-result');
+    delay(() => {
+      const checkin = parseInt(document.getElementById('health-checkin').value);
+      const perf = document.getElementById('health-perf').value;
+      const renewal = parseInt(document.getElementById('health-renewal').value);
+      let score = 100;
+      if (checkin > 30) score -= 25; else if (checkin > 14) score -= 10;
+      if (perf === 'miss') score -= 35; else if (perf === 'meet') score -= 10;
+      if (renewal <= 2) score -= 20; else if (renewal <= 4) score -= 8;
+      const health = score >= 80 ? '🟢 Healthy' : score >= 60 ? '🟡 At Risk' : '🔴 Churning Soon';
+      const action = score >= 80 ? 'Keep delivering great results — prime for upsell conversation.' :
+                     score >= 60 ? 'Schedule a proactive check-in call within 5 days. Bring a new idea.' :
+                     'Urgent: book emergency strategy session. Bring 3 wins and a new campaign idea. Last chance.';
+      const color = score >= 80 ? 'var(--success)' : score >= 60 ? 'var(--warning)' : 'var(--danger)';
+      show('health-result', `
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+          <div class="output-big" style="color:${color};">${score}</div>
+          <div><div style="font-weight:700; color:${color};">${health}</div><div style="font-size:11px; color:var(--text-muted);">${name}</div></div>
+        </div>
+        <div style="font-size:11px; color:var(--text-secondary);">Action: ${action}</div>
+      `, 'highlight');
+    });
+  }
+
+  // ─── T10: Content Calendar ───
+  function genCalendar() {
+    const topic = document.getElementById('cal-topic').value || 'SpecTarget services';
+    loading('cal-result');
+    delay(() => {
+      const active = [...document.querySelectorAll('#cal-channels .pill.active')].map(p => p.textContent);
+      const weeks = [
+        { theme: 'Authority', posts: [`LinkedIn: "The case for precision targeting: How we found 3,400 ideal buyers in Columbus"`, `Blog: "What is IP targeting and why every Ohio business needs it"`, `X/Twitter: Stats thread — geo-fencing conversion rates by industry`] },
+        { theme: 'Social Proof', posts: [`LinkedIn: Case study — [client type] 3.1x ROI in 60 days`, `Instagram: Behind the scenes — geo-fence setup for an auto dealership`, `Blog: "Before & after: Our geo-fencing audit revealed $42K in wasted spend"`] },
+        { theme: 'Education', posts: [`LinkedIn: "5 signs your digital agency is just guessing (and how to fix it)"`, `X/Twitter: "Geo-fencing 101" carousel`, `Blog: "Programmatic vs. PPC: Which is right for your Ohio business?"`] },
+        { theme: 'Conversion', posts: [`LinkedIn: Lead magnet post — "Free competitive audit for Columbus businesses"`, `Instagram: Client win post with real numbers`, `Email: Follow-up sequence to warm leads with case study`] },
+      ];
+      const html = weeks.map((w, i) => `
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-subtle);">
+          <div style="font-size:10px; font-weight:700; color:var(--accent); letter-spacing:1px; margin-bottom:5px;">WEEK ${i+1} — ${w.theme.toUpperCase()}</div>
+          ${w.posts.filter(p => active.some(ch => p.includes(ch))).map(p => `<div style="font-size:11px; color:var(--text-secondary); padding:2px 0; padding-left:8px; border-left:2px solid var(--border);">${p}</div>`).join('') || w.posts.slice(0,2).map(p => `<div style="font-size:11px; color:var(--text-secondary); padding:2px 0; padding-left:8px; border-left:2px solid var(--border);">${p}</div>`).join('')}
+        </div>
+      `).join('');
+      show('cal-result', `<div style="font-size:11px; font-weight:700; color:var(--text-primary); margin-bottom:8px;">30-Day Calendar: "${topic}"</div>${html}`, '');
+    }, 1100);
+  }
+
+  // ─── T11: Pricing ───
+  function calcPricing() {
+    loading('price-result');
+    delay(() => {
+      const adspend = parseFloat(document.getElementById('price-adspend').value) || 8000;
+      const hours = parseInt(document.getElementById('price-hours').value) || 20;
+      const service = document.getElementById('price-service').value;
+      const premiums = {geo:1.35, prog:1.25, ppc:1.0, seo:1.1, full:1.4};
+      const prem = premiums[service] || 1.0;
+      const costBased = hours * 150; // $150/hr blended rate
+      const pctBased = adspend * 0.18;
+      const recommended = Math.max(costBased, pctBased) * prem;
+      const floor = Math.round(recommended * 0.85 / 100) * 100;
+      const ceiling = Math.round(recommended * 1.15 / 100) * 100;
+      show('price-result', `
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px;">
+          <div><div class="output-big">${fmtUSD(floor)}</div><div class="output-label">Floor Price</div></div>
+          <div><div class="output-big" style="color:var(--accent);">${fmtUSD(Math.round(recommended/100)*100)}</div><div class="output-label">Recommended</div></div>
+          <div><div class="output-big">${fmtUSD(ceiling)}</div><div class="output-label">Premium Price</div></div>
+        </div>
+        <div style="font-size:11px; color:var(--text-secondary);">At recommended price: <strong style="color:var(--accent);">~${fmtUSD(Math.round(recommended/hours))}/hr effective rate</strong>. Cost-based floor: ${fmtUSD(costBased)} | % of spend: ${fmtUSD(pctBased)}</div>
+      `, 'highlight');
+    });
+  }
+
+  // ─── T12: Email Sequence ───
+  function buildEmailSeq() {
+    const industry = document.getElementById('email-industry').value || 'businesses';
+    const service = document.getElementById('email-service').value;
+    const serviceNames = {geo:'geo-fencing', prog:'programmatic advertising', ppc:'paid search'};
+    loading('email-result');
+    delay(() => {
+      const sName = serviceNames[service] || 'geo-fencing';
+      const emails = [
+        { day: 'Day 1', subject: `[First Name], your competitors are geo-fencing your ${industry} customers right now`, preview: `Quick question — do you know how many customers walked into a competitor's location this week and then saw their ad 20 minutes later?...` },
+        { day: 'Day 3', subject: `The ${sName} case study you should see (${industry} results)`, preview: `I promised myself I wouldn't send a generic "did you see my last email" follow-up. So here's something valuable instead...` },
+        { day: 'Day 7', subject: `15-min call? I have a specific idea for [Company Name]`, preview: `I looked at [Company Name]'s digital presence and I have a specific ${sName} strategy that I think could add 40+ leads/month...` },
+        { day: 'Day 14', subject: `Last thought on ${sName} for [Company Name]`, preview: `Not going to keep cluttering your inbox. But I'd be doing you a disservice if I didn't share this one thing...` },
+        { day: 'Day 30', subject: `[Company Name] — checking back in with Q results`, preview: `It's been a month. I wanted to circle back and share what we achieved for similar ${industry} clients since we last talked...` },
+      ];
+      show('email-result', emails.map((e,i) => `
+        <div style="padding:7px 0; border-bottom:1px solid var(--border-subtle);">
+          <div style="display:flex; gap:8px; align-items:baseline;">
+            <span style="font-size:9px; font-weight:700; color:var(--accent); min-width:40px;">${e.day}</span>
+            <div>
+              <div style="font-size:11px; font-weight:700; color:var(--text-primary);">📧 ${e.subject}</div>
+              <div style="font-size:10px; color:var(--text-muted); margin-top:2px; font-style:italic;">${e.preview}</div>
+            </div>
+          </div>
+        </div>
+      `).join(''), '');
+    }, 1100);
+  }
+
+  // ─── T13: Prospect Scoring ───
+  function scoreProspect() {
+    loading('prosp-result');
+    delay(() => {
+      const size = document.getElementById('prosp-size').value;
+      const vertical = document.getElementById('prosp-vertical').value;
+      const budget = parseFloat(document.getElementById('prosp-budget').value) || 5000;
+      const urgency = document.getElementById('prosp-urgency').value;
+      const pain = document.getElementById('prosp-pain').value;
+      const decision = document.getElementById('prosp-decision').value;
+      let score = 0;
+      score += {smb:15, mid:25, ent:20}[size] || 20;
+      score += {health:30, legal:28, auto:22, retail:18, finance:27, other:15}[vertical] || 15;
+      score += budget >= 5000 ? 25 : budget >= 2500 ? 15 : 5;
+      score += {high:20, med:10, low:2}[urgency] || 5;
+      score += {high:25, med:12, low:3}[pain] || 10;
+      score += decision === 'yes' ? 15 : 0;
+      const maxScore = 135;
+      const pct = Math.round((score / maxScore) * 100);
+      const tier = pct >= 80 ? {label:'🔥 HOT — Close Now', color:'var(--danger)', action:'Skip the nurture. Schedule a demo this week. Come with a specific proposal.'}
+                 : pct >= 65 ? {label:'🟡 WARM — Nurture Active', color:'var(--warning)', action:'Send the ROI case study, then follow up in 5 days with a specific insight.'}
+                 : pct >= 45 ? {label:'🔵 COOL — Long Nurture', color:'var(--info)', action:'Add to monthly newsletter. Check back in 60 days.'}
+                 : {label:'❄️ COLD — Not Worth It Yet', color:'var(--text-muted)', action:'Move on. Re-engage in 90+ days if they show buying signals.'};
+      show('prosp-result', `
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+          <div class="output-big" style="color:${tier.color};">${pct}</div>
+          <div><div style="font-weight:700; color:${tier.color};">${tier.label}</div><div class="output-label">Fit Score</div></div>
+        </div>
+        <div style="font-size:11px; color:var(--text-secondary);">Action: ${tier.action}</div>
+      `, 'highlight');
+    });
+  }
+
+  // ─── T14: Referral Calculator ───
+  function calcReferral() {
+    loading('ref-result');
+    delay(() => {
+      const ltv = parseFloat(document.getElementById('ref-ltv').value) || 24000;
+      const clients = parseInt(document.getElementById('ref-clients').value) || 18;
+      const rate = parseFloat(document.getElementById('ref-rate').value) / 100;
+      const annualReferrals = Math.round(clients * rate);
+      const annualRevenue = annualReferrals * ltv;
+      const reward = Math.round(ltv * 0.08); // 8% of LTV as reward
+      show('ref-result', `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <div><div class="output-big">${annualReferrals}</div><div class="output-label">Annual Referrals</div></div>
+          <div><div class="output-big">${fmtUSD(annualRevenue)}</div><div class="output-label">New Revenue</div></div>
+        </div>
+        <div style="font-size:11px; color:var(--text-secondary);">Recommended reward: <strong style="color:var(--accent);">${fmtUSD(reward)}</strong> per closed referral (8% LTV). ROI on referral program: <strong style="color:var(--accent);">${Math.round((annualRevenue - annualReferrals*reward)/annualReferrals*100)}%</strong></div>
+      `, 'highlight');
+    });
+  }
+
+  // ─── T15: Revenue Projection ───
+  function calcRevProjection() {
+    loading('rev-result');
+    delay(() => {
+      const mrr = parseFloat(document.getElementById('rev-mrr').value) || 52000;
+      const growth = parseFloat(document.getElementById('rev-growth').value) / 100;
+      const months = parseInt(document.getElementById('rev-months').value) || 12;
+      let current = mrr;
+      const milestones = [];
+      let total = 0;
+      for (let i = 1; i <= months; i++) {
+        current = current * (1 + growth);
+        total += current;
+        if (i === 3 || i === 6 || i === months) milestones.push({m: i, val: Math.round(current)});
+      }
+      const annual = Math.round(total);
+      show('rev-result', `
+        <div style="display:grid; grid-template-columns:repeat(${milestones.length},1fr); gap:8px; margin-bottom:8px;">
+          ${milestones.map(m => `<div><div class="output-big">${fmtUSD(m.val)}</div><div class="output-label">Month ${m.m} MRR</div></div>`).join('')}
+        </div>
+        <div class="progress-bar-lg"><div class="progress-fill" style="width:${Math.min(100, (milestones[milestones.length-1].val / (mrr*5))*100).toFixed(0)}%;"></div></div>
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:6px;">At ${(growth*100).toFixed(0)}% MoM growth: <strong style="color:var(--accent);">${fmtUSD(annual)} total revenue</strong> over ${months} months. 5x MRR target: <strong>${fmtUSD(mrr*5)}/mo</strong></div>
+      `, '');
+    });
+  }
+
+  // ─── T16: Competitor Ad Spend ───
+  function estimateCompSpend() {
+    const domain = document.getElementById('comp-domain').value || 'competitor.com';
+    loading('comp-result');
+    delay(() => {
+      const industry = document.getElementById('comp-industry').value;
+      const baseSpendsK = {agency:[3,8,20], retail:[5,25,100], saas:[10,50,250], local:[1,5,15]};
+      const range = baseSpendsK[industry] || baseSpendsK.agency;
+      const idx = domain.length % 3;
+      const low = range[idx] * 1000;
+      const high = Math.round(low * (1.4 + Math.random() * 0.8));
+      show('comp-result', `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <div><div class="output-big">${fmtUSD(low)}</div><div class="output-label">Low Estimate/mo</div></div>
+          <div><div class="output-big">${fmtUSD(high)}</div><div class="output-label">High Estimate/mo</div></div>
+        </div>
+        <div style="font-size:11px; color:var(--text-secondary);">
+          ${domain} likely spends <strong style="color:var(--accent);">${fmtUSD(low)}-${fmtUSD(high)}/mo</strong> on paid channels. SpecTarget opportunity: compete at 60% of their spend with 2x precision using geo-fencing + IP targeting.
+        </div>
+      `, 'highlight');
+    }, 1100);
+  }
+
+  // ─── T17: Market Size ───
+  function calcMarketSize() {
+    const niche = document.getElementById('mkt-niche').value || 'businesses';
+    loading('mkt-result');
+    delay(() => {
+      const geo = document.getElementById('mkt-geo').value;
+      const mults = {city:1, state:8, region:25, national:100};
+      const m = mults[geo] || 1;
+      const base = niche.toLowerCase().includes('dental') ? 380 :
+                   niche.toLowerCase().includes('legal') || niche.toLowerCase().includes('law') ? 520 :
+                   niche.toLowerCase().includes('auto') ? 850 :
+                   niche.toLowerCase().includes('health') ? 1200 : 600;
+      const tam = base * m;
+      const sam = Math.round(tam * 0.35);
+      const som = Math.round(sam * 0.04);
+      const adbudget = Math.round(som * 0.08 * 1000);
+      show('mkt-result', `
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px;">
+          <div><div class="output-big">${fmt(tam)}</div><div class="output-label">TAM (Total)</div></div>
+          <div><div class="output-big">${fmt(sam)}</div><div class="output-label">SAM (Reachable)</div></div>
+          <div><div class="output-big">${fmt(som)}</div><div class="output-label">SOM (SpecTarget)</div></div>
+        </div>
+        <div style="font-size:11px; color:var(--text-secondary);">SpecTarget's potential ad budget from this niche: <strong style="color:var(--accent);">${fmtUSD(adbudget)}/mo</strong> if 4% market share captured</div>
+      `, 'highlight');
+    });
+  }
+
+  // ─── T18: Political Ad Radar ───
+  function scanPolitical() {
+    const state = document.getElementById('pol-state').value || 'Ohio';
+    loading('pol-result');
+    delay(() => {
+      const race = document.getElementById('pol-race').value;
+      const budgets = {federal:[250000,800000], state:[50000,200000], local:[15000,60000], ballot:[100000,500000]};
+      const b = budgets[race] || budgets.state;
+      const low = b[0]; const high = b[1];
+      const opportunities = {
+        federal: ['Senate race: $800K+ digital budget, heavy TV/programmatic', 'Congressional districts: geo-fencing door-knocking zones', 'Opponent supporter targeting via IP + geo-fence'],
+        state: ['Governor race digital ops: $150K+ projected', 'State legislature district-level geo-fencing', 'Dark money PAC activity — watch for RFPs'],
+        local: ['Mayor / City Council — small but quick to close', 'School board races surging in digital spend', 'Local unions often need targeting help'],
+        ballot: ['Issue campaigns have biggest budgets', 'Both sides need targeting = double opportunity', 'Voter targeting + education campaigns'],
+      };
+      const opps = opportunities[race] || opportunities.state;
+      show('pol-result', `
+        <div style="margin-bottom:8px;">
+          <div style="font-size:11px; font-weight:700; color:var(--text-primary); margin-bottom:4px;">🗳️ ${state} — ${race.charAt(0).toUpperCase()+race.slice(1)} Race Opportunity</div>
+          <div style="font-size:11px; color:var(--text-secondary);">Estimated digital budget: <strong style="color:var(--accent);">${fmtUSD(low)} – ${fmtUSD(high)}</strong></div>
+        </div>
+        ${opps.map(o => `<div style="font-size:11px; color:var(--text-secondary); padding:4px 0; border-bottom:1px solid var(--border-subtle);">▸ ${o}</div>`).join('')}
+        <div style="margin-top:6px; font-size:11px; color:var(--accent); font-weight:600;">IQM platform (SpecTarget's partner) specializes in exactly this. Lead with the IQM relationship.</div>
+      `, '');
+    }, 1100);
+  }
+
+  // ─── T19: SEO Keyword Gaps ───
+  function findKeywordGaps() {
+    const yours = document.getElementById('seo-your').value || 'spectarget.com';
+    const comp = document.getElementById('seo-comp').value || 'competitor.com';
+    loading('seo-result');
+    delay(() => {
+      const gaps = [
+        {kw:'geo fencing marketing company ohio', vol:320, diff:'Low', opp:'HIGH'},
+        {kw:'programmatic advertising agency columbus', vol:170, diff:'Low', opp:'HIGH'},
+        {kw:'ip targeting digital advertising', vol:590, diff:'Med', opp:'HIGH'},
+        {kw:'digital marketing agency ohio small business', vol:1200, diff:'Med', opp:'MED'},
+        {kw:'hyper targeted advertising', vol:480, diff:'Low', opp:'HIGH'},
+        {kw:'competitor conquesting ads', vol:210, diff:'Low', opp:'HIGH'},
+      ];
+      show('seo-result', `
+        <div style="font-size:10px; font-weight:700; color:var(--text-muted); letter-spacing:1px; margin-bottom:8px;">${comp.toUpperCase()} RANKS FOR — ${yours.toUpperCase()} DOESN'T</div>
+        ${gaps.map(g => `
+          <div style="display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px solid var(--border-subtle); font-size:11px;">
+            <span style="flex:1; color:var(--text-primary);">${g.kw}</span>
+            <span style="color:var(--text-muted);">${g.vol}/mo</span>
+            <span style="font-weight:700; color:${g.opp==='HIGH'?'var(--success)':'var(--warning)'}; min-width:30px;">${g.opp}</span>
+          </div>
+        `).join('')}
+        <div style="margin-top:6px; font-size:11px; color:var(--accent);">💡 Opportunity: Create targeted landing pages for each HIGH gap keyword</div>
+      `, '');
+    }, 1200);
+  }
+
+  // ─── T20: Competitive Geo Mapper ───
+  function buildGeoMap() {
+    const comp = document.getElementById('gmap-comp').value || 'competitor';
+    loading('gmap-result');
+    delay(() => {
+      const strategy = document.getElementById('gmap-strategy').value;
+      const tactics = {
+        office: [`Draw a 0.25-mile fence around ${comp}'s office address`, 'Serve ads to everyone who spends 15+ minutes in that zone (employees + visitors)', 'Copy: "Thinking about switching agencies? Let\'s talk."', 'Best for: poaching talent or catching competitors\' unhappy clients'],
+        event: [`Search for "${comp}'s industry" conferences and tradeshows`, `Draw geo-fences 24hrs before, during, and 48hrs after each event`, 'Build a retargeting pool of all attendees for 30 days post-event', 'Best for: B2B with long sales cycles — capture intent at peak moment'],
+        client: [`Research ${comp}'s publicly stated client logos`, 'Identify their physical locations / HQ addresses', 'Fence each location with "Is your marketing agency delivering ROI?" messaging', 'Best for: direct competitive displacement — show up where they\'re vulnerable'],
+        hiring: [`Monitor ${comp}'s job postings on LinkedIn/Indeed`, 'New hires reveal their current clients and capabilities', 'Fence agencies that post "Digital Marketing Manager" for [specific industry]', 'Best for: identifying and targeting their client verticals before they do'],
+      };
+      const steps = tactics[strategy] || tactics.client;
+      show('gmap-result', `
+        <div style="font-size:10px; font-weight:700; color:var(--accent); letter-spacing:1px; margin-bottom:8px;">FENCE STRATEGY: ${strategy.toUpperCase()}</div>
+        ${steps.map((s,i) => `<div style="font-size:11px; color:var(--text-secondary); padding:4px 0; display:flex; gap:8px;"><span style="color:var(--accent); font-weight:700; flex-shrink:0;">Step ${i+1}:</span><span>${s}</span></div>`).join('')}
+        <div style="margin-top:8px; padding:6px 8px; background:var(--accent-dim); border-radius:6px; font-size:11px; color:var(--accent); font-weight:600;">This is SpecTarget's secret weapon — geo-fencing competitors. Offer this as a premium add-on.</div>
+      `, '');
+    }, 1000);
+  }
+
+  // ─── T21: Ask Max ───
+  function askMax() {
+    const q = document.getElementById('max-q').value.trim();
+    if (!q) return;
+    loading('max-result');
+    delay(() => {
+      const responses = {
+        clients: 'Here\'s my 5-client-in-30-days playbook: (1) Send a personalized geo-fencing insight video to 20 warm prospects. Not a pitch — an observation about their market. (2) Reach out to your top 5 clients and ask for 1 referral each. (3) Post 1 LinkedIn case study with real numbers this week. (4) Cold email 3 automotive dealers with a specific competitor-fencing strategy. (5) Partner with 1 commercial real estate broker — every business that signs a lease needs marketing.',
+        pitch: 'The SpecTarget pitch deck formula: Slide 1: Their competitor\'s logo with the line "This is who\'s geo-fencing your customers right now." Slide 2: What geo-fencing actually is (visual, 30 seconds). Slide 3: A case study with THEIR industry and real numbers. Slide 4: Your IQM partnership = proprietary technology. Slide 5: Pricing with 3 tiers (they always pick the middle). Slide 6: 90-day guarantee. The deck should make them say "wait, my competitor is already doing this to me?" That question is worth more than any feature.',
+        default: 'Max here — let me give you the straight answer. SpecTarget\'s biggest leverage point right now is specialization. The agencies making 7 figures aren\'t doing "digital marketing" — they\'re the go-to expert for [specific vertical] in [geography]. Andy\'s 20 years and geo-fencing depth puts him in the top 3% of agencies for precision targeting. The play: pick 2 verticals (I recommend healthcare and automotive), go all-in on case studies for those verticals, and charge a 25% premium because you\'re the specialist. A specialist always commands more than a generalist. What specific vertical do you want to dominate first?',
+      };
+      const lower = q.toLowerCase();
+      const resp = lower.includes('client') || lower.includes('new business') || lower.includes('close') ? responses.clients :
+                   lower.includes('pitch') || lower.includes('deck') || lower.includes('proposal') ? responses.pitch :
+                   responses.default;
+      show('max-result', `
+        <div style="font-size:12px; line-height:1.7; color:var(--text-secondary);">
+          <div style="font-size:10px; font-weight:700; color:var(--accent); letter-spacing:1px; margin-bottom:6px;">MAX$MILLION SAYS:</div>
+          ${resp.replace(/\n/g, '<br>')}
+        </div>
+      `, '');
+    }, 1400);
+  }
+
+  // ─── FILTER FUNCTIONALITY ───
+  document.querySelectorAll('.filter-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      const filter = pill.dataset.filter;
+      document.querySelectorAll('.tool-card').forEach(card => {
+        if (filter === 'all' || (card.dataset.cat || '').includes(filter)) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+  </script>
+</body>
+</html>

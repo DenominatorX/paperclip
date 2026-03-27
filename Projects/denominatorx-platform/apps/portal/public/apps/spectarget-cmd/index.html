@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaxTarget — SpecTarget Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="styles/main.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-brand">
+      <img src="assets/logo.svg" alt="MaxTarget" class="nav-logo" />
+      <div class="nav-brand-text">
+        <span class="nav-title">Max<span>Target</span></span>
+        <span class="nav-sub">by SpecTarget</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link active" data-page="galaxy">🌌 Galaxy</a>
+      <a href="intelligence.html" class="nav-link" data-page="intelligence">🔍 Intelligence</a>
+      <a href="strategy.html" class="nav-link" data-page="strategy">🧠 Strategy</a>
+      <a href="tools.html" class="nav-link" data-page="tools">🛠️ Tools</a>
+      <a href="report.html" class="nav-link" data-page="report">📊 Report</a>
+    </div>
+    <div class="nav-controls">
+      <div class="theme-switcher">
+        <button class="theme-btn" data-theme="light" title="Light Mode">☀️</button>
+        <button class="theme-btn active" data-theme="dark" title="Dark Mode">🌑</button>
+        <button class="theme-btn" data-theme="evening" title="Evening Mode">🌆</button>
+      </div>
+      <div class="max-badge">
+        <span class="max-dot"></span>
+        <span>Max Online</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Galaxy View -->
+  <main class="page-galaxy">
+    <!-- Three.js Canvas -->
+    <canvas id="galaxy-canvas"></canvas>
+
+    <!-- Galaxy Controls -->
+    <div class="galaxy-controls" id="galaxy-controls">
+      <div class="controls-header">
+        <span class="controls-title">🎛️ Star Map Controls</span>
+        <button class="controls-toggle" id="controls-toggle">−</button>
+      </div>
+      <div class="controls-body" id="controls-body">
+        <div class="control-group">
+          <label class="control-label">SPOTLIGHT SEARCH</label>
+          <input type="text" id="galaxy-search" placeholder="e.g. geo-fencing, healthcare..." class="slider" style="height:32px; border-radius:6px; padding:0 10px; border:1px solid var(--border); background:var(--bg-primary); color:var(--text-primary); font-size:12px; width:100%; box-sizing:border-box;" />
+        </div>
+        <div class="control-group">
+          <label class="control-label">CATEGORIES</label>
+          <div class="toggle-row">
+            <label class="toggle-item">
+              <input type="checkbox" class="star-toggle" data-category="focus" checked />
+              <span class="toggle-dot" style="background:#EB1C24"></span>
+              <span>SpecTarget</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" class="star-toggle" data-category="direct" checked />
+              <span class="toggle-dot" style="background:#ff6b35"></span>
+              <span>Direct Competitors</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" class="star-toggle" data-category="regional" checked />
+              <span class="toggle-dot" style="background:#ffd700"></span>
+              <span>Regional Agencies</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" class="star-toggle" data-category="platform" checked />
+              <span class="toggle-dot" style="background:#a855f7"></span>
+              <span>Ad Platforms</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" class="star-toggle" data-category="national" checked />
+              <span class="toggle-dot" style="background:#ef4444"></span>
+              <span>National Giants</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" class="star-toggle" data-category="dominant" checked />
+              <span class="toggle-dot" style="background:#f97316"></span>
+              <span>Dominant Platforms</span>
+            </label>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="control-label">VISUALIZATION</label>
+          <div class="toggle-row">
+            <label class="toggle-item">
+              <input type="checkbox" id="show-orbits" checked />
+              <span>Show Orbits</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="show-labels" checked />
+              <span>Show Labels</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="auto-rotate" checked />
+              <span>Auto Rotate</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="show-radar" checked />
+              <span>🔴 Threat Radar</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="show-connections" />
+              <span>🔗 Connection Web</span>
+            </label>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="control-label">SPEED</label>
+          <input type="range" id="speed-slider" min="0" max="100" value="30" class="slider" />
+        </div>
+        <div class="control-group">
+          <label class="control-label">GLOW INTENSITY</label>
+          <input type="range" id="glow-slider" min="0" max="100" value="70" class="slider" />
+        </div>
+        <button class="btn-reset" id="reset-camera">⟳ Reset View</button>
+        <button class="btn-reset" id="tour-btn">🎬 Cinematic Tour</button>
+      </div>
+    </div>
+
+    <!-- Star Info Panel -->
+    <div class="star-info" id="star-info">
+      <div class="star-info-header">
+        <div class="star-info-icon" id="info-icon">⭐</div>
+        <div>
+          <div class="star-info-name" id="info-name">SpecTarget</div>
+          <div class="star-info-category" id="info-category">Focus Company</div>
+        </div>
+        <button class="star-info-close" id="star-info-close">×</button>
+      </div>
+      <div class="star-info-body">
+        <div class="metric-grid">
+          <div class="metric-card">
+            <div class="metric-value" id="info-market-share">—</div>
+            <div class="metric-label">Market Position</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" id="info-strength">—</div>
+            <div class="metric-label">Strength Score</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" id="info-threat">—</div>
+            <div class="metric-label">Threat Level</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" id="info-reach">—</div>
+            <div class="metric-label">Reach</div>
+          </div>
+        </div>
+        <div class="strength-bars">
+          <div class="bar-row">
+            <span class="bar-label">Programmatic</span>
+            <div class="bar-track"><div class="bar-fill" id="bar-programmatic"></div></div>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Geo-Fencing</span>
+            <div class="bar-track"><div class="bar-fill" id="bar-geofencing"></div></div>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">SEO/SEM</span>
+            <div class="bar-track"><div class="bar-fill" id="bar-seo"></div></div>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Brand Presence</span>
+            <div class="bar-track"><div class="bar-fill" id="bar-brand"></div></div>
+          </div>
+        </div>
+        <div class="info-description" id="info-description"></div>
+        <div class="info-actions">
+          <button class="btn-action" onclick="openIntelligence()">🔍 Full Intel</button>
+          <button class="btn-action" onclick="openStrategy()">💡 Scenario Model</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HUD Stats -->
+    <div class="hud-stats">
+      <div class="hud-item">
+        <span class="hud-label">COMPANIES TRACKED</span>
+        <span class="hud-value" id="hud-count">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">THREAT INDEX</span>
+        <span class="hud-value threat-medium" id="hud-threat">MEDIUM</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">SPECTARGET RANK</span>
+        <span class="hud-value" id="hud-rank">#4 Regional</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">LAST SCAN</span>
+        <span class="hud-value" id="hud-scan">Live</span>
+      </div>
+    </div>
+
+    <!-- Tooltip -->
+    <div class="galaxy-tooltip" id="galaxy-tooltip">
+      <div class="tooltip-name" id="tooltip-name"></div>
+      <div class="tooltip-type" id="tooltip-type"></div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/galaxy.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById('galaxy-search').addEventListener('input', function() {
+      if (window.galaxySearch) window.galaxySearch(this.value);
+    });
+    document.getElementById('tour-btn').addEventListener('click', function() {
+      if (window.tourMode) { window.stopCinematicTour(); this.textContent = '🎬 Cinematic Tour'; }
+      else { window.startCinematicTour(); this.textContent = '⏹ Stop Tour'; }
+    });
+    // Update HUD rank
+    document.getElementById('hud-rank').textContent = 'National Specialist';
+  </script>
+</body>
+</html>

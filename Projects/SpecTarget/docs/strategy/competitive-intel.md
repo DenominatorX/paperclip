@@ -9,7 +9,7 @@ _Owner: Strat (CMO) · Last updated: 2026-03-25_
 | Competitor | Location | Threat Level | Primary Threat Type |
 |---|---|---|---|
 | The Media Captain | Columbus, OH | **Critical** | Same market, same clients |
-| OuterBox | Akron, OH | **High** | Regional brand dominance |
+| OuterBox | Akron, OH | **CRITICAL** | Regional brand dominance + programmatic (ADM acquisition, Feb 2026) |
 | WebFX | Harrisburg, PA | **High** | National content volume |
 | Moving Traffic Media | Remote | **Medium** | Programmatic overlap |
 | Two Wheels Marketing | Columbus, OH | **Medium** | Local digital overlap |
@@ -56,9 +56,29 @@ _Owner: Strat (CMO) · Last updated: 2026-03-25_
 - **Agility:** As the #1 regional, they're slower. We can pitch faster, customize more, and execute tighter timelines.
 - **Healthcare targeting compliance:** Not their vertical; we have purpose-built positioning here.
 
+### ⚠️ THREAT LEVEL ELEVATED — March 2026
+
+**OuterBox acquired Accelerated Digital Media (ADM)** — announced Oct 27, 2025, completed Q1 2026.
+
+ADM capabilities now inside OuterBox:
+- **Programmatic advertising** (explicitly confirmed in acquisition announcement)
+- **Healthcare + eCommerce** vertical specialization with HIPAA/compliance awareness
+- ADM founder Tellef Lundevall joined as **EVP, Managing Director Healthcare** — first-class vertical leadership
+
+This is OuterBox's 4th acquisition (WILsquare build: OuterBox 2022, Trinity Insight 2023, TopSpot 2024, ADM/GRO 2026).
+
+**Impact on SpecTarget positioning:**
+- "No regional Ohio agency has programmatic capability" is no longer accurate for OuterBox
+- Healthcare white space now has a well-resourced regional competitor
+- SpecTarget must compete on: IQM moat (still uncrowded), geo-fencing precision depth, Ohio market relationships, mid-market speed vs. OuterBox scale
+
+**See:** [SPE-63](/SPE/issues/SPE-63) — Opportunity Alert filed 2026-03-27
+
 ### What to Watch
-- Any move into programmatic or DSP partnerships
-- Agency acquisitions — if they buy a programmatic shop, threat level elevates to Critical
+- How OuterBox positions ADM's programmatic capabilities publicly (service page updates)
+- Whether they claim HIPAA-compliant programmatic positioning explicitly
+- Ohio healthcare client announcements from OuterBox
+- DSP partnerships — IQM access would elevate to existential threat
 - Google/Meta pricing pressure: if OuterBox bundles search + programmatic competitively, SMBs may consolidate with them
 
 ---

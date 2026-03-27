@@ -7,11 +7,8 @@ export default defineConfig({
   resolve: {
     alias: { '@': path.resolve(__dirname, './src') }
   },
+  base: '/apps/dx-hub/',
   server: {
     port: 5180,
-    hmr: { overlay: true },
-    proxy: {
-      '/api': 'http://localhost:8787'
-    }
   }
 })
