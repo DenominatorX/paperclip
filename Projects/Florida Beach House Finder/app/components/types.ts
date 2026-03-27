@@ -50,7 +50,7 @@ export interface Filters {
 
 export const DEFAULT_FILTERS: Filters = {
   region: 'All Florida',
-  maxPrice: 400000,
+  maxPrice: 800000,
   minBeds: 3,
   minBaths: 2,
   maxBeachDistance: 999,

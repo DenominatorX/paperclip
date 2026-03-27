@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
 
   // ── Parse filters ──────────────────────────────────────────────────────────
   const region       = searchParams.get('region') ?? undefined;
-  const maxPrice     = parseInt(searchParams.get('maxPrice') ?? '400000', 10);
+  const maxPrice     = parseInt(searchParams.get('maxPrice') ?? '800000', 10);
   const minBeds      = parseFloat(searchParams.get('minBeds') ?? '3');
   const minBaths     = parseFloat(searchParams.get('minBaths') ?? '2');
   const maxBeachDist = parseFloat(searchParams.get('maxBeachDistance') ?? '999');

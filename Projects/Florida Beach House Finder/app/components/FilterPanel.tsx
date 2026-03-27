@@ -68,12 +68,12 @@ export default function FilterPanel({ filters, onChange, onClose }: Props) {
           <span className="text-sm font-bold" style={{ color: 'var(--accent)' }}>
             ${(filters.maxPrice / 1000).toFixed(0)}K
           </span>
-          <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>$400K</span>
+          <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>$800K</span>
         </div>
         <input
           type="range"
           min={100000}
-          max={400000}
+          max={800000}
           step={5000}
           value={filters.maxPrice}
           onChange={e => onChange({ maxPrice: +e.target.value })}
@@ -207,7 +207,7 @@ export default function FilterPanel({ filters, onChange, onClose }: Props) {
       {/* Reset */}
       <button
         onClick={() => onChange({
-          maxPrice: 400000,
+          maxPrice: 800000,
           minBeds: 3,
           minBaths: 2,
           maxBeachDistance: 999,

@@ -62,7 +62,7 @@ function parseCsvRows(csv: string): RedfinRawListing[] {
 
 function safeNum(val: string | undefined): number | undefined {
   if (!val || val === '') return undefined;
-  const n = parseFloat(val.replace(/[^0-9.]/g, ''));
+  const n = parseFloat(val.replace(/[^0-9.\-]/g, ''));
   return isNaN(n) ? undefined : n;
 }
 
