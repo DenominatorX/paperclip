@@ -125,7 +125,7 @@ const APPS = [
     icon: PlaneTakeoff,
     color: '#60a5fa',
     badge: 'Active',
-    path: '/tools/flight-search',
+    path: '/tools/flight-search.html',
     category: 'Resources',
   },
 ]
