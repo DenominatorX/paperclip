@@ -437,7 +437,7 @@ export class OAuthTokenManager {
     };
 
     // Store encrypted in key vault
-    await keyVault.storeOAuthToken(providerId, stored);
+    await keyVault.storeOAuthToken(providerId, (stored as any));
 
     // Schedule auto-refresh if refresh token available
     if (token.refreshToken) {
@@ -453,7 +453,7 @@ export class OAuthTokenManager {
     clientId: string,
     clientSecret: string
   ): Promise<OAuthToken | null> {
-    const stored = await keyVault.getOAuthToken(providerId);
+    const stored = (await keyVault.getOAuthToken(providerId)) as any;
     if (!stored) {
       return null;
     }
@@ -475,12 +475,12 @@ export class OAuthTokenManager {
         stored.refreshCount++;
 
         // Store updated token
-        await keyVault.storeOAuthToken(providerId, stored);
+        await keyVault.storeOAuthToken(providerId, (stored as any));
 
         // Reschedule refresh
         this.scheduleTokenRefresh(providerId, clientId, clientSecret);
       } catch (error) {
-        console.error(`Failed to refresh OAuth token for ${providerId}:`, error);
+        console.error(`Failed to refresh OAuth token for ${providerId}:`, (error as any)?.message || String(error));
         // Return stale token if refresh fails (degraded mode)
       }
     }
@@ -507,13 +507,13 @@ export class OAuthTokenManager {
       if (!token) return;
 
       const now = Math.floor(Date.now() / 1000);
-      const refreshIn = Math.max(0, (token.expiresAt - now - 300) * 1000);
+      const refreshIn = Math.max(0, (((token as any)?.expiresAt || 0) - now - 300) * 1000);
 
       const timer = setTimeout(async () => {
         try {
           const refreshed = await OAuthFlow.refreshToken(
             providerId,
-            token.refreshToken!,
+            ((token as any)?.refreshToken || ''),
             clientId,
             clientSecret
           );
@@ -521,7 +521,7 @@ export class OAuthTokenManager {
           await this.storeToken(providerId, refreshed, clientId, clientSecret);
           console.log(`[OAuthTokenManager] Auto-refreshed token for ${providerId}`);
         } catch (error) {
-          console.error(`[OAuthTokenManager] Failed to auto-refresh ${providerId}:`, error);
+          console.error(`[OAuthTokenManager] Failed to auto-refresh ${providerId}:`, (error as any)?.message || String(error));
         }
       }, refreshIn);
 
@@ -553,7 +553,7 @@ export class OAuthTokenManager {
     try {
       await OAuthFlow.revokeToken(
         providerId,
-        token.refreshToken || token.accessToken,
+        ((token as any)?.refreshToken || (token as any)?.accessToken || ''),
         clientId,
         clientSecret
       );

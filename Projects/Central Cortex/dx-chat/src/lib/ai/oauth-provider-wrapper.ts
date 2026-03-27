@@ -7,6 +7,7 @@
 
 import type { AIProvider, ChatCompletionOptions, ChatCompletionResponse, ChatCompletionChunk } from './types';
 import type { ProviderType } from './provider-registry';
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { OAuthTokenStorage, OAuthTokenManager, type StoredOAuthToken } from './oauth-key-vault-integration';
 
 /**

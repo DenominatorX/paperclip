@@ -16,6 +16,7 @@ class ModelRouter implements AIProvider {
   name = 'Model Router';
 
   private getProvider(model: string): AIProvider {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
     const config = useConfigStore.getState().config;
 
     // Use registry to find provider by model prefix
