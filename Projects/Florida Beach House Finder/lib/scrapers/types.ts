@@ -62,8 +62,21 @@ export interface ZillowRawListing {
   unformattedPrice?: number;
 }
 
-/** Raw data shape from Redfin Stingray /api/gis-csv */
+/** Raw data shape from Redfin Stingray /api/gis-csv (after header normalization) */
 export interface RedfinRawListing {
+  // Normalized keys (after parseCsvRows header mapping)
+  MLS_ID?: string;
+  URL?: string;
+  STATE?: string;
+  ZIP?: string;
+  SQFT?: string;
+  LOT_SIZE?: string;
+  YEAR_BUILT?: string;
+  PROPERTY_TYPE?: string;
+  LIST_DATE?: string;
+  SOLD_DATE?: string;
+  DOM?: string;
+  // Original keys (fallbacks / in case normalization changes)
   MLS?: string;
   'MLS#'?: string;
   PRICE?: string;
@@ -74,14 +87,13 @@ export interface RedfinRawListing {
   'ZIP OR POSTAL CODE'?: string;
   ADDRESS?: string;
   CITY?: string;
-  STATE?: string;
   LATITUDE?: string;
   LONGITUDE?: string;
-  URL?: string;
   'PROPERTY TYPE'?: string;
   'YEAR BUILT'?: string;
   'DAYS ON MARKET'?: string;
   'LIST DATE'?: string;
+  [key: string]: string | undefined;
 }
 
 /** Raw data from Realtor.com RapidAPI */
