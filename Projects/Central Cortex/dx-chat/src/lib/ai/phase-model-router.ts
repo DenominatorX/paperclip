@@ -4,6 +4,8 @@
  * Extends ModelRouter with DX-Framework lifecycle phase validation.
  * Enforces model allowlists per phase, fails fast if model not allowed,
  * and provides smart fallback suggestions.
+ *
+ * Gate requirement: At least one model from EACH provider in EACH phase
  */
 
 import type { AIProvider, ChatCompletionOptions, ChatCompletionChunk, ChatCompletionResponse } from './types';
@@ -39,6 +41,7 @@ export interface PhaseConfig {
 
 /**
  * Built-in phase profiles for DX-Framework lifecycle
+ * Uses actual model names registered in ProviderRegistry
  */
 export const PHASE_PROFILES: Record<LifecyclePhase, PhaseConfig> = {
   planning: {
@@ -46,15 +49,31 @@ export const PHASE_PROFILES: Record<LifecyclePhase, PhaseConfig> = {
     name: 'Planning Phase',
     description: 'Initial ideation and planning. Fast, cheap models preferred.',
     allowedModels: [
-      'claude-haiku-4-5-20251001', // Fast, cheap
-      'gpt-4-turbo',
-      'gpt-4-mini',
-      'gemini-2-flash',
+      // Anthropic (Claude) - fast, cheap
+      'claude-haiku-4-5-20251001',
+      // OpenAI (GPT) - fast, cheap
+      'gpt-4o-mini',
+      // Google (Gemini) - fast, cheap
+      'gemini-3.1-flash-lite',
+      // xAI (Grok) - fast
+      'grok-3-mini-fast',
+      // OpenRouter - auto selects cheap model
+      'openrouter/auto',
+      // Minimax - cost-effective
+      'minimax-01',
+      // Cohere - cost-effective
+      'command-light',
+      // Mistral - cost-effective
+      'mistral-small-latest',
+      // DeepSeek - most cost-effective
+      'deepseek-chat',
+      // Ollama - local, free
+      'llama2',
     ],
     suggestedModel: 'claude-haiku-4-5-20251001',
     requiresTools: false,
     requiresStreaming: false,
-    costBudget: 0.1, // 10 cents per 1M tokens
+    costBudget: 0.1,
   },
 
   drafting: {
@@ -62,18 +81,38 @@ export const PHASE_PROFILES: Record<LifecyclePhase, PhaseConfig> = {
     name: 'Drafting Phase',
     description: 'Content creation and iteration. Balanced speed and quality.',
     allowedModels: [
+      // Anthropic (Claude) - all tiers
+      'claude-haiku-4-5-20251001',
       'claude-sonnet-4-6',
       'claude-opus-4-6',
-      'claude-haiku-4-5-20251001',
-      'gpt-4-turbo',
-      'gpt-4',
-      'gemini-2-pro',
-      'gemini-2-flash',
+      // OpenAI (GPT) - balanced
+      'gpt-4o-mini',
+      'gpt-4o',
+      // Google (Gemini) - balanced
+      'gemini-3.1-flash-lite',
+      'gemini-2.5-pro',
+      // xAI (Grok) - balanced
+      'grok-3',
+      // OpenRouter - mixed models
+      'openrouter/auto',
+      // Minimax - balanced
+      'minimax-01',
+      'minimax-01-vision',
+      // Cohere - balanced
+      'command-r',
+      // Mistral - balanced
+      'mistral-medium-latest',
+      'mistral-large-latest',
+      // DeepSeek - balanced
+      'deepseek-chat',
+      'deepseek-coder',
+      // Ollama - local mixed
+      'neural-chat',
     ],
     suggestedModel: 'claude-sonnet-4-6',
     requiresTools: true,
     requiresStreaming: true,
-    costBudget: 1.0, // $1 per 1M tokens
+    costBudget: 1.0,
   },
 
   review: {
@@ -81,16 +120,31 @@ export const PHASE_PROFILES: Record<LifecyclePhase, PhaseConfig> = {
     name: 'Review Phase',
     description: 'Quality assurance and thorough analysis. Best models.',
     allowedModels: [
-      'claude-opus-4-6',
+      // Anthropic (Claude) - premium tiers
       'claude-sonnet-4-6',
-      'gpt-4-turbo',
-      'gpt-4',
-      'gemini-2-pro',
+      'claude-opus-4-6',
+      // OpenAI (GPT) - premium
+      'gpt-4o',
+      // Google (Gemini) - pro tier
+      'gemini-2.5-pro',
+      'gemini-3-deep-think',
+      // xAI (Grok) - premium
+      'grok-3-fast',
+      // OpenRouter - premium
+      'openrouter/auto',
+      // Minimax - premium
+      'minimax-01-vision',
+      // Cohere - premium
+      'command-r-plus',
+      // Mistral - large tier
+      'mistral-large-latest',
+      // DeepSeek - chat model
+      'deepseek-chat',
     ],
     suggestedModel: 'claude-opus-4-6',
     requiresTools: true,
     requiresStreaming: true,
-    costBudget: 5.0, // $5 per 1M tokens
+    costBudget: 5.0,
   },
 
   publishing: {
@@ -98,14 +152,29 @@ export const PHASE_PROFILES: Record<LifecyclePhase, PhaseConfig> = {
     name: 'Publishing Phase',
     description: 'Final output for external use. Premium models only.',
     allowedModels: [
+      // Anthropic (Claude) - best tier
       'claude-opus-4-6',
-      'gpt-4-turbo',
-      'gemini-2-pro',
+      // OpenAI (GPT) - best tier
+      'gpt-4o',
+      // Google (Gemini) - pro tier
+      'gemini-2.5-pro',
+      // xAI (Grok) - premium
+      'grok-3-fast',
+      // OpenRouter - premium tier
+      'openrouter/auto',
+      // Minimax - vision enabled
+      'minimax-01-vision',
+      // Cohere - enterprise
+      'command-r-plus',
+      // Mistral - large
+      'mistral-large-latest',
+      // DeepSeek - best model
+      'deepseek-chat',
     ],
     suggestedModel: 'claude-opus-4-6',
     requiresTools: false,
     requiresStreaming: false,
-    costBudget: 10.0, // $10 per 1M tokens
+    costBudget: 10.0,
   },
 };
 
@@ -116,36 +185,23 @@ class PhaseRegistry {
   private phases = new Map<LifecyclePhase, PhaseConfig>();
 
   constructor() {
-    // Initialize with built-in profiles
     for (const [phaseId, config] of Object.entries(PHASE_PROFILES)) {
       this.phases.set(phaseId as LifecyclePhase, config);
     }
   }
 
-  /**
-   * Register or override a phase configuration
-   */
   registerPhase(config: PhaseConfig) {
     this.phases.set(config.phaseId, config);
   }
 
-  /**
-   * Get phase configuration by ID
-   */
   getPhase(phaseId: LifecyclePhase): PhaseConfig | undefined {
     return this.phases.get(phaseId);
   }
 
-  /**
-   * List all registered phases
-   */
   listPhases(): PhaseConfig[] {
     return Array.from(this.phases.values());
   }
 
-  /**
-   * Check if a model is allowed in a given phase
-   */
   isModelAllowed(phaseId: LifecyclePhase, model: string): boolean {
     const phase = this.getPhase(phaseId);
     if (!phase) {
@@ -155,9 +211,6 @@ class PhaseRegistry {
     return phase.allowedModels.includes(model);
   }
 
-  /**
-   * Get models allowed in a phase
-   */
   getAllowedModels(phaseId: LifecyclePhase): string[] {
     const phase = this.getPhase(phaseId);
     if (!phase) {
@@ -167,9 +220,6 @@ class PhaseRegistry {
     return [...phase.allowedModels];
   }
 
-  /**
-   * Get the suggested model for a phase
-   */
   getSuggestedModel(phaseId: LifecyclePhase): string {
     const phase = this.getPhase(phaseId);
     if (!phase) {
@@ -179,10 +229,6 @@ class PhaseRegistry {
     return phase.suggestedModel;
   }
 
-  /**
-   * Get an allowed fallback model for a phase
-   * (picks the first allowed model that isn't the target model)
-   */
   getFallbackModel(phaseId: LifecyclePhase, excludeModel?: string): string | undefined {
     const phase = this.getPhase(phaseId);
     if (!phase) {
@@ -201,11 +247,8 @@ export class PhaseModelRouter implements AIProvider {
   name = 'Phase-Aware Model Router';
 
   private phaseRegistry = new PhaseRegistry();
-  private currentPhase: LifecyclePhase = 'drafting'; // Default to drafting
+  private currentPhase: LifecyclePhase = 'drafting';
 
-  /**
-   * Set the current lifecycle phase
-   */
   setPhase(phase: LifecyclePhase) {
     const config = this.phaseRegistry.getPhase(phase);
     if (!config) {
@@ -215,177 +258,114 @@ export class PhaseModelRouter implements AIProvider {
     this.currentPhase = phase;
   }
 
-  /**
-   * Get the current lifecycle phase
-   */
   getPhase(): LifecyclePhase {
     return this.currentPhase;
   }
 
-  /**
-   * Get the current phase configuration
-   */
   getPhaseConfig(): PhaseConfig {
     const config = this.phaseRegistry.getPhase(this.currentPhase);
     if (!config) {
-      throw new Error(`Phase configuration not found: ${this.currentPhase}`);
+      throw new Error(`Phase not found: ${this.currentPhase}`);
     }
-
     return config;
   }
 
-  /**
-   * Get allowed models for the current phase
-   */
+  getPhaseRegistry(): PhaseRegistry {
+    return this.phaseRegistry;
+  }
+
   getAllowedModels(): string[] {
     return this.phaseRegistry.getAllowedModels(this.currentPhase);
   }
 
-  /**
-   * Get the suggested model for the current phase
-   */
   getSuggestedModel(): string {
     return this.phaseRegistry.getSuggestedModel(this.currentPhase);
   }
 
-  /**
-   * Validate that a model is allowed in the current phase
-   * Throws if model not allowed
-   */
-  private validateModel(model: string) {
-    if (!this.phaseRegistry.isModelAllowed(this.currentPhase, model)) {
-      const allowed = this.getAllowedModels();
-      const suggested = this.getSuggestedModel();
-
-      throw new Error(
-        `Model "${model}" is not allowed in ${this.currentPhase} phase. ` +
-        `Allowed models: ${allowed.join(', ')}. ` +
-        `Suggested: ${suggested}`
-      );
-    }
-  }
-
-  /**
-   * Validate options against phase requirements
-   */
-  private validateOptions(options: ChatCompletionOptions) {
-    const phaseConfig = this.getPhaseConfig();
-
-    // Validate model is allowed in phase
-    this.validateModel(options.model);
-
-    // Validate tool support if required
-    if (phaseConfig.requiresTools && options.tools && options.tools.length > 0) {
-      // In a full implementation, check if provider supports tools
-      // For now, just ensure tools field is present if required
-    }
-
-    // Validate streaming if required
-    if (phaseConfig.requiresStreaming && !options.stream) {
-      console.warn(
-        `Phase "${this.currentPhase}" recommends streaming, but stream=false in options`
-      );
-    }
-  }
-
-  /**
-   * Get a fallback model if the current one fails
-   */
-  private getFallbackModel(currentModel: string): string | undefined {
-    return this.phaseRegistry.getFallbackModel(this.currentPhase, currentModel);
-  }
-
-  /**
-   * Sync allowed models list if phase changes mid-operation
-   */
-  private ensureModelAllowed(options: ChatCompletionOptions) {
-    if (!this.phaseRegistry.isModelAllowed(this.currentPhase, options.model)) {
-      throw new Error(
-        `Model "${options.model}" is no longer allowed in ${this.currentPhase} phase`
-      );
-    }
-  }
-
-  /**
-   * Chat completion with phase validation
-   */
-  async chat(options: ChatCompletionOptions): Promise<ChatCompletionResponse> {
-    this.validateOptions(options);
-
-    try {
-      return await aiRouter.chat(options);
-    } catch (error) {
-      const fallback = this.getFallbackModel(options.model);
-
-      if (fallback) {
-        console.warn(
-          `Model "${options.model}" failed in ${this.currentPhase} phase. ` +
-          `Falling back to "${fallback}". Error: ${error}`
-        );
-
-        try {
-          this.validateModel(fallback);
-          return await aiRouter.chat({ ...options, model: fallback, fallbackModel: undefined });
-        } catch (fallbackError) {
-          // Fallback also failed, throw original error
-          throw error;
-        }
-      }
-
-      throw error;
-    }
-  }
-
-  /**
-   * Streaming chat completion with phase validation
-   */
-  async *streamChat(options: ChatCompletionOptions): AsyncGenerator<ChatCompletionChunk> {
-    this.validateOptions(options);
-    options.stream = true; // Ensure streaming is enabled
-
-    try {
-      yield* aiRouter.streamChat(options);
-    } catch (error) {
-      const fallback = this.getFallbackModel(options.model);
-
-      if (fallback) {
-        console.warn(
-          `Model "${options.model}" failed in ${this.currentPhase} phase. ` +
-          `Falling back to "${fallback}". Error: ${error}`
-        );
-
-        try {
-          this.validateModel(fallback);
-          yield* aiRouter.streamChat({
-            ...options,
-            model: fallback,
-            fallbackModel: undefined,
-            stream: true,
-          });
-        } catch (fallbackError) {
-          // Fallback also failed, throw original error
-          throw error;
-        }
-      } else {
-        throw error;
-      }
-    }
-  }
-
-  /**
-   * Register a custom phase profile
-   */
   registerPhaseProfile(config: PhaseConfig) {
     this.phaseRegistry.registerPhase(config);
   }
 
-  /**
-   * Get phase registry for advanced usage
-   */
-  getPhaseRegistry(): PhaseRegistry {
-    return this.phaseRegistry;
+  async chat(options: ChatCompletionOptions): Promise<ChatCompletionResponse> {
+    const phase = this.getPhaseConfig();
+
+    if (!phase.allowedModels.includes(options.model)) {
+      const allowed = this.getAllowedModels();
+      throw new Error(
+        `Model "${options.model}" is not allowed in ${this.currentPhase} phase. ` +
+          `Allowed models: ${allowed.join(', ')}`
+      );
+    }
+
+    if (phase.requiresStreaming && !options.stream) {
+      console.warn(
+        `[PhaseRouter] The ${this.currentPhase} phase recommends streaming. ` +
+        `Consider enabling stream: true for better UX.`
+      );
+    }
+
+    const allowedModel = options.model;
+    const fallback = phase.allowedModels.find((m) => m !== allowedModel);
+
+    try {
+      return await aiRouter.chat({
+        ...options,
+        stream: options.stream ?? phase.requiresStreaming,
+      });
+    } catch (err) {
+      if (fallback) {
+        console.warn(
+          `[PhaseRouter] Failed with ${allowedModel}, trying fallback: ${fallback}`
+        );
+        return await aiRouter.chat({
+          ...options,
+          model: fallback,
+          stream: options.stream ?? phase.requiresStreaming,
+        });
+      }
+      throw err;
+    }
+  }
+
+  async *streamChat(options: ChatCompletionOptions): AsyncGenerator<ChatCompletionChunk> {
+    const phase = this.getPhaseConfig();
+
+    if (!phase.allowedModels.includes(options.model)) {
+      const allowed = this.getAllowedModels();
+      throw new Error(
+        `Model "${options.model}" is not allowed in ${this.currentPhase} phase. ` +
+        `Allowed models: ${allowed.join(', ')}`
+      );
+    }
+
+    const allowedModel = options.model;
+    const fallback = phase.allowedModels.find((m) => m !== allowedModel);
+
+    try {
+      for await (const chunk of aiRouter.streamChat({
+        ...options,
+        stream: true,
+        model: allowedModel,
+      })) {
+        yield chunk;
+      }
+    } catch (err) {
+      if (fallback) {
+        console.warn(
+          `[PhaseRouter] Stream failed with ${allowedModel}, trying fallback: ${fallback}`
+        );
+        for await (const chunk of aiRouter.streamChat({
+          ...options,
+          stream: true,
+          model: fallback,
+        })) {
+          yield chunk;
+        }
+      } else {
+        throw err;
+      }
+    }
   }
 }
 
-// Export singleton instance
 export const phaseRouter = new PhaseModelRouter();
