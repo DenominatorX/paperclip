@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Themes ──────────────────────────────────────────────────────────────── */
+
+/* Pearl — ivory/white with warm gold */
+[data-theme="pearl"], :root {
+  --bg:                  #fafaf8;
+  --bg-card:             #ffffff;
+  --bg-elevated:         #f5f3ef;
+  --bg-hover:            #ece8de;
+  --text-primary:        #1a1410;
+  --text-secondary:      #5a4e3c;
+  --text-muted:          #9a8c78;
+  --accent:              #b8860b;
+  --accent-hover:        #9a6f09;
+  --accent-text:         #ffffff;
+  --border:              #e8e0d0;
+  --border-light:        #f0e8d8;
+  --pill-bg:             #f0ece4;
+  --pill-active-bg:      rgba(184,134,11,0.12);
+  --pill-active-border:  #b8860b;
+  --pill-active-text:    #7a5808;
+  --pool-badge:          #0284c7;
+  --pool-ready-badge:    #d97706;
+  --font-display:        'Cormorant Garamond', Georgia, serif;
+  --font-body:           'Inter', system-ui, sans-serif;
+  --radius:              12px;
+  --shadow-card:         0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-panel:        0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
+}
+
+/* Coastal Noir — deep navy/midnight + seafoam */
+[data-theme="coastal-noir"] {
+  --bg:                  #080d18;
+  --bg-card:             #0c1524;
+  --bg-elevated:         #111d30;
+  --bg-hover:            #162238;
+  --text-primary:        #e2ede9;
+  --text-secondary:      #7aa8a0;
+  --text-muted:          #3a5850;
+  --accent:              #2dd4bf;
+  --accent-hover:        #14b8a6;
+  --accent-text:         #041010;
+  --border:              #1a2d42;
+  --border-light:        #1e3550;
+  --pill-bg:             rgba(255,255,255,0.04);
+  --pill-active-bg:      rgba(45,212,191,0.12);
+  --pill-active-border:  #2dd4bf;
+  --pill-active-text:    #2dd4bf;
+  --pool-badge:          #38bdf8;
+  --pool-ready-badge:    #fbbf24;
+  --font-display:        'Inter', system-ui, sans-serif;
+  --font-body:           'Inter', system-ui, sans-serif;
+  --radius:              10px;
+  --shadow-card:         0 1px 4px rgba(0,0,0,0.4), 0 4px 16px rgba(0,0,0,0.3);
+  --shadow-panel:        0 8px 40px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* Sunset — warm coral/sand + ocean blues */
+[data-theme="sunset"] {
+  --bg:                  #fff8f2;
+  --bg-card:             #ffffff;
+  --bg-elevated:         #fff1e6;
+  --bg-hover:            #fce5cf;
+  --text-primary:        #1a0d05;
+  --text-secondary:      #974210;
+  --text-muted:          #c07850;
+  --accent:              #ea580c;
+  --accent-hover:        #c2410c;
+  --accent-text:         #ffffff;
+  --border:              #f0d4bb;
+  --border-light:        #f8e8d5;
+  --pill-bg:             #fce8d8;
+  --pill-active-bg:      rgba(234,88,12,0.12);
+  --pill-active-border:  #ea580c;
+  --pill-active-text:    #9a3808;
+  --pool-badge:          #0ea5e9;
+  --pool-ready-badge:    #d97706;
+  --font-display:        'Playfair Display', Georgia, serif;
+  --font-body:           'Inter', system-ui, sans-serif;
+  --radius:              14px;
+  --shadow-card:         0 1px 4px rgba(234,88,12,0.05), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-panel:        0 8px 32px rgba(234,88,12,0.07), 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* ── Base ────────────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── Animations ──────────────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.fade-in  { animation: fadeIn .22s ease both; }
+.slide-up { animation: slideUp .3s cubic-bezier(0.32,0.72,0,1) both; }
+.spin     { animation: spin 1s linear infinite; }
+.shimmer  {
+  background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--bg-hover) 50%, var(--bg-elevated) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite;
+}

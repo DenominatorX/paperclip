@@ -1,0 +1,184 @@
+// Prisma schema for HomeQuest — Advanced Home Search (v1.0)
+// Supports 75+ advanced criteria for any US location
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Listing {
+  id     String @id @default(cuid())
+
+  // Source
+  source    String // "zillow" | "redfin" | "realtor" | "claude"
+  sourceId  String // unique ID on source platform
+  sourceUrl String // deep link back to source listing
+
+  // Property address
+  address String
+  city    String
+  state   String
+  zip     String
+
+  // Search region / location label (flexible, user-defined)
+  region String @default("All")
+
+  // Financials
+  price Int // asking price in USD
+
+  // Size
+  beds         Float
+  baths        Float
+  sqft         Int?
+  lotSizeSqft  Int?
+
+  // Standard features
+  hasPool    Boolean @default(false)
+  poolReady  Boolean @default(false)
+  hasParking Boolean @default(false)
+  yearBuilt  Int?
+
+  // Beach proximity (computed at ingest)
+  nearestBeach       String?
+  beachDistanceMiles Float   @default(999)
+  beachProximity     String? // "walkable" | "close" | "nearby" | "far"
+
+  // GPS
+  lat Float?
+  lng Float?
+
+  // Media + content
+  images      String  @default("[]") // JSON array of image URLs
+  description String?
+
+  // ── HOA & Community ──────────────────────────────────────────────────────
+  hoaMonthlyFee     Float?   // monthly HOA dues in USD
+  hoaSentimentScore Float?   // 0-10 computed from reviews
+  hoaAllowsRentals  Boolean?
+  hoaAllowsPets     Boolean?
+  hoaPetRestrictions String? // text description of pet restrictions
+  hoaAllowsRv       Boolean?
+  cddFee            Float?   // annual CDD fee in USD
+  cddActive         Boolean?
+  isGated           Boolean  @default(false)
+  isAgeRestricted   Boolean  @default(false) // 55+ community
+
+  // ── Advanced Financials ──────────────────────────────────────────────────
+  pricePerSqft        Float? // price / sqft
+  propertyTaxAnnual   Float? // annual property tax in USD
+  propertyTaxRate     Float? // tax rate as decimal (e.g. 0.012)
+  appreciationRate5yr Float? // 5-year appreciation rate as decimal
+  rentalIncomePotential Float? // estimated monthly rental income
+  daysOnMarket        Int?
+  priceReductions     Int?   // number of price reductions
+  comparableSalesAvg  Float? // avg price of comparable recent sales
+  estMonthlyPayment   Float? // estimated PITI at 20% down, current rate
+  estInsuranceCost    Float? // estimated annual homeowners insurance
+
+  // ── Safety & Hazard ──────────────────────────────────────────────────────
+  femaFloodZone         String?  // e.g. "AE", "X", "VE"
+  floodInsuranceRequired Boolean?
+  floodInsuranceCost    Float?   // estimated annual flood insurance
+  hurricaneZone         String?  // wind zone category
+  stormSurgeRisk        String?  // "low" | "moderate" | "high" | "extreme"
+  wildfireRisk          String?  // "low" | "moderate" | "high" | "extreme"
+  crimeIndexOverall     Float?   // 0-100 (lower is safer)
+  violentCrimeRate      Float?   // per 100k residents
+  propertyCrimeRate     Float?   // per 100k residents
+
+  // ── Environment & Livability ─────────────────────────────────────────────
+  elevationFt        Float?   // elevation above sea level in feet
+  aqiAvg             Float?   // annual average air quality index
+  noiseLevelScore    Float?   // 0-10 (lower is quieter)
+  treeCanopyPct      Float?   // % tree canopy coverage in neighborhood
+  walkScore          Int?     // Walk Score 0-100
+  bikeScore          Int?     // Bike Score 0-100
+  naturalLightRating Float?   // 0-10 estimated natural light
+  westFacingBackyard Boolean? // backyard faces west (afternoon sun)
+
+  // ── Utilities & Infrastructure ───────────────────────────────────────────
+  internetTier          String? // "fiber" | "cable" | "dsl" | "satellite"
+  cellSignalScore       Float?  // 0-10 average across carriers
+  powerOutageHrsPerYr   Float?  // average annual power outage hours
+  waterSource           String? // "municipal" | "well"
+  sewerOrSeptic         String? // "sewer" | "septic"
+  solarPotentialScore   Float?  // 0-10 solar panel viability
+
+  // ── Property Features ────────────────────────────────────────────────────
+  poolType            String?  // "inground" | "above-ground" | "screened" | null
+  garageCapacity      Int?     // number of cars
+  drivewayType        String?  // "concrete" | "paver" | "gravel" | "asphalt"
+  evCharger           Boolean?
+  solarPanels         Boolean?
+  smartHome           Boolean?
+  hasBasement         Boolean?
+  backyardPrivacyScore Float?  // 0-10 (fencing, hedges, elevation)
+
+  // ── Distance Fields (miles) ──────────────────────────────────────────────
+  distBeachMiles              Float?
+  distSchoolElementaryMiles   Float?
+  distSchoolMiddleMiles       Float?
+  distSchoolHighMiles         Float?
+  distHospitalMiles           Float?
+  distUrgentCareMiles         Float?
+  distPharmacyMiles           Float?
+  distGroceryMiles            Float?
+  distTargetMiles             Float?
+  distGymMiles                Float?
+  distAirportMiles            Float?
+  distHighwayMiles            Float?
+  distGolfCourseMiles         Float?
+  distTennisMiles             Float?
+  distFarmersMarketMiles      Float?
+  distHoaOfficeMiles          Float?
+  restaurantCountWithin1Mile  Int?
+
+  // ── School Ratings ───────────────────────────────────────────────────────
+  schoolRatingElementary Float?  // 0-10
+  schoolRatingMiddle     Float?  // 0-10
+  schoolRatingHigh       Float?  // 0-10
+  schoolDistrict         String?
+
+  // Timestamps
+  listedAt  DateTime?
+  scrapedAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Soft delete / deactivation
+  isActive Boolean @default(true)
+
+  @@unique([source, sourceId])
+  @@index([region])
+  @@index([price])
+  @@index([beachProximity])
+  @@index([isActive])
+  @@index([scrapedAt])
+  @@index([state])
+  @@index([city])
+}
+
+model ScrapeRun {
+  id         String    @id @default(cuid())
+  source     String    // "zillow" | "redfin" | "realtor" | "claude"
+  status     String    // "running" | "done" | "error"
+  found      Int       @default(0)
+  saved      Int       @default(0)
+  error      String?
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+}
+
+model SearchLocation {
+  id           String   @id @default(cuid())
+  label        String   // user-defined name (e.g. "Austin suburbs")
+  city         String?
+  state        String?
+  zip          String?
+  radiusMiles  Float    @default(25)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
