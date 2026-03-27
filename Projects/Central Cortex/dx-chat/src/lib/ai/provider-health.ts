@@ -311,7 +311,7 @@ class ProviderHealthService {
   /**
    * Record a failed request
    */
-  recordError(providerId: ProviderType, error: Error) {
+  recordError(providerId: ProviderType, _error: Error) {
     const metrics = this.metrics.get(providerId);
     if (!metrics) return;
 
@@ -408,3 +408,26 @@ class ProviderHealthService {
 
 // Export singleton instance
 export const providerHealthService = new ProviderHealthService();
+
+/**
+ * Alias export for test compatibility
+ */
+export const providerHealth = {
+  getHealthStatus: (providerId: ProviderType) => {
+    const metrics = providerHealthService.getMetrics(providerId);
+    return metrics ? {
+      status: metrics.errorRate < 20 ? 'healthy' : metrics.errorRate < 50 ? 'degraded' : 'unhealthy',
+      availability: metrics.availability,
+      responseTime: metrics.avgResponseTime,
+      lastCheck: metrics.lastCheck,
+    } : null;
+  },
+  getMetrics: (providerId: ProviderType) => providerHealthService.getMetrics(providerId),
+  getProfile: (providerId: ProviderType) => providerHealthService.getProfile(providerId),
+  recordSuccess: (providerId: ProviderType, responseTime: number) => providerHealthService.recordSuccess(providerId, responseTime),
+  recordError: (providerId: ProviderType, error: Error) => providerHealthService.recordError(providerId, error),
+  suggestFallback: (providerId: ProviderType, errorMessage: string) => providerHealthService.suggestFallback(providerId, errorMessage),
+  startHealthChecks: (intervalMs?: number) => providerHealthService.startHealthChecks(intervalMs),
+  stopHealthChecks: () => providerHealthService.stopHealthChecks(),
+  getDashboard: () => providerHealthService.getDashboard(),
+};

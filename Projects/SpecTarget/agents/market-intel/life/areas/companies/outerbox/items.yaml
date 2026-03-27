@@ -1,0 +1,50 @@
+entity: OuterBox
+type: competitor
+facts:
+  - id: outerbox-001
+    fact: "HQ: Akron, OH. Revenue ~$29-35M. 319-344 employees. WILsquare Capital portfolio company."
+    source: Q1 2026 Competitive Landscape Report
+    date: 2026-03-26
+    status: active
+
+  - id: outerbox-002
+    fact: "Acquired Accelerated Digital Media (ADM) — announced Oct 27, 2025, completed Q1 2026. ADM founder Tellef Lundevall joined as EVP Managing Director Healthcare."
+    source: Q1 2026 report + martechcube.com
+    date: 2026-03-26
+    status: active
+
+  - id: outerbox-003
+    fact: "ADM capabilities confirmed: paid search, paid social, programmatic display, analytics. Chicago-based, mid-market/enterprise focus."
+    source: Intel scan + acquisition press releases 2026-03-27
+    date: 2026-03-27
+    status: active
+
+  - id: outerbox-004
+    fact: "ADM does NOT have geo-fencing capability — not mentioned in any acquisition sources. SpecTarget geo-fencing moat vs OuterBox is intact."
+    source: Intel scan 2026-03-27
+    date: 2026-03-27
+    status: active
+
+  - id: outerbox-005
+    fact: "ADM HIPAA compliance depth: unconfirmed. Press releases describe healthcare/eCommerce specialization and HIPAA 'awareness' — but depth of programmatic HIPAA capability not yet verified."
+    source: Intel scan 2026-03-27
+    date: 2026-03-27
+    status: active
+
+  - id: outerbox-006
+    fact: "No IQM or political DSP access — political moat vs OuterBox confirmed."
+    source: Q1 2026 Competitive Landscape Report
+    date: 2026-03-26
+    status: active
+
+  - id: outerbox-007
+    fact: "Threat level: CRITICAL (as of Q1 2026). Elevated from High after ADM acquisition."
+    source: Intel 2026-03-27
+    date: 2026-03-27
+    status: active
+
+  - id: outerbox-008
+    fact: "Opportunity Alert on file: SPE-63 (filed 2026-03-27). Intel update comment added 2026-03-27."
+    source: Paperclip
+    date: 2026-03-27
+    status: active

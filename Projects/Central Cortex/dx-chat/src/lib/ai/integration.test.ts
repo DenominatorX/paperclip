@@ -12,13 +12,12 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { providerRegistry } from './provider-registry';
-import { phaseRouter, PHASE_PROFILES, type LifecyclePhase } from './phase-model-router';
+import { phaseRouter, PHASE_PROFILES } from './phase-model-router';
 import { keyVault } from './key-vault';
 import { modelDiscovery } from './model-discovery';
 import { providerHealth } from './provider-health';
 import { aiRouter } from './router';
-import { saveKeyToVault, loadKeyFromVault } from './key-vault-integration';
-import { oauthProviders } from './oauth-providers';
+import { saveKeyToVault } from './key-vault-integration';
 
 // Mock provider APIs for testing
 vi.mock('./key-vault');

@@ -31,7 +31,7 @@ Track which canonical deliverables have been produced. Update this checklist as 
 |---|---|---|
 | Nurture Workflow — HC-1 | `docs/automation/nurture-workflow-hc1-v1.md` | ✅ Done |
 | Funnel Architecture — HC-1 | `docs/automation/funnel-architecture-hc1-v1.md` | ✅ Done |
-| Automation Trigger Register | `docs/automation/trigger-register-v1.md` | ✅ Done (v1.1 — 2026-03-27) |
+| Automation Trigger Register | `docs/automation/trigger-register-v1.md` | ✅ Done (v1.6 — 2026-03-27) |
 | Nurture Workflow — HC-2 | _(pending HC-1 pilot data)_ | ⏳ Pending |
 | Nurture Workflow — POL-1 | _(pending segment prioritization)_ | ⏳ Pending |
 

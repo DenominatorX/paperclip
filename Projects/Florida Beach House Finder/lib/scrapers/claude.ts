@@ -100,10 +100,13 @@ Return a valid JSON array (no markdown, no explanation) with this schema per lis
 
     return parsed
       .filter((item) => item.price && item.price <= 400000 && item.beds >= 3 && item.baths >= 2)
-      .map((item, idx): NormalizedListing => ({
+      .map((item, idx): NormalizedListing => {
+        const slug = (s: string) => s.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const addressSlug = [item.address, item.city, 'FL', item.zip].filter(Boolean).map(slug).join('-');
+        return ({
         source: 'claude',
         sourceId: `claude-${region.toLowerCase().replace(/\s/g, '-')}-${Date.now()}-${idx}`,
-        sourceUrl: item.sourceUrl ?? 'https://www.zillow.com/homes/for_sale/Florida/',
+        sourceUrl: `https://www.zillow.com/homes/${addressSlug}_rb/`,
         address: item.address,
         city: item.city,
         state: item.state ?? 'FL',
@@ -119,7 +122,8 @@ Return a valid JSON array (no markdown, no explanation) with this schema per lis
         description: item.description,
         propertyType: 'Single Family',
         yearBuilt: item.yearBuilt,
-      }));
+      });
+      });
   } catch (err) {
     console.error('[claude] fallback error:', err);
     return [];

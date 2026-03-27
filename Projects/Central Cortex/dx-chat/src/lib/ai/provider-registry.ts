@@ -346,7 +346,7 @@ class ProviderRegistry {
    * Check provider health (basic connectivity check)
    * To be called periodically by a background service
    */
-  async checkHealth(providerId: ProviderType, apiKey: string): Promise<ProviderHealth> {
+  async checkHealth(providerId: ProviderType, _apiKey: string): Promise<ProviderHealth> {
     const provider = this.getProvider(providerId);
     if (!provider) {
       throw new Error(`Provider not found: ${providerId}`);

@@ -1,0 +1,45 @@
+entity: WebFX
+type: competitor
+facts:
+  - id: webfx-001
+    fact: "HQ: Harrisburg, PA. Revenue ~$100-200M. 500+ employees across 33 locations."
+    source: Q1 2026 Competitive Landscape Report
+    date: 2026-03-26
+    status: active
+
+  - id: webfx-002
+    fact: "Has geo-fencing services — named top geo-fencing agency in 2025 rankings. Custom fencing down to 1,000 sq ft."
+    source: Q1 2026 Competitive Landscape Report
+    date: 2026-03-26
+    status: active
+
+  - id: webfx-003
+    fact: "No IQM or political DSP access confirmed — locked out of political programmatic."
+    source: Q1 2026 Competitive Landscape Report
+    date: 2026-03-26
+    status: active
+
+  - id: webfx-004
+    fact: "Has established Columbus, OH physical office at 20 S 3rd St, Columbus OH 43215 (across from Ohio Statehouse). Local phone 614-407-8702, M-F staffed hours."
+    source: iglobal.co listing + WebFX Columbus location pages
+    date: 2026-03-27
+    status: active
+    signal: CRITICAL — watch signal fired per Q1 report criteria
+
+  - id: webfx-005
+    fact: "Previously known Columbus presence was Cincinnati only. Columbus office was undetected until 2026-03-27 heartbeat scan."
+    source: Intel scan 2026-03-27
+    date: 2026-03-27
+    status: active
+
+  - id: webfx-006
+    fact: "Threat level: CRITICAL (as of 2026-03-27). Elevated from High per Q1 watch signal."
+    source: Intel scan 2026-03-27
+    date: 2026-03-27
+    status: active
+
+  - id: webfx-007
+    fact: "Opportunity Alert filed: SPE-64 (2026-03-27)"
+    source: Paperclip
+    date: 2026-03-27
+    status: active

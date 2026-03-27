@@ -243,8 +243,8 @@ export class OAuthTokenManager {
    */
   private scheduleTokenRefresh(
     providerId: ProviderType,
-    clientId: string,
-    clientSecret: string
+    _clientId: string,
+    _clientSecret: string
   ): void {
     // Clear existing timer
     const existing = this.refreshTimers.get(providerId);

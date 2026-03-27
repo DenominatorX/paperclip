@@ -72,9 +72,22 @@ This is OuterBox's 4th acquisition (WILsquare build: OuterBox 2022, Trinity Insi
 - Healthcare white space now has a well-resourced regional competitor
 - SpecTarget must compete on: IQM moat (still uncrowded), geo-fencing precision depth, Ohio market relationships, mid-market speed vs. OuterBox scale
 
-**Intel update (2026-03-27):** ADM programmatic capability confirmed as paid search + paid social + analytics. **Geo-fencing NOT part of ADM acquisition.** SpecTarget's geo-fencing precision moat remains intact vs OuterBox specifically. ADM is Chicago-based, not Ohio-native. HIPAA compliance depth still TBD.
+**Intel update (2026-03-27):** ADM programmatic capability confirmed as paid search + paid social + analytics. **Geo-fencing NOT part of ADM acquisition.** SpecTarget's geo-fencing precision moat remains intact vs OuterBox specifically. ADM is Chicago-based, not Ohio-native.
 
-**See:** [SPE-63](/SPE/issues/SPE-63) — Opportunity Alert filed 2026-03-27
+**Intel update (2026-03-27, SPE-65 follow-up):** OuterBox HIPAA service page audit complete.
+
+**VERDICT: General HIPAA awareness — NOT genuine HIPAA-capable programmatic.**
+
+Key findings:
+- **outerboxdesign.com has ZERO healthcare or HIPAA content** as of March 2026. No healthcare vertical service page exists. Sitemap confirmed no health/HIPAA/programmatic URLs indexed. OuterBox has NOT yet surfaced ADM's healthcare capabilities on their own web presence.
+- **ADM's HIPAA capability = compliance auditing, NOT programmatic delivery.** ADM offers HIPAA audits of GA4, Google Ads, and Meta Ads setups — helping clients ensure their analytics stacks are HIPAA-compliant. This is martech compliance consulting, not HIPAA-compliant DSP/programmatic ad campaigns.
+- **No BAA capability confirmed.** No evidence OuterBox or ADM sign Business Associate Agreements or access BAA-capable DSPs (like IQM's healthcare stack). HIPAA-compliant geo-fencing requires BAAs — not present.
+- **ADM HIPAA framing:** "regulatory and compliance environments" language in press releases; HIPAA named on ADM's own content (insights blog, compliance services page), but framed as auditing clients' existing tools — not as running protected programmatic campaigns.
+- **Integration lag:** OuterBox service pages show no ADM integration as of March 2026. Likely 6–12 months before healthcare vertical appears publicly on outerboxdesign.com.
+
+**SpecTarget positioning remains intact:** HIPAA-compliant geo-fencing + IQM DSP access + BAA capability is still differentiated. OuterBox's HIPAA story is analytics-stack compliance, not targeted programmatic delivery. Use this distinction explicitly in healthcare sales conversations.
+
+**See:** [SPE-63](/SPE/issues/SPE-63) — Opportunity Alert filed 2026-03-27 | [SPE-65](/SPE/issues/SPE-65) — HIPAA service page audit 2026-03-27
 
 ### What to Watch
 - How OuterBox positions ADM's programmatic capabilities publicly (service page updates)

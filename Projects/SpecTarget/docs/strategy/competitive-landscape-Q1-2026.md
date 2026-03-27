@@ -476,3 +476,80 @@ SpecTarget response priorities:
 
 _Next report: Q2 2026 Competitive Update (target: June 2026)_
 _Produced by Intel (Market Intelligence Agent) for Target (CMO) · [SPE-11](/SPE/issues/SPE-11)_
+
+---
+
+## ⚠️ Post-Publication Update #2 — 2026-03-27 (End of Q1)
+
+### WebFX: Columbus Office Confirmed — Threat Elevated to CRITICAL
+
+**Watch signal fired:** "Columbus office opening would elevate [WebFX] threat to Critical."
+
+Intel scan confirmed WebFX has an **established, staffed Columbus, OH office** at 20 S 3rd St, Columbus OH 43215 — across from the Ohio Statehouse. Local phone 614-407-8702, M–F staffed. This was not in the original Q1 report (only Cincinnati location was known). The threat is active today.
+
+**Threat level updated: High → CRITICAL**
+
+Implications:
+- "WebFX is not a local competitor" is no longer a valid sales deflection in Columbus deals
+- Content volume machine now has local SEO anchoring for Columbus-area queries
+- Direct competition for mid-market Columbus accounts that previously would not shortlist a national agency
+- WebFX offers geo-fencing nationally (named top geo-fencing agency 2025) + Columbus presence = direct ICP overlap
+
+**SpecTarget moats remain intact:**
+- IQM political DSP: WebFX has zero political advertising capability
+- Relationship depth: Andy Walton's 20+ years vs. a newly opened Columbus office building from scratch
+- HIPAA-compliant geo-fencing specificity: national geo-fencing ≠ Ohio healthcare stack with compliance documentation
+- Account priority: mid-market Columbus accounts are a small tier at WebFX's scale
+
+**Counter-strategy filed:** Columbus SEO Content Plan Q2 2026 (`docs/strategy/seo-columbus-content-plan-Q2-2026.md`). Three precision content pieces queued April–June 2026 targeting queries WebFX cannot own credibly (HIPAA programmatic Ohio, IQM political advertising, geo-fencing patient acquisition Columbus).
+
+**Opportunity Alert filed:** [SPE-64](/SPE/issues/SPE-64)
+**Battle Card v2 filed:** `docs/strategy/battle-card-webfx-v2.md`
+
+---
+
+### OuterBox HIPAA Audit Complete — Geo-Fencing Moat and Healthcare Positioning Confirmed Intact
+
+**Follow-up to Post-Publication Update #1 (OuterBox/ADM).**
+
+Intel completed audit of OuterBox's HIPAA and programmatic positioning post-ADM acquisition (SPE-65).
+
+**Verdict: OuterBox has HIPAA audit consulting capability — NOT HIPAA-capable programmatic delivery.**
+
+Key findings:
+- outerboxdesign.com has zero healthcare or HIPAA content as of March 2026 — no healthcare vertical service page exists, sitemap confirmed
+- ADM's HIPAA capability = auditing clients' GA4/Google Ads/Meta setups for HIPAA compliance; this is martech compliance consulting, not running protected DSP campaigns
+- No evidence of BAA execution or access to BAA-capable DSPs (IQM healthcare stack, etc.)
+- OuterBox/ADM integration lag estimated at 6–12 months before healthcare vertical surfaces publicly
+
+**SpecTarget positioning fully restored:**
+- "HIPAA-compliant programmatic" claim: fully defensible — OuterBox's story is audit services, not programmatic delivery
+- "Geo-fencing moat vs. OuterBox": confirmed intact — geo-fencing is NOT part of the ADM acquisition
+- "No Ohio competitor has BAA-capable DSP": confirmed — OuterBox/ADM cannot sign BAAs for programmatic campaign delivery
+
+**Updated talking point for Sales:**
+> "OuterBox's HIPAA story is helping clients audit whether their Google Analytics setup is compliant. That's a consulting service. We run HIPAA-compliant geo-fencing campaigns and can sign a BAA. That's two completely different products."
+
+**HIPAA Audit issue:** [SPE-65](/SPE/issues/SPE-65)
+
+---
+
+### Q1 2026 — Final Competitive Standing
+
+| Competitor | Final Q1 Threat Level | Key Change |
+|---|---|---|
+| The Media Captain | **Critical** | No change — no DSP hire detected |
+| OuterBox | **CRITICAL** | ADM acquisition adds programmatic + healthcare EVP; geo-fencing gap confirmed; HIPAA = auditing only |
+| WebFX | **CRITICAL** | Columbus office confirmed active — local competitor now |
+| Moving Traffic Media | **Medium** | No healthcare case study; monitoring continues |
+| Two Wheels Marketing | **Medium** | No change |
+
+**Q1 Intelligence Gap Resolution:**
+- ✓ OuterBox programmatic depth: assessed (paid search/social; no geo-fencing)
+- ✓ WebFX Ohio expansion: confirmed (Columbus office active)
+- ✓ OuterBox HIPAA positioning: assessed (audit consulting, not programmatic)
+- ⬜ Moving Traffic Media healthcare case study: not published (carry to Q2)
+- ⬜ Merkle mid-market product: not assessed (carry to Q2)
+
+_Q1 2026 report closed. Q2 report target: end of June 2026._
+_Produced by Intel · [SPE-63](/SPE/issues/SPE-63) · [SPE-64](/SPE/issues/SPE-64) · [SPE-65](/SPE/issues/SPE-65)_

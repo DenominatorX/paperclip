@@ -9,12 +9,14 @@
  */
 
 import { providerRegistry, type ProviderType } from './provider-registry';
+export type { ProviderType };
 
 // Placeholder for nacl integration (would be nacl/secretbox in production)
 // For now, using built-in crypto APIs
 
 const VAULT_KEY_PREFIX = 'key-vault:';
 const MASTER_KEY_STORAGE = 'vault-master-key';
+
 
 interface EncryptedKey {
   /** Base64-encoded encrypted key data */
@@ -111,7 +113,7 @@ class KeyVault {
   /**
    * Encrypt an API key using the master key
    */
-  private async encryptKey(plaintext: string): Promise<EncryptedKey['ciphertext' | 'nonce']> {
+  private async encryptKey(plaintext: string): Promise<{ ciphertext: string; nonce: string }> {
     const masterKey = await this.getMasterKey();
     const data = new TextEncoder().encode(plaintext);
     const nonce = crypto.getRandomValues(new Uint8Array(12));
@@ -263,6 +265,38 @@ class KeyVault {
     }
     this.validationCache.clear();
     console.log('[KeyVault] Cleared all stored keys');
+  }
+
+  /**
+   * Store an OAuth token
+   */
+  async storeOAuthToken(providerId: ProviderType, token: Record<string, unknown>): Promise<void> {
+    const encrypted = await this.encryptKey(JSON.stringify(token));
+    localStorage.setItem(`oauth-token-${providerId}`, JSON.stringify(encrypted));
+  }
+
+  /**
+   * Retrieve an OAuth token
+   */
+  async getOAuthToken(providerId: ProviderType): Promise<Record<string, unknown> | null> {
+    const stored = localStorage.getItem(`oauth-token-${providerId}`);
+    if (!stored) return null;
+
+    try {
+      const encrypted = JSON.parse(stored) as { ciphertext: string; nonce: string };
+      const decrypted = await this.decryptKey(encrypted.ciphertext, encrypted.nonce);
+      return JSON.parse(decrypted) as Record<string, unknown>;
+    } catch (err) {
+      console.error(`[KeyVault] Failed to retrieve OAuth token for ${providerId}:`, err);
+      return null;
+    }
+  }
+
+  /**
+   * Clear an OAuth token
+   */
+  clearOAuthToken(providerId: ProviderType): void {
+    localStorage.removeItem(`oauth-token-${providerId}`);
   }
 }
 

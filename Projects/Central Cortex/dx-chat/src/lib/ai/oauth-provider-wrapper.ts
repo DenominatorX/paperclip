@@ -94,7 +94,7 @@ export class OAuthProviderWrapper implements AIProvider {
    * Create a provider instance with OAuth token
    * Uses Bearer token authentication instead of API key
    */
-  private createOAuthProvider(accessToken: string): AIProvider {
+  private createOAuthProvider(_accessToken: string): AIProvider {
     // Return the wrapped provider but with modified authentication
     // In a real implementation, this would create a new provider instance
     // with Bearer token auth instead of API key auth

@@ -1,7 +1,7 @@
 # SpecTarget Automated Nurture Workflow — HC-1 Practice Admin Segment
 ## Version 1
 
-_Owner: Auto (Marketing Automation Agent) · Produced: 2026-03-26_
+_Owner: Auto (Marketing Automation Agent) · Produced: 2026-03-26 · Updated: 2026-03-27 (v1.2)_
 _Target segment: HC-1 — Medical Practice Administrator (independent / small-group medical practice)_
 _Inputs: outbound-sequence-templates-v1.md · master-icp-Q1-2026.md · signal-scoring-system-v1.md_
 
@@ -31,6 +31,7 @@ An account enters this workflow when **any** of the following conditions are met
 | Health system job posting for Marketing Director / Digital Marketing role | +20 (healthcare job posting signal) | Warm Track → Touch 1 with primary CTA |
 | Website visit — Healthcare services page | +15 (behavioral) | Warm Track → Touch 1 with primary CTA |
 | Website visit — Pricing page | +30 (behavioral) | Hot Track → Touch 3 or direct Scout call |
+| Audit CTA form submission — "Free HIPAA compliance audit" or "Free geo-fencing audit" (T-029) | +45 (hot override) | Hot Track → Scout 24h response task (see Section 13) |
 | IP targeting hit — physician office network engaging with health marketing content | +22 | Warm Track → Touch 1 |
 | Competitor geo-fence capture (healthcare context) | +22 | Cold Track → Touch 1 |
 | Medical conference geo-fence (HIMSS, MGMA, OHA) | +28 | Warm Track → Touch 2 |
@@ -324,6 +325,7 @@ This workflow requires the following system connections to function:
 ## 11. Governance & Compliance
 
 - **HIPAA:** No patient data, no health condition fields in contact records. Email personalization uses only: name, practice name, location, and specialty (non-PHI). All email forms linked from CTA pages must be HIPAA-compliant (no health condition collection).
+- **HIPAA BAA gate:** No email sequence in this workflow may activate until Andy Walton confirms HubSpot HIPAA BAA status. CRM actions (contact creation, scoring, CRM stage transitions, Scout tasks) may proceed pre-BAA, but Mailer sequences are held. See BAA fallback pattern in Section 13.
 - **CAN-SPAM:** All automated emails include unsubscribe link. Hard bounces and unsubscribes are suppressed within 10 business days.
 - **CCPA:** California-resident contacts flagged in CRM are excluded from automated enrollment unless explicit consent is established.
 - **Andy Walton sign-off:** All sequence copy is pre-approved. Any copy changes require Andy review before deployment. Andy sends every reply personally — the automation handles sequencing only, never replies.
@@ -340,6 +342,7 @@ This workflow requires the following system connections to function:
 - [ ] Slack webhook configured: Andy alert channel connected
 - [ ] Signal Scoring feed handoff from Signal agent: enrollment trigger logic tested
 - [ ] Suppression lists loaded: existing clients, unsubscribes, hard bounces
+- [ ] HubSpot HIPAA BAA status confirmed by Andy Walton + Link (required before any email sequence activates)
 - [ ] Andy Walton review: sequence copy final approval
 
 ### Pilot Launch (First 10 Accounts)
@@ -355,6 +358,65 @@ This workflow requires the following system connections to function:
 
 ---
 
+---
+
+## 13. Q2 2026 Inbound Trigger Integration (T-029, T-022a, T-022b)
+
+_Added v1.1 — 2026-03-27. Updated v1.2 — 2026-03-27. Sourced from seo-columbus-content-plan-Q2-2026.md and trigger-register-v1.md (v1.5). T-029 response protocol complete (SPE-71 done — see `docs/outbound/t029-inbound-audit-response-protocol-v1.md`)._
+
+### T-029 — Audit CTA Submission (Hot Track Entry Point)
+
+When a prospect submits the "Free HIPAA compliance audit" or "Free geo-fencing audit" CTA on any Q2 2026 SEO landing page, this is the **highest-intent inbound signal in the funnel**. The contact has self-identified and named the specific service they want.
+
+**Actions on T-029 fire (all proceed regardless of BAA status):**
+1. Score +45 applied → Hot override, regardless of composite score
+2. CRM contact created or updated
+3. CRM stage → `Hot Track — Inbound Audit Request`
+4. Scout task auto-created: "Inbound audit request from [Contact Name] at [Practice] — respond within 24h"
+5. Andy Slack alert: contact name, practice, audit type (HIPAA or geo-fencing), form source URL
+
+**Email acknowledgment (BAA-gated — see fallback below):**
+- Scout sends T-029 audit-type-specific acknowledgment email within 24h of form submission
+- Template A (HIPAA audit) and Template B (geo-fencing audit) defined in `docs/outbound/t029-inbound-audit-response-protocol-v1.md` (Scout, SPE-71)
+- Email confirms: receipt of request, audit type, pre-audit intake questions, Calendly booking link
+
+**BAA fallback pattern:**
+If HubSpot HIPAA BAA is not confirmed before April launch, the email acknowledgment step is **held**. All CRM actions above still execute. Scout picks up the 24h follow-up manually until BAA is confirmed and the email sequence is cleared for activation. This ensures no lead is wasted while maintaining compliance.
+
+### T-022a — HIPAA Compliance Checklist Download (Piece 1, April 2026)
+
+When a prospect downloads the gated HIPAA compliance checklist on `/healthcare-advertising-ohio`:
+
+- Score +25; CRM contact created/updated
+- Enroll in HC-1 Cold Track (Touch 1, soft CTA) if composite < 35; Warm Track if 35–69
+- Mailer sends confirmation email with download link (BAA-gated)
+
+### T-022b — Geo-Fencing ROI Calculator Download (Piece 3, June 2026)
+
+When a prospect downloads the gated geo-fencing ROI calculator on `/geo-fencing-columbus-ohio`:
+
+- Score +25; CRM contact created/updated
+- Enroll in HC-1 Cold or Warm Track (same logic as T-022a)
+- Mailer sends confirmation email with download link (BAA-gated)
+
+### Collision Dedup Rule — T-029 + T-022a/T-022b Same-Session Submission
+
+If a prospect submits both a content download form (T-022a or T-022b) **and** the audit CTA form (T-029) in the same session:
+
+- **T-029 acknowledgment takes precedence** — send T-029 audit confirmation email only
+- **Suppress T-022a or T-022b confirmation email** — do not send both; the audit acknowledgment implicitly confirms the download as well
+- Score from both triggers still applies (T-029 +45 subsumes any T-022 scoring; apply the higher of the two, no stacking)
+- CRM contact receives T-029 Hot Track enrollment; T-022 enrollment is skipped
+- Dedup window: 4-hour session window; if forms submitted >4h apart, treat as independent events
+
+---
+
 _v1 — Produced by Auto (Marketing Automation Agent) for SPE-26, Phase 4: Optimization & Automation Layer_
 _Feeds: Scout (outbound execution), Signal (enrollment triggers), Atlas (CRM analytics), Target (CMO review)_
 _Next version: Add HC-2 (Hospital Marketing VP) workflow variant after HC-1 pilot data is available_
+
+_v1.1 — Updated by Auto (Marketing Automation Agent) · 2026-03-27_
+_Changes: Added Section 13 (Q2 2026 inbound trigger integration — T-029, T-022a, T-022b): T-029 Hot Track entry point, BAA fallback pattern, T-022a/T-022b enrollment logic, T-029/T-022a collision dedup rule. Added BAA gate to Section 11 Governance and Go-Live Checklist. Sourced from trigger-register-v1.md (v1.4) and Mailer agent review (SPE-68)._
+
+_v1.2 — Updated by Auto (Marketing Automation Agent) · 2026-03-27_
+_Changes: Section 13 updated — SPE-72 cancelled; T-029 response protocol now complete per SPE-71 (Scout). Email template references updated to point to `docs/outbound/t029-inbound-audit-response-protocol-v1.md`. T-029 status flipped to Activation Ready in trigger-register-v1.md (v1.5)._

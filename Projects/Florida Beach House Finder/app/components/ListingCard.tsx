@@ -25,19 +25,29 @@ function daysAgo(dateStr: string | null): string | null {
 }
 
 export function buildDeepLinks(listing: Listing) {
-  const addr = encodeURIComponent(`${listing.address} ${listing.city} FL`);
-  const city = encodeURIComponent(listing.city);
+  // Build an address slug: "1342 Sea Oats Way, Stuart FL 34996" → "1342-Sea-Oats-Way-Stuart-FL-34996"
+  const slug = (s: string) => s.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const addressSlug = [listing.address, listing.city, 'FL', listing.zip].filter(Boolean).map(slug).join('-');
+  const fullAddr = `${listing.address}, ${listing.city}, FL${listing.zip ? ' ' + listing.zip : ''}`;
+  const addrQ = encodeURIComponent(fullAddr);
+  const streetQ = encodeURIComponent(listing.address);
+  const citySlug = listing.city.replace(/\s+/g, '-');
+
+  // Use source URL directly when it's a known deep link (has property ID in path)
+  const isDeepLink = (url: string) =>
+    /zpid|home\/\d|homedetails|listing\/\d|mlsId|\/home\//i.test(url);
+
   return {
-    zillow:  listing.source === 'zillow'
+    zillow: listing.source === 'zillow' && isDeepLink(listing.sourceUrl)
       ? listing.sourceUrl
-      : `https://www.zillow.com/homes/for_sale/${addr}_rb/`,
-    realtor: listing.source === 'realtor'
+      : `https://www.zillow.com/homes/${addressSlug}_rb/`,
+    realtor: listing.source === 'realtor' && isDeepLink(listing.sourceUrl)
       ? listing.sourceUrl
-      : `https://www.realtor.com/realestateandhomes-search/${city}_FL`,
-    redfin:  listing.source === 'redfin'
+      : `https://www.realtor.com/realestateandhomes-search/${citySlug}_FL/?keywords=${streetQ}`,
+    redfin: listing.source === 'redfin' && isDeepLink(listing.sourceUrl)
       ? listing.sourceUrl
-      : `https://www.redfin.com/city/FL/${city}/filter/property-type=house`,
-    google:  `https://www.google.com/search?q=${addr}+real+estate`,
+      : `https://www.redfin.com/search?market=florida&query=${addrQ}`,
+    google: `https://www.google.com/search?q=${addrQ}+real+estate+for+sale`,
   };
 }
 

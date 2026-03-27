@@ -201,7 +201,7 @@ export async function pullFromCloud(workerUrl: string, token: string): Promise<{
     return { threads: 0, messages: 0 };
   }
 
-  const data = await res.json<{ threads: SyncThread[]; messages: SyncMessage[] }>();
+  const data = (await res.json()) as { threads: SyncThread[]; messages: SyncMessage[] };
 
   await mergeThreads(data.threads ?? []);
   await mergeMessages(data.messages ?? []);

@@ -149,3 +149,28 @@ export function getCacheStats(): {
 
   return stats;
 }
+
+/**
+ * Singleton instance for model discovery
+ */
+export const modelDiscovery = {
+  discoverModels,
+  discoverAllModels,
+  clearCache,
+  getCacheStats,
+  getCachedModels: (providerId: ProviderType) => {
+    const cacheKey = `${CACHE_KEY_PREFIX}${providerId}`;
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        const entry = JSON.parse(cached) as CacheEntry;
+        if (isCacheValid(entry)) {
+          return entry.models;
+        }
+      }
+    } catch (err) {
+      console.warn(`[Discovery] Error getting cached models for ${providerId}:`, err);
+    }
+    return [];
+  },
+};
