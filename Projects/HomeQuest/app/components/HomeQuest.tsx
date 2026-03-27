@@ -10,6 +10,8 @@ import ListingCard from './ListingCard';
 import DetailPanel from './DetailPanel';
 import SortDropdown from './SortDropdown';
 import SearchBar from './SearchBar';
+import CompareModal from './CompareModal';
+import AiSearchBar from './AiSearchBar';
 
 interface ApiResponse {
   listings: Listing[];
@@ -51,14 +53,7 @@ function MobileSheet({ onClose, children }: { onClose: () => void; children: Rea
             justifyContent: 'center',
           }}
         >
-          <div
-            style={{
-              width: 36,
-              height: 4,
-              borderRadius: 2,
-              background: 'var(--border)',
-            }}
-          />
+          <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--border)' }} />
           <button
             onClick={onClose}
             style={{
@@ -83,13 +78,7 @@ function MobileSheet({ onClose, children }: { onClose: () => void; children: Rea
             </svg>
           </button>
         </div>
-        <div
-          style={{
-            overflowY: 'auto',
-            flex: 1,
-            paddingBottom: 'env(safe-area-inset-bottom, 16px)',
-          }}
-        >
+        <div style={{ overflowY: 'auto', flex: 1, paddingBottom: 'env(safe-area-inset-bottom, 16px)' }}>
           {children}
         </div>
       </div>
@@ -102,11 +91,7 @@ function SkeletonGrid() {
   return (
     <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div
-          key={i}
-          className="rounded-xl shimmer"
-          style={{ height: 300, border: '1px solid var(--border)' }}
-        />
+        <div key={i} className="rounded-xl shimmer" style={{ height: 340, border: '1px solid var(--border)' }} />
       ))}
     </div>
   );
@@ -117,10 +102,7 @@ function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center py-24 text-center">
       <div style={{ fontSize: 52, marginBottom: 12 }}>🏖️</div>
-      <h2
-        className="text-xl font-semibold mb-2"
-        style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}
-      >
+      <h2 className="text-xl font-semibold mb-2" style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}>
         No homes found
       </h2>
       <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
@@ -134,15 +116,54 @@ function ErrorState({ message, onRetry }: { message: string; onRetry: () => void
   return (
     <div className="flex flex-col items-center justify-center py-24 text-center gap-4">
       <div style={{ fontSize: 40 }}>⚠️</div>
-      <p className="text-sm max-w-xs" style={{ color: 'var(--text-muted)' }}>
-        {message}
-      </p>
+      <p className="text-sm max-w-xs" style={{ color: 'var(--text-muted)' }}>{message}</p>
       <button
         onClick={onRetry}
         className="px-4 py-2 rounded-lg text-sm font-semibold"
         style={{ background: 'var(--accent)', color: 'var(--accent-text)' }}
       >
         Retry
+      </button>
+    </div>
+  );
+}
+
+/* ── Compare floating bar ─────────────────────────────────────────────────── */
+function CompareBar({ count, onCompare, onClear }: { count: number; onCompare: () => void; onClear: () => void }) {
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        bottom: 20,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: 60,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '10px 16px',
+        background: 'var(--bg-card)',
+        border: '1.5px solid var(--accent)',
+        borderRadius: 999,
+        boxShadow: 'var(--shadow-panel)',
+      }}
+    >
+      <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+        {count} home{count > 1 ? 's' : ''} selected
+      </span>
+      {count >= 2 && (
+        <button
+          onClick={onCompare}
+          style={{ padding: '5px 14px', background: 'var(--accent)', color: 'var(--accent-text)', border: 'none', borderRadius: 999, fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
+        >
+          Compare →
+        </button>
+      )}
+      <button
+        onClick={onClear}
+        style={{ padding: '5px 10px', background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 999, fontSize: '0.72rem', color: 'var(--text-muted)', cursor: 'pointer' }}
+      >
+        Clear
       </button>
     </div>
   );
@@ -160,9 +181,18 @@ export default function HomeQuest() {
   const [showFilterSheet, setShowFilterSheet] = useState(false);
   const [dataFresh, setDataFresh] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [activeSearchLabel, setActiveSearchLabel] = useState<string | null>(null);
+
+  // SearchBar state
+  const [searchLabel, setSearchLabel] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
+
+  // AI search state
+  const [aiInterpretation, setAiInterpretation] = useState<string | null>(null);
+
+  // Compare mode state
   const [compareIds, setCompareIds] = useState<Set<string>>(new Set());
   const [showCompare, setShowCompare] = useState(false);
+
   const abortRef = useRef<AbortController | null>(null);
 
   /* ── Fetch ── */
@@ -171,31 +201,33 @@ export default function HomeQuest() {
     setError(null);
     try {
       const params = new URLSearchParams({
-        maxPrice: String(f.maxPrice),
-        minBeds:  String(f.minBeds),
-        minBaths: String(f.minBaths),
-        sortBy:   f.sortBy,
-        limit:    '48',
+        maxPrice:         String(f.maxPrice),
+        minBeds:          String(f.minBeds),
+        minBaths:         String(f.minBaths),
+        maxBeachDistance: String(f.maxBeachDistance),
+        sortBy:           f.sortBy,
+        limit:            '48',
       });
-      if (f.region)                    params.set('region', f.region);
-      if (f.maxBeachDistance < 999)    params.set('maxBeachDist', String(f.maxBeachDistance));
-      if (f.hasPool)                   params.set('hasPool', 'true');
-      if (f.hasParking)                params.set('hasParking', 'true');
-      if (f.hasGarage)                 params.set('hasGarage', 'true');
-      if (f.evCharger)                 params.set('evCharger', 'true');
-      if (f.solarPanels)               params.set('solarPanels', 'true');
-      if (f.minLotSize > 0)            params.set('minLotSqft', String(f.minLotSize));
-      if (f.maxHoaFee > 0)             params.set('maxHoaFee', String(f.maxHoaFee));
-      if (f.isGated)                   params.set('isGated', 'true');
-      if (f.isAgeRestricted)           params.set('isAgeRestricted', 'true');
-      if (f.hoaAllowsRentals)          params.set('hoaAllowsRentals', 'true');
-      if (f.hoaAllowsPets)             params.set('hoaAllowsPets', 'true');
-      if (f.maxPricePerSqft > 0)       params.set('maxPricePerSqft', String(f.maxPricePerSqft));
-      if (f.maxDaysOnMarket > 0)       params.set('maxDaysOnMarket', String(f.maxDaysOnMarket));
-      if (f.maxCrimeIndex > 0)         params.set('maxCrimeIndex', String(f.maxCrimeIndex));
-      if (f.floodInsuranceRequired)    params.set('floodInsuranceRequired', 'false');
-      if (f.minWalkScore > 0)          params.set('minWalkScore', String(f.minWalkScore));
-      if (f.maxAqi > 0)                params.set('maxAqi', String(f.maxAqi));
+      if (f.region)                 params.set('region',            f.region);
+      if (f.hasPool)                params.set('hasPool',           'true');
+      if (f.hasParking)             params.set('hasParking',        'true');
+      if (f.hasGarage)              params.set('hasGarage',         'true');
+      if (f.evCharger)              params.set('evCharger',         'true');
+      if (f.solarPanels)            params.set('solarPanels',       'true');
+      if (f.isGated)                params.set('isGated',           'true');
+      if (f.hoaAllowsRentals)       params.set('hoaAllowsRentals',  'true');
+      if (f.hoaAllowsPets)          params.set('hoaAllowsPets',     'true');
+      if (f.floodInsuranceRequired) params.set('floodInsuranceRequired', 'false');
+      if (f.minLotSize > 0)         params.set('minLotSqft',        String(f.minLotSize));
+      if (f.maxHoaFee > 0)          params.set('maxHoaFee',         String(f.maxHoaFee));
+      if (f.maxPricePerSqft > 0)    params.set('maxPricePerSqft',   String(f.maxPricePerSqft));
+      if (f.maxDaysOnMarket > 0)    params.set('maxDaysOnMarket',   String(f.maxDaysOnMarket));
+      if (f.maxCrimeIndex > 0)      params.set('maxCrimeIndex',     String(f.maxCrimeIndex));
+      if (f.minWalkScore > 0)       params.set('minWalkScore',      String(f.minWalkScore));
+      if (f.maxAqi > 0)             params.set('maxAqi',            String(f.maxAqi));
+      if (f.minSqft > 0)            params.set('minSqft',           String(f.minSqft));
+      if (f.minBeds > 1)            params.set('minBeds',           String(f.minBeds));
+      if (f.maxYearBuilt > 0)       params.set('maxYearBuilt',      String(f.maxYearBuilt));
 
       const res = await fetch(`/api/listings?${params}`, { signal });
       if (!res.ok) throw new Error(`API error ${res.status}`);
@@ -230,29 +262,63 @@ export default function HomeQuest() {
     }
   }
 
+  /* ── Search complete: refetch listings ── */
+  function handleSearchComplete(label: string) {
+    setSearchLabel(label);
+    setSearching(false);
+    fetchListings(filters);
+  }
+
   /* ── Filter helpers ── */
   function updateFilters(partial: Partial<Filters>) {
     setFilters(prev => ({ ...prev, ...partial }));
     setSelectedListing(null);
   }
 
-  /* ── Search handlers ── */
-  function handleSearchStart(label: string) {
-    setActiveSearchLabel(label);
-    setLoading(true);
+  /* ── AI search: apply parsed filters ── */
+  function handleAiFilters(parsed: Partial<Filters>, interpretation: string) {
+    setAiInterpretation(interpretation);
+    setFilters(prev => ({ ...prev, ...parsed }));
+    setSelectedListing(null);
   }
 
-  function handleSearchComplete(label: string) {
-    setActiveSearchLabel(label);
-    updateFilters({ region: label });
+  /* ── CSV export ── */
+  function exportCsv() {
+    if (listings.length === 0) return;
+    const cols: (keyof Listing)[] = [
+      'address', 'city', 'state', 'zip', 'price', 'beds', 'baths', 'sqft',
+      'yearBuilt', 'source', 'beachDistanceMiles', 'walkScore', 'crimeIndexOverall',
+      'hoaMonthlyFee', 'femaFloodZone', 'schoolRatingElementary', 'pricePerSqft',
+      'estMonthlyPayment', 'hasPool', 'isGated', 'sourceUrl',
+    ];
+    const header = cols.join(',');
+    const rows = listings.map(l =>
+      cols.map(c => {
+        const v = l[c];
+        if (v == null) return '';
+        const s = String(v);
+        return s.includes(',') || s.includes('"') ? `"${s.replace(/"/g, '""')}"` : s;
+      }).join(',')
+    );
+    const csv = [header, ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `homequest-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
-  /* ── Compare mode ── */
-  function toggleCompare(id: string) {
+  /* ── Compare helpers ── */
+  function toggleCompare(listing: Listing) {
     setCompareIds(prev => {
       const next = new Set(prev);
-      if (next.has(id)) { next.delete(id); }
-      else if (next.size < 3) { next.add(id); }
+      if (next.has(listing.id)) {
+        next.delete(listing.id);
+      } else if (next.size < 3) {
+        next.add(listing.id);
+      }
       return next;
     });
   }
@@ -280,13 +346,39 @@ export default function HomeQuest() {
 
       {/* ── Search bar ── */}
       <SearchBar
-        activeLabel={activeSearchLabel}
-        onSearchStart={handleSearchStart}
+        activeLabel={searchLabel}
+        onSearchStart={label => { setSearchLabel(label); setSearching(true); }}
         onSearchComplete={handleSearchComplete}
       />
 
+      {/* ── AI search bar ── */}
+      <AiSearchBar onFiltersApplied={handleAiFilters} />
+
+      {/* ── AI interpretation pill ── */}
+      {aiInterpretation && (
+        <div
+          style={{
+            padding: '6px 16px',
+            background: 'color-mix(in srgb, var(--accent) 10%, var(--bg-elevated))',
+            borderBottom: '1px solid var(--border)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+          }}
+        >
+          <span style={{ fontSize: '0.65rem', color: 'var(--accent)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>AI</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', flex: 1 }}>{aiInterpretation}</span>
+          <button
+            onClick={() => { setAiInterpretation(null); setFilters(DEFAULT_FILTERS); }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.7rem', color: 'var(--text-muted)', padding: '2px 6px' }}
+          >
+            ✕ Clear
+          </button>
+        </div>
+      )}
+
       {/* ── Stats bar ── */}
-      {stats && <StatsBar stats={stats} dataFresh={dataFresh} />}
+      {stats && <StatsBar stats={stats} dataFresh={dataFresh && !searching} />}
 
       {/* ── Body ── */}
       <div className="flex">
@@ -342,30 +434,41 @@ export default function HomeQuest() {
                 Filters
               </button>
 
-              <span
-                className="text-xs"
-                style={{ color: 'var(--text-muted)' }}
-              >
+              <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
                 {loading ? 'Loading…' : `${stats?.total ?? 0} homes`}
               </span>
+
+              {/* Compare mode toggle */}
+              {compareIds.size > 0 && (
+                <span
+                  className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                  style={{ background: 'color-mix(in srgb, var(--accent) 15%, transparent)', color: 'var(--accent)' }}
+                >
+                  {compareIds.size} selected
+                </span>
+              )}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {compareIds.size > 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              {listings.length > 0 && (
                 <button
-                  onClick={() => setShowCompare(!showCompare)}
+                  onClick={exportCsv}
+                  title="Export to CSV"
                   style={{
-                    background: 'var(--accent)',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: 6,
                     padding: '4px 10px',
-                    fontSize: '0.72rem',
+                    background: 'var(--bg-elevated)',
+                    border: '1px solid var(--border)',
+                    borderRadius: 6,
+                    fontSize: '0.7rem',
                     fontWeight: 600,
+                    color: 'var(--text-secondary)',
                     cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
                   }}
                 >
-                  Compare ({compareIds.size})
+                  ↓ CSV
                 </button>
               )}
               <SortDropdown
@@ -398,39 +501,14 @@ export default function HomeQuest() {
                   }}
                 >
                   {listings.map(l => (
-                    <div key={l.id} style={{ position: 'relative' }}>
-                      {/* Compare checkbox */}
-                      <button
-                        onClick={e => { e.stopPropagation(); toggleCompare(l.id); }}
-                        style={{
-                          position: 'absolute',
-                          top: 8,
-                          left: 8,
-                          zIndex: 10,
-                          width: 22,
-                          height: 22,
-                          borderRadius: 4,
-                          border: '2px solid',
-                          borderColor: compareIds.has(l.id) ? 'var(--accent)' : 'rgba(255,255,255,0.7)',
-                          background: compareIds.has(l.id) ? 'var(--accent)' : 'rgba(0,0,0,0.3)',
-                          color: '#fff',
-                          fontSize: 11,
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                        title="Add to Compare"
-                      >
-                        {compareIds.has(l.id) ? '✓' : ''}
-                      </button>
-                      <ListingCard
-                        listing={l}
-                        isSelected={selectedListing?.id === l.id}
-                        onClick={setSelectedListing}
-                      />
-                    </div>
+                    <ListingCard
+                      key={l.id}
+                      listing={l}
+                      isSelected={selectedListing?.id === l.id}
+                      onClick={setSelectedListing}
+                      onCompareToggle={toggleCompare}
+                      isCompared={compareIds.has(l.id)}
+                    />
                   ))}
                 </div>
               )}
@@ -482,75 +560,29 @@ export default function HomeQuest() {
         </div>
       )}
 
-      {/* ── Compare panel ── */}
+      {/* ── Compare floating bar ── */}
+      {compareIds.size > 0 && (
+        <CompareBar
+          count={compareIds.size}
+          onCompare={() => setShowCompare(true)}
+          onClear={() => setCompareIds(new Set())}
+        />
+      )}
+
+      {/* ── Compare modal ── */}
       {showCompare && compareListings.length >= 2 && (
-        <div style={{
-          position: 'fixed', inset: 0, zIndex: 60,
-          background: 'rgba(0,0,0,0.6)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          padding: 16,
-        }}
-          onClick={() => setShowCompare(false)}
-        >
-          <div
-            onClick={e => e.stopPropagation()}
-            style={{
-              background: 'var(--bg-card)',
-              border: '1px solid var(--border)',
-              borderRadius: 16,
-              width: '100%',
-              maxWidth: 900,
-              maxHeight: '85vh',
-              overflowY: 'auto',
-              padding: 20,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-              <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)', fontSize: '1.1rem', fontWeight: 700 }}>
-                Compare Homes
-              </h2>
-              <button onClick={() => setShowCompare(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: 'var(--text-muted)' }}>✕</button>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${compareListings.length}, 1fr)`, gap: 12 }}>
-              {compareListings.map(l => (
-                <div key={l.id} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 14 }}>
-                  <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)' }}>${(l.price / 1000).toFixed(0)}K</div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 10 }}>{l.address}, {l.city}</div>
-                  {[
-                    ['Beds', `${l.beds} bd`],
-                    ['Baths', `${l.baths} ba`],
-                    ['SqFt', l.sqft ? l.sqft.toLocaleString() : '—'],
-                    ['Year', l.yearBuilt ?? '—'],
-                    ['Beach', `${l.beachDistanceMiles.toFixed(1)}mi`],
-                    ['Walk', l.walkScore ?? '—'],
-                    ['Crime', l.crimeIndexOverall ?? '—'],
-                    ['HOA', l.hoaMonthlyFee != null ? `$${l.hoaMonthlyFee}/mo` : '—'],
-                    ['Flood', l.femaFloodZone ?? '—'],
-                    ['$/sqft', l.pricePerSqft ? `$${l.pricePerSqft.toFixed(0)}` : '—'],
-                    ['School Elem', l.schoolRatingElementary ?? '—'],
-                    ['AQI', l.aqiAvg ?? '—'],
-                    ['Elevation', l.elevationFt ? `${l.elevationFt}ft` : '—'],
-                  ].map(([label, value]) => (
-                    <div key={label as string} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border)', padding: '5px 0', fontSize: '0.72rem' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>{label}</span>
-                      <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{String(value)}</span>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-
-            <div style={{ textAlign: 'center', marginTop: 14 }}>
-              <button
-                onClick={() => { setCompareIds(new Set()); setShowCompare(false); }}
-                style={{ background: 'none', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text-muted)', fontSize: '0.75rem', padding: '6px 16px', cursor: 'pointer' }}
-              >
-                Clear Compare
-              </button>
-            </div>
-          </div>
-        </div>
+        <CompareModal
+          listings={compareListings}
+          onClose={() => setShowCompare(false)}
+          onRemove={id => {
+            setCompareIds(prev => {
+              const next = new Set(prev);
+              next.delete(id);
+              if (next.size < 2) setShowCompare(false);
+              return next;
+            });
+          }}
+        />
       )}
     </div>
   );
