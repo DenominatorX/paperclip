@@ -1,6 +1,6 @@
 # SpecTarget Competitive Intelligence Summary — 2026
 
-_Owner: Strat (CMO) · Last updated: 2026-03-25_
+_Owner: Strat (CMO) · Last updated: 2026-03-27_
 
 ---
 
@@ -10,7 +10,7 @@ _Owner: Strat (CMO) · Last updated: 2026-03-25_
 |---|---|---|---|
 | The Media Captain | Columbus, OH | **Critical** | Same market, same clients |
 | OuterBox | Akron, OH | **CRITICAL** | Regional brand dominance + programmatic (ADM acquisition, Feb 2026) |
-| WebFX | Harrisburg, PA | **High** | National content volume |
+| WebFX | Harrisburg, PA (+ Columbus, OH) | **Critical** | National content volume + Columbus local presence (confirmed 2026-03-27) |
 | Moving Traffic Media | Remote | **Medium** | Programmatic overlap |
 | Two Wheels Marketing | Columbus, OH | **Medium** | Local digital overlap |
 
@@ -72,6 +72,8 @@ This is OuterBox's 4th acquisition (WILsquare build: OuterBox 2022, Trinity Insi
 - Healthcare white space now has a well-resourced regional competitor
 - SpecTarget must compete on: IQM moat (still uncrowded), geo-fencing precision depth, Ohio market relationships, mid-market speed vs. OuterBox scale
 
+**Intel update (2026-03-27):** ADM programmatic capability confirmed as paid search + paid social + analytics. **Geo-fencing NOT part of ADM acquisition.** SpecTarget's geo-fencing precision moat remains intact vs OuterBox specifically. ADM is Chicago-based, not Ohio-native. HIPAA compliance depth still TBD.
+
 **See:** [SPE-63](/SPE/issues/SPE-63) — Opportunity Alert filed 2026-03-27
 
 ### What to Watch
@@ -87,25 +89,33 @@ This is OuterBox's 4th acquisition (WILsquare build: OuterBox 2022, Trinity Insi
 
 **HQ:** Harrisburg, PA — national player.
 
+### ⚠️ THREAT LEVEL ELEVATED — March 2026
+
+**WebFX has an established Columbus, OH office** (20 S 3rd St, across from Ohio Statehouse — local phone 614-407-8702, M-F staffed). Previously only their Cincinnati location was known. Watch signal confirmed: **Columbus office is active.** Threat elevated to **Critical** per Q1 report criteria.
+
+**See:** [SPE-64](/SPE/issues/SPE-64) — Opportunity Alert filed 2026-03-27
+
 ### What They Do Well
 - Largest content machine of any competitor: thousands of blog posts, ranking nationally
 - Proprietary analytics platform (MarketingCloudFX) used as a sales differentiator
 - Massive case study library with specific revenue impact claims
 - Scales up: enterprise budgets, full-service execution, strong account management
 - SEO dominance: if a prospect Googles "programmatic advertising agency," WebFX is in the top results
+- **Geo-fencing services** (named top geo-fencing agency 2025) + Columbus physical presence
 
 ### Where SpecTarget Beats Them
 - **Precision > volume:** WebFX wins on content volume. We win on targeting precision. Our story: one geo-fenced campaign beats ten blog posts for the right client.
-- **Local market knowledge:** We know Ohio. WebFX is national and generic. Political clients, healthcare systems, and regional B2B companies want someone who knows their backyard.
 - **IQM / political:** WebFX does not operate in political advertising.
+- **Local depth:** Despite having a Columbus office, they lack Ohio political, healthcare, and mid-market relationship depth Andy Walton has built over 20+ years.
 - **Cost:** WebFX is expensive. We can win budget-conscious mid-market clients.
 
 ### What to Watch
+- Columbus office hiring (signals investment level in Ohio market)
 - New programmatic capabilities or DSP partnerships they announce
-- Ohio market expansion (opening Columbus/Cleveland offices would elevate threat)
+- Columbus healthcare or B2B client wins — direct overlap with our ICP
 - Content arms race: if we don't counter with precision narrative, their SEO volume crowds SpecTarget out of organic discovery
 
-**Counter-strategy:** Build a content program that wins on specificity — "HIPAA-compliant geo-fencing for Ohio hospitals" beats "programmatic advertising guide" for our target buyer.
+**Counter-strategy:** Build a content program that wins on specificity — "HIPAA-compliant geo-fencing for Ohio hospitals" beats "programmatic advertising guide" for our target buyer. WebFX is in Columbus now — urgency elevated.
 
 ---
 
