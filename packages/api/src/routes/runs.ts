@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { eq, and } from "drizzle-orm";
+import { eq, and, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "../db/client.js";
-import { agentRuns, agents } from "../db/schema.js";
+import { agentRuns, agents, issues } from "../db/schema.js";
 import { requireAuth } from "../middleware/auth.js";
 import { NotFoundError } from "@agentic/core";
 
@@ -103,6 +103,45 @@ router.patch(
       .set(updateData)
       .where(eq(agentRuns.id, runId))
       .returning();
+
+    // Clear execution lock on any issues still pointing at this run.
+    // Only resets issues stuck in `in_progress` — issues the agent moved to
+    // `blocked`, `done`, etc. are left at their current status.
+    await db
+      .update(issues)
+      .set({
+        checkoutRunId: null,
+        executionRunId: null,
+        executionLockedAt: null,
+        executionAgentNameKey: null,
+        status: "todo",
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(issues.executionRunId, runId),
+          eq(issues.companyId, run.companyId),
+          inArray(issues.status, ["in_progress"]),
+        ),
+      );
+
+    // For issues in any other status (blocked, etc.) that still have the stale
+    // executionRunId, just clear the lock fields without changing status.
+    await db
+      .update(issues)
+      .set({
+        checkoutRunId: null,
+        executionRunId: null,
+        executionLockedAt: null,
+        executionAgentNameKey: null,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(issues.executionRunId, runId),
+          eq(issues.companyId, run.companyId),
+        ),
+      );
 
     res.json(updated);
   },

@@ -306,8 +306,11 @@ export class IssueService {
       if (fields.status === "done" || fields.status === "cancelled") {
         updateData.completedAt = new Date();
         if (fields.status === "cancelled") updateData.cancelledAt = new Date();
-        // Release checkout lock
+        // Release all locks when issue reaches terminal state
         updateData.checkoutRunId = null;
+        updateData.executionRunId = null;
+        updateData.executionLockedAt = null;
+        updateData.executionAgentNameKey = null;
       }
     }
 
@@ -349,7 +352,11 @@ export class IssueService {
     const [updated] = await this.db
       .update(issues)
       .set({
+        status: "todo",
         checkoutRunId: null,
+        executionRunId: null,
+        executionLockedAt: null,
+        executionAgentNameKey: null,
         updatedAt: new Date(),
       })
       .where(and(eq(issues.id, issueId), eq(issues.checkoutRunId, runId)))
@@ -384,6 +391,9 @@ export class IssueService {
         .set({
           status: "todo",
           checkoutRunId: null,
+          executionRunId: null,
+          executionLockedAt: null,
+          executionAgentNameKey: null,
           updatedAt: now,
         })
         .where(eq(issues.id, issue.id))
