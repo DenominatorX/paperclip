@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { CheckCircle, XCircle, ArrowLeft, Shield, RefreshCw, ToggleLeft, ToggleRight, KeyRound, Eye, EyeOff } from 'lucide-react'
-import { listUsers, approveUser, rejectUser, updateUserTools, adminResetPassword } from '../api/admin'
+import { CheckCircle, XCircle, ArrowLeft, Shield, RefreshCw, ToggleLeft, ToggleRight, KeyRound, Eye, EyeOff, Settings } from 'lucide-react'
+import { listUsers, approveUser, rejectUser, updateUserTools, adminResetPassword, getFlightSearchSetting, setFlightSearchSetting } from '../api/admin'
 
 const ALL_TOOLS = [
   { id: 'lumina', label: 'Lumina' },
@@ -14,6 +14,7 @@ const ALL_TOOLS = [
   { id: 'health', label: 'Health Research' },
   { id: 'dx-hub', label: 'DX Hub' },
   { id: 'plans', label: 'Plans & Docs' },
+  { id: 'flight-search', label: 'Flight Search' },
 ]
 
 function StatusBadge({ status }) {
@@ -57,6 +58,8 @@ export default function AdminPanel({ token, onBack }) {
   const [resetPwd, setResetPwd] = useState({}) // userId → string
   const [showResetPwd, setShowResetPwd] = useState({}) // userId → bool
   const [resetMsg, setResetMsg] = useState({}) // userId → {ok, msg}
+  const [flightSearchEnabled, setFlightSearchEnabled] = useState(false)
+  const [flightSearchSaving, setFlightSearchSaving] = useState(false)
 
   async function load() {
     setLoading(true)
@@ -78,7 +81,12 @@ export default function AdminPanel({ token, onBack }) {
     }
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    load()
+    getFlightSearchSetting(token)
+      .then(d => setFlightSearchEnabled(d.enabled))
+      .catch(() => {})
+  }, [])
 
   function toggleTool(userId, toolId, checked) {
     setApproveTools(prev => {
@@ -138,6 +146,16 @@ export default function AdminPanel({ token, onBack }) {
     } finally {
       setWorking(w => ({ ...w, [userId]: false }))
     }
+  }
+
+  async function handleFlightSearchToggle() {
+    const next = !flightSearchEnabled
+    setFlightSearchSaving(true)
+    try {
+      await setFlightSearchSetting(token, next)
+      setFlightSearchEnabled(next)
+    } catch (e) { setError(e.message) }
+    finally { setFlightSearchSaving(false) }
   }
 
   const pending = users.filter(u => u.status === 'pending')
@@ -357,6 +375,39 @@ export default function AdminPanel({ token, onBack }) {
                 <p className="text-sm" style={{ color: 'var(--text-muted)' }}>No users yet.</p>
               </div>
             )}
+
+            {/* Site Settings */}
+            <section className="mt-8">
+              <h2 className="text-xs font-bold uppercase tracking-widest mb-4 flex items-center gap-2"
+                style={{ color: 'var(--text-muted)' }}>
+                <Settings size={12} /> Site Settings
+              </h2>
+              <div className="rounded-2xl p-4" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-semibold text-sm" style={{ color: 'var(--text)' }}>Flight Search Tool</p>
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                      {flightSearchEnabled
+                        ? 'Enabled — accessible at /tools/flight-search'
+                        : 'Disabled — route returns 404'}
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleFlightSearchToggle}
+                    disabled={flightSearchSaving}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
+                    style={{
+                      background: flightSearchEnabled ? 'rgba(212,175,55,0.15)' : 'var(--bg)',
+                      border: flightSearchEnabled ? '1px solid rgba(212,175,55,0.3)' : '1px solid var(--border)',
+                      color: flightSearchEnabled ? 'var(--gold)' : 'var(--text-muted)',
+                      opacity: flightSearchSaving ? 0.6 : 1,
+                    }}>
+                    {flightSearchEnabled ? <ToggleRight size={14} /> : <ToggleLeft size={14} />}
+                    {flightSearchEnabled ? 'On' : 'Off'}
+                  </button>
+                </div>
+              </div>
+            </section>
           </>
         )}
       </main>

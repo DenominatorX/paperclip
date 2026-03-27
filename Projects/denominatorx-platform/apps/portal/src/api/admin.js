@@ -44,3 +44,14 @@ export function adminResetPassword(token, userId, newPassword) {
     body: JSON.stringify({ newPassword }),
   })
 }
+
+export function getFlightSearchSetting(token) {
+  return request('/settings/flight-search', token)
+}
+
+export function setFlightSearchSetting(token, enabled) {
+  return request('/settings/flight-search', token, {
+    method: 'PATCH',
+    body: JSON.stringify({ enabled }),
+  })
+}

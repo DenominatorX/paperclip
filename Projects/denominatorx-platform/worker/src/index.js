@@ -1,5 +1,6 @@
 import { handleRegister, handleLogin, handleMe, handleLogout, handleChangePassword, handleMagicLinkRequest, handleMagicLinkVerify, handleForgotPassword, handleResetPassword } from './auth.js'
-import { handleAdminListUsers, handleAdminApprove, handleAdminReject, handleAdminUpdateTools, handleAdminResetPassword } from './admin.js'
+import { handleAdminListUsers, handleAdminApprove, handleAdminReject, handleAdminUpdateTools, handleAdminResetPassword, handleAdminGetFlightSearch, handleAdminSetFlightSearch } from './admin.js'
+import flightSearchHtml from './flight-search.html'
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -60,6 +61,26 @@ export default {
       } else if (path.match(/^\/api\/admin\/users\/[^/]+\/reset-password$/) && request.method === 'POST') {
         const userId = path.split('/')[4]
         response = await handleAdminResetPassword(request, env, userId)
+
+      // Admin settings routes
+      } else if (path === '/api/admin/settings/flight-search' && request.method === 'GET') {
+        response = await handleAdminGetFlightSearch(request, env)
+      } else if (path === '/api/admin/settings/flight-search' && request.method === 'PATCH') {
+        response = await handleAdminSetFlightSearch(request, env)
+
+      // Flight search tool (feature-flagged)
+      } else if (path === '/tools/flight-search' && request.method === 'GET') {
+        const val = await env.SESSIONS.get('feature:flight-search')
+        if (val !== 'true') {
+          response = new Response(JSON.stringify({ error: 'not found' }), {
+            status: 404,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        } else {
+          response = new Response(flightSearchHtml, {
+            headers: { 'Content-Type': 'text/html;charset=UTF-8' },
+          })
+        }
 
       } else if (path === '/api/health') {
         response = new Response(JSON.stringify({ ok: true }), {

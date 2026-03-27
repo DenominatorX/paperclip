@@ -155,6 +155,29 @@ export async function handleAdminResetPassword(request, env, userId) {
   return json({ ok: true })
 }
 
+const FLIGHT_SEARCH_KEY = 'feature:flight-search'
+
+export async function handleAdminGetFlightSearch(request, env) {
+  const admin = await requireAdmin(request, env)
+  if (!admin) return err('unauthorized', 401)
+
+  const val = await env.SESSIONS.get(FLIGHT_SEARCH_KEY)
+  return json({ enabled: val === 'true' })
+}
+
+export async function handleAdminSetFlightSearch(request, env) {
+  const admin = await requireAdmin(request, env)
+  if (!admin) return err('unauthorized', 401)
+
+  let body
+  try { body = await request.json() } catch { return err('invalid JSON') }
+  const { enabled } = body || {}
+  if (typeof enabled !== 'boolean') return err('enabled must be a boolean')
+
+  await env.SESSIONS.put(FLIGHT_SEARCH_KEY, enabled ? 'true' : 'false')
+  return json({ ok: true, enabled })
+}
+
 export async function handleAdminUpdateTools(request, env, userId) {
   const admin = await requireAdmin(request, env)
   if (!admin) return err('unauthorized', 401)

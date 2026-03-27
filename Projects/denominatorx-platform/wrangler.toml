@@ -43,6 +43,12 @@ preview_id = "f607fa5a9ac44716a984626f4612d8ea"
 #   /lumina/* → /apps/lumina/*
 #   /nexus/*  → /apps/nexus/*
 
+# ── Module rules (text imports) ──────────────────────────────────────────────
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
 # ── Production environment overrides ────────────────────────────────────────
 [env.production]
 name = "denominatorx-worker"

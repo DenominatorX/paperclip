@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, GitBranch, Bell, User, LogOut, ChevronRight, Home, KeyRound, X, MessageSquare, Cpu, Scale, HeartPulse, Target, Activity, Crosshair, FileText, Shield } from 'lucide-react'
+import { BookOpen, GitBranch, Bell, User, LogOut, ChevronRight, Home, KeyRound, X, MessageSquare, Cpu, Scale, HeartPulse, Target, Activity, Crosshair, FileText, Shield, PlaneTakeoff } from 'lucide-react'
 import AppCard from './AppCard'
 import { changePassword } from '../api/auth'
 
@@ -102,6 +102,15 @@ const APPS = [
     color: '#94a3b8',
     badge: 'Active',
     path: '/apps/plans/',
+  },
+  {
+    id: 'flight-search',
+    name: 'Flight Search',
+    description: 'TPA→BWI flight options for unaccompanied minors — outbound, return, UM policies, and cost comparison.',
+    icon: PlaneTakeoff,
+    color: '#60a5fa',
+    badge: 'Active',
+    path: '/tools/flight-search',
   },
 ]
 
