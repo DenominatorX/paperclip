@@ -32,15 +32,14 @@ function daysAgo(dateStr: string | null): string | null {
 }
 
 export function buildDeepLinks(listing: Listing) {
-  // Build an address slug: "1342 Sea Oats Way, Stuart FL 34996" → "1342-Sea-Oats-Way-Stuart-FL-34996"
   const slug = (s: string) => s.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const addressSlug = [listing.address, listing.city, 'FL', listing.zip].filter(Boolean).map(slug).join('-');
-  const fullAddr = `${listing.address}, ${listing.city}, FL${listing.zip ? ' ' + listing.zip : ''}`;
+  const stateCode = listing.state ?? '';
+  const addressSlug = [listing.address, listing.city, stateCode, listing.zip].filter(Boolean).map(slug).join('-');
+  const fullAddr = `${listing.address}, ${listing.city}, ${stateCode}${listing.zip ? ' ' + listing.zip : ''}`;
   const addrQ = encodeURIComponent(fullAddr);
   const streetQ = encodeURIComponent(listing.address);
-  const citySlug = listing.city.replace(/\s+/g, '-');
+  const cityStateSlug = `${listing.city.replace(/\s+/g, '-')}_${stateCode}`;
 
-  // Use source URL directly when it's a known deep link (has property ID in path)
   const isDeepLink = (url: string) =>
     /zpid|home\/\d|homedetails|listing\/\d|mlsId|\/home\//i.test(url);
 
@@ -50,10 +49,10 @@ export function buildDeepLinks(listing: Listing) {
       : `https://www.zillow.com/homes/${addressSlug}_rb/`,
     realtor: listing.source === 'realtor' && isDeepLink(listing.sourceUrl)
       ? listing.sourceUrl
-      : `https://www.realtor.com/realestateandhomes-search/${citySlug}_FL/?keywords=${streetQ}`,
+      : `https://www.realtor.com/realestateandhomes-search/${cityStateSlug}/?keywords=${streetQ}`,
     redfin: listing.source === 'redfin' && isDeepLink(listing.sourceUrl)
       ? listing.sourceUrl
-      : `https://www.redfin.com/search?market=florida&query=${addrQ}`,
+      : `https://www.redfin.com/search?query=${addrQ}`,
     google: `https://www.google.com/search?q=${addrQ}+real+estate+for+sale`,
   };
 }
@@ -310,6 +309,32 @@ export default function ListingCard({ listing, isSelected, onClick }: Props) {
             <span style={{ fontSize: '0.6rem', color: 'var(--text-muted)' }}>{ago}</span>
           )}
         </div>
+
+        {/* Badge strip: HOA, Flood, Crime, Walk Score */}
+        {(listing.hoaMonthlyFee != null || listing.femaFloodZone || listing.crimeIndexOverall != null || listing.walkScore != null) && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
+            {listing.walkScore != null && (
+              <span style={{ fontSize: '0.6rem', fontWeight: 600, padding: '2px 6px', borderRadius: 5, background: listing.walkScore >= 70 ? '#dcfce7' : listing.walkScore >= 40 ? '#fef9c3' : '#fee2e2', color: listing.walkScore >= 70 ? '#15803d' : listing.walkScore >= 40 ? '#a16207' : '#b91c1c' }}>
+                Walk {listing.walkScore}
+              </span>
+            )}
+            {listing.crimeIndexOverall != null && (
+              <span style={{ fontSize: '0.6rem', fontWeight: 600, padding: '2px 6px', borderRadius: 5, background: listing.crimeIndexOverall <= 30 ? '#dcfce7' : listing.crimeIndexOverall <= 60 ? '#fef9c3' : '#fee2e2', color: listing.crimeIndexOverall <= 30 ? '#15803d' : listing.crimeIndexOverall <= 60 ? '#a16207' : '#b91c1c' }}>
+                Crime {listing.crimeIndexOverall}
+              </span>
+            )}
+            {listing.femaFloodZone && (
+              <span style={{ fontSize: '0.6rem', fontWeight: 600, padding: '2px 6px', borderRadius: 5, background: /^X|^C|^B/.test(listing.femaFloodZone) ? '#dcfce7' : '#fee2e2', color: /^X|^C|^B/.test(listing.femaFloodZone) ? '#15803d' : '#b91c1c' }}>
+                Flood {listing.femaFloodZone}
+              </span>
+            )}
+            {listing.hoaMonthlyFee != null && (
+              <span style={{ fontSize: '0.6rem', fontWeight: 600, padding: '2px 6px', borderRadius: 5, background: 'var(--bg-elevated)', color: 'var(--text-muted)' }}>
+                HOA ${listing.hoaMonthlyFee}/mo
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Deep-link buttons */}
         <div

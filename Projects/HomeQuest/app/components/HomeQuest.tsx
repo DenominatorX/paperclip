@@ -9,6 +9,7 @@ import FilterPanel from './FilterPanel';
 import ListingCard from './ListingCard';
 import DetailPanel from './DetailPanel';
 import SortDropdown from './SortDropdown';
+import SearchBar from './SearchBar';
 
 interface ApiResponse {
   listings: Listing[];
@@ -159,6 +160,9 @@ export default function HomeQuest() {
   const [showFilterSheet, setShowFilterSheet] = useState(false);
   const [dataFresh, setDataFresh] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [activeSearchLabel, setActiveSearchLabel] = useState<string | null>(null);
+  const [compareIds, setCompareIds] = useState<Set<string>>(new Set());
+  const [showCompare, setShowCompare] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   /* ── Fetch ── */
@@ -167,17 +171,31 @@ export default function HomeQuest() {
     setError(null);
     try {
       const params = new URLSearchParams({
-        region:           f.region,
-        maxPrice:         String(f.maxPrice),
-        minBeds:          String(f.minBeds),
-        minBaths:         String(f.minBaths),
-        maxBeachDistance: String(f.maxBeachDistance),
-        sortBy:           f.sortBy,
-        limit:            '48',
+        maxPrice: String(f.maxPrice),
+        minBeds:  String(f.minBeds),
+        minBaths: String(f.minBaths),
+        sortBy:   f.sortBy,
+        limit:    '48',
       });
-      if (f.hasPool)          params.set('hasPool',   'true');
-      if (f.hasParking)       params.set('hasParking','true');
-      if (f.minLotSize > 0)   params.set('lotSize',   String(f.minLotSize));
+      if (f.region)                    params.set('region', f.region);
+      if (f.maxBeachDistance < 999)    params.set('maxBeachDist', String(f.maxBeachDistance));
+      if (f.hasPool)                   params.set('hasPool', 'true');
+      if (f.hasParking)                params.set('hasParking', 'true');
+      if (f.hasGarage)                 params.set('hasGarage', 'true');
+      if (f.evCharger)                 params.set('evCharger', 'true');
+      if (f.solarPanels)               params.set('solarPanels', 'true');
+      if (f.minLotSize > 0)            params.set('minLotSqft', String(f.minLotSize));
+      if (f.maxHoaFee > 0)             params.set('maxHoaFee', String(f.maxHoaFee));
+      if (f.isGated)                   params.set('isGated', 'true');
+      if (f.isAgeRestricted)           params.set('isAgeRestricted', 'true');
+      if (f.hoaAllowsRentals)          params.set('hoaAllowsRentals', 'true');
+      if (f.hoaAllowsPets)             params.set('hoaAllowsPets', 'true');
+      if (f.maxPricePerSqft > 0)       params.set('maxPricePerSqft', String(f.maxPricePerSqft));
+      if (f.maxDaysOnMarket > 0)       params.set('maxDaysOnMarket', String(f.maxDaysOnMarket));
+      if (f.maxCrimeIndex > 0)         params.set('maxCrimeIndex', String(f.maxCrimeIndex));
+      if (f.floodInsuranceRequired)    params.set('floodInsuranceRequired', 'false');
+      if (f.minWalkScore > 0)          params.set('minWalkScore', String(f.minWalkScore));
+      if (f.maxAqi > 0)                params.set('maxAqi', String(f.maxAqi));
 
       const res = await fetch(`/api/listings?${params}`, { signal });
       if (!res.ok) throw new Error(`API error ${res.status}`);
@@ -218,6 +236,28 @@ export default function HomeQuest() {
     setSelectedListing(null);
   }
 
+  /* ── Search handlers ── */
+  function handleSearchStart(label: string) {
+    setActiveSearchLabel(label);
+    setLoading(true);
+  }
+
+  function handleSearchComplete(label: string) {
+    setActiveSearchLabel(label);
+    updateFilters({ region: label });
+  }
+
+  /* ── Compare mode ── */
+  function toggleCompare(id: string) {
+    setCompareIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) { next.delete(id); }
+      else if (next.size < 3) { next.add(id); }
+      return next;
+    });
+  }
+
+  const compareListings = listings.filter(l => compareIds.has(l.id));
   const hasDetailPanel = !!selectedListing;
 
   return (
@@ -236,6 +276,13 @@ export default function HomeQuest() {
         onThemeChange={setTheme}
         onRefresh={handleRefresh}
         refreshing={refreshing}
+      />
+
+      {/* ── Search bar ── */}
+      <SearchBar
+        activeLabel={activeSearchLabel}
+        onSearchStart={handleSearchStart}
+        onSearchComplete={handleSearchComplete}
       />
 
       {/* ── Stats bar ── */}
@@ -303,10 +350,29 @@ export default function HomeQuest() {
               </span>
             </div>
 
-            <SortDropdown
-              value={filters.sortBy}
-              onChange={v => updateFilters({ sortBy: v })}
-            />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              {compareIds.size > 0 && (
+                <button
+                  onClick={() => setShowCompare(!showCompare)}
+                  style={{
+                    background: 'var(--accent)',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: 6,
+                    padding: '4px 10px',
+                    fontSize: '0.72rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Compare ({compareIds.size})
+                </button>
+              )}
+              <SortDropdown
+                value={filters.sortBy}
+                onChange={v => updateFilters({ sortBy: v })}
+              />
+            </div>
           </div>
 
           {/* Grid + detail panel side by side */}
@@ -332,12 +398,39 @@ export default function HomeQuest() {
                   }}
                 >
                   {listings.map(l => (
-                    <ListingCard
-                      key={l.id}
-                      listing={l}
-                      isSelected={selectedListing?.id === l.id}
-                      onClick={setSelectedListing}
-                    />
+                    <div key={l.id} style={{ position: 'relative' }}>
+                      {/* Compare checkbox */}
+                      <button
+                        onClick={e => { e.stopPropagation(); toggleCompare(l.id); }}
+                        style={{
+                          position: 'absolute',
+                          top: 8,
+                          left: 8,
+                          zIndex: 10,
+                          width: 22,
+                          height: 22,
+                          borderRadius: 4,
+                          border: '2px solid',
+                          borderColor: compareIds.has(l.id) ? 'var(--accent)' : 'rgba(255,255,255,0.7)',
+                          background: compareIds.has(l.id) ? 'var(--accent)' : 'rgba(0,0,0,0.3)',
+                          color: '#fff',
+                          fontSize: 11,
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                        title="Add to Compare"
+                      >
+                        {compareIds.has(l.id) ? '✓' : ''}
+                      </button>
+                      <ListingCard
+                        listing={l}
+                        isSelected={selectedListing?.id === l.id}
+                        onClick={setSelectedListing}
+                      />
+                    </div>
                   ))}
                 </div>
               )}
@@ -386,6 +479,77 @@ export default function HomeQuest() {
               onClose={() => setSelectedListing(null)}
             />
           </MobileSheet>
+        </div>
+      )}
+
+      {/* ── Compare panel ── */}
+      {showCompare && compareListings.length >= 2 && (
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 60,
+          background: 'rgba(0,0,0,0.6)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: 16,
+        }}
+          onClick={() => setShowCompare(false)}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border)',
+              borderRadius: 16,
+              width: '100%',
+              maxWidth: 900,
+              maxHeight: '85vh',
+              overflowY: 'auto',
+              padding: 20,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+              <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)', fontSize: '1.1rem', fontWeight: 700 }}>
+                Compare Homes
+              </h2>
+              <button onClick={() => setShowCompare(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: 'var(--text-muted)' }}>✕</button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${compareListings.length}, 1fr)`, gap: 12 }}>
+              {compareListings.map(l => (
+                <div key={l.id} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 14 }}>
+                  <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)' }}>${(l.price / 1000).toFixed(0)}K</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 10 }}>{l.address}, {l.city}</div>
+                  {[
+                    ['Beds', `${l.beds} bd`],
+                    ['Baths', `${l.baths} ba`],
+                    ['SqFt', l.sqft ? l.sqft.toLocaleString() : '—'],
+                    ['Year', l.yearBuilt ?? '—'],
+                    ['Beach', `${l.beachDistanceMiles.toFixed(1)}mi`],
+                    ['Walk', l.walkScore ?? '—'],
+                    ['Crime', l.crimeIndexOverall ?? '—'],
+                    ['HOA', l.hoaMonthlyFee != null ? `$${l.hoaMonthlyFee}/mo` : '—'],
+                    ['Flood', l.femaFloodZone ?? '—'],
+                    ['$/sqft', l.pricePerSqft ? `$${l.pricePerSqft.toFixed(0)}` : '—'],
+                    ['School Elem', l.schoolRatingElementary ?? '—'],
+                    ['AQI', l.aqiAvg ?? '—'],
+                    ['Elevation', l.elevationFt ? `${l.elevationFt}ft` : '—'],
+                  ].map(([label, value]) => (
+                    <div key={label as string} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border)', padding: '5px 0', fontSize: '0.72rem' }}>
+                      <span style={{ color: 'var(--text-muted)' }}>{label}</span>
+                      <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{String(value)}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            <div style={{ textAlign: 'center', marginTop: 14 }}>
+              <button
+                onClick={() => { setCompareIds(new Set()); setShowCompare(false); }}
+                style={{ background: 'none', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text-muted)', fontSize: '0.75rem', padding: '6px 16px', cursor: 'pointer' }}
+              >
+                Clear Compare
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
