@@ -1,7 +1,21 @@
-import { useState } from 'react'
-import { BookOpen, GitBranch, Bell, User, LogOut, ChevronRight, Home, KeyRound, X, MessageSquare, Cpu, Scale, HeartPulse, Target, Activity, Crosshair, FileText, Shield, PlaneTakeoff } from 'lucide-react'
+import { useState, useEffect, useMemo } from 'react'
+import {
+  BookOpen, GitBranch, Bell, User, LogOut, ChevronRight, Home, KeyRound, X,
+  MessageSquare, Cpu, Scale, HeartPulse, Target, Activity, Crosshair, FileText,
+  Shield, PlaneTakeoff,
+} from 'lucide-react'
 import AppCard from './AppCard'
+import AppListRow from './AppListRow'
+import AppTable from './AppTable'
+import SortFilterBar from './SortFilterBar'
+import ColumnVisibilityMenu from './ColumnVisibilityMenu'
+import useDashboardPrefs from '../hooks/useDashboardPrefs'
 import { changePassword } from '../api/auth'
+
+const ICON_MAP = {
+  BookOpen, GitBranch, Bell, User, LogOut, Home, MessageSquare, Cpu,
+  Scale, HeartPulse, Target, Activity, Crosshair, FileText, Shield, PlaneTakeoff,
+}
 
 const APPS = [
   {
@@ -12,6 +26,7 @@ const APPS = [
     color: '#d4af37',
     badge: 'Active',
     path: '/apps/lumina/',
+    category: 'Platform',
   },
   {
     id: 'nexus',
@@ -21,6 +36,7 @@ const APPS = [
     color: '#7c9ef0',
     badge: 'Active',
     path: '/apps/nexus/',
+    category: 'Platform',
   },
   {
     id: 'beach',
@@ -30,6 +46,7 @@ const APPS = [
     color: '#38bdf8',
     badge: 'Active',
     path: 'https://beach.denominatorx.com',
+    category: 'Projects',
   },
   {
     id: 'dx-chat',
@@ -39,6 +56,7 @@ const APPS = [
     color: '#a78bfa',
     badge: 'Active',
     path: '/apps/dx-chat/',
+    category: 'Platform',
   },
   {
     id: 'cortex',
@@ -48,6 +66,7 @@ const APPS = [
     color: '#34d399',
     badge: 'Active',
     path: '/apps/cortex',
+    category: 'Platform',
   },
   {
     id: 'spectarget',
@@ -57,6 +76,7 @@ const APPS = [
     color: '#f59e0b',
     badge: 'Active',
     path: 'https://spectarget.com',
+    category: 'Marketing',
   },
   {
     id: 'maxtarget',
@@ -66,6 +86,7 @@ const APPS = [
     color: '#fb923c',
     badge: 'Active',
     path: '/apps/spectarget-cmd/',
+    category: 'Marketing',
   },
   {
     id: 'legal',
@@ -75,6 +96,7 @@ const APPS = [
     color: '#f87171',
     badge: 'Active',
     path: '/apps/legal/',
+    category: 'Projects',
   },
   {
     id: 'health',
@@ -84,6 +106,7 @@ const APPS = [
     color: '#fb7185',
     badge: 'Active',
     path: '/apps/health',
+    category: 'Projects',
   },
   {
     id: 'dx-hub',
@@ -93,15 +116,7 @@ const APPS = [
     color: '#22d3ee',
     badge: 'Active',
     path: '/apps/dx-hub/',
-  },
-  {
-    id: 'plans',
-    name: 'Plans & Docs',
-    description: 'All project plans, requirements docs, design specs, and guides in one place.',
-    icon: FileText,
-    color: '#94a3b8',
-    badge: 'Active',
-    path: '/apps/plans/',
+    category: 'Resources',
   },
   {
     id: 'flight-search',
@@ -111,18 +126,99 @@ const APPS = [
     color: '#60a5fa',
     badge: 'Active',
     path: '/tools/flight-search',
+    category: 'Resources',
   },
 ]
+
+function sortAndFilter(apps, { sortBy, sortDir, filterCategory, filterAccess, isAdmin }) {
+  let result = [...apps]
+
+  if (filterCategory) result = result.filter(a => a.category === filterCategory)
+  if (isAdmin && filterAccess === 'granted') {
+    result = result.filter(a => (a.access_count || 0) > 0)
+  }
+
+  result.sort((a, b) => {
+    let va, vb
+    if (sortBy === 'category') { va = a.category || ''; vb = b.category || '' }
+    else if (sortBy === 'dateAdded') { va = a.created_at || ''; vb = b.created_at || '' }
+    else if (sortBy === 'dateModified') { va = a.updated_at || ''; vb = b.updated_at || '' }
+    else { va = a.name.toLowerCase(); vb = b.name.toLowerCase() }
+
+    if (va < vb) return sortDir === 'asc' ? -1 : 1
+    if (va > vb) return sortDir === 'asc' ? 1 : -1
+    return 0
+  })
+
+  return result
+}
+
+function groupApps(apps, groupBy) {
+  if (groupBy === 'none') return [{ label: null, apps }]
+  const map = {}
+  for (const app of apps) {
+    const key = app.category || 'Other'
+    if (!map[key]) map[key] = []
+    map[key].push(app)
+  }
+  return Object.entries(map)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([label, apps]) => ({ label, apps }))
+}
 
 export default function Dashboard({ user, onSignOut, token, onAdmin }) {
   const [showPwModal, setShowPwModal] = useState(false)
   const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' })
-  const [pwStatus, setPwStatus] = useState(null) // null | 'loading' | 'success' | string(error)
+  const [pwStatus, setPwStatus] = useState(null)
+  const [apiApps, setApiApps] = useState(null)
 
-  // Filter apps: admin sees all; users see only their granted tools (null = all)
-  const visibleApps = user?.is_admin || user?.tools === null
-    ? APPS
-    : APPS.filter(app => Array.isArray(user?.tools) && user.tools.includes(app.id))
+  const prefs = useDashboardPrefs()
+  const {
+    viewMode, setViewMode,
+    sortBy, setSortBy,
+    sortDir, setSortDir,
+    filterCategory, setFilterCategory,
+    filterAccess, setFilterAccess,
+    groupBy, setGroupBy,
+    columnVisibility, setColumnVisibility,
+  } = prefs
+
+  const isAdmin = !!user?.is_admin
+
+  // Try to fetch tools from API; fall back to hardcoded APPS
+  useEffect(() => {
+    if (!token) return
+    fetch('/api/tools', { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!Array.isArray(data) || data.length === 0) return
+        const normalized = data.map(t => ({
+          ...t,
+          icon: ICON_MAP[t.icon] || FileText,
+        }))
+        setApiApps(normalized)
+      })
+      .catch(() => {})
+  }, [token])
+
+  const baseApps = apiApps || APPS
+
+  // Filter by user access (admin sees all; users see granted tools)
+  const visibleApps = isAdmin || user?.tools === null
+    ? baseApps
+    : baseApps.filter(app => Array.isArray(user?.tools) && user.tools.includes(app.id))
+
+  const categories = useMemo(
+    () => [...new Set(visibleApps.map(a => a.category).filter(Boolean))].sort(),
+    [visibleApps]
+  )
+
+  const processedApps = useMemo(
+    () => sortAndFilter(visibleApps, { sortBy, sortDir, filterCategory, filterAccess, isAdmin }),
+    [visibleApps, sortBy, sortDir, filterCategory, filterAccess, isAdmin]
+  )
+
+  const grouped = useMemo(() => groupApps(processedApps, groupBy), [processedApps, groupBy])
 
   function handleLaunch(app) {
     window.location.href = app.path
@@ -144,6 +240,36 @@ export default function Dashboard({ user, onSignOut, token, onAdmin }) {
   const displayName = user?.email?.split('@')[0] || 'User'
   const tier = user?.subscription_tier || 'free'
 
+  function renderAppsView(apps) {
+    if (viewMode === 'list') {
+      return (
+        <div className="flex flex-col gap-2">
+          {apps.map(app => (
+            <AppListRow key={app.id} app={app} onLaunch={handleLaunch} />
+          ))}
+        </div>
+      )
+    }
+    if (viewMode === 'column') {
+      return (
+        <AppTable
+          apps={apps}
+          columnVisibility={columnVisibility}
+          isAdmin={isAdmin}
+          onLaunch={handleLaunch}
+        />
+      )
+    }
+    // tiles (default)
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {apps.map(app => (
+          <AppCard key={app.id} app={app} onLaunch={handleLaunch} />
+        ))}
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)' }}>
       {/* Header */}
@@ -162,7 +288,21 @@ export default function Dashboard({ user, onSignOut, token, onAdmin }) {
         </div>
 
         <div className="flex items-center gap-2">
-          {user?.is_admin && (
+          {/* Plans & Docs nav link — admin only */}
+          {isAdmin && (
+            <a
+              href="/apps/plans/"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+              style={{ color: 'var(--text-secondary)', border: '1px solid var(--border)', background: 'transparent', textDecoration: 'none' }}
+              onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-elevated)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+            >
+              <FileText size={13} />
+              <span className="hidden sm:inline">Plans &amp; Docs</span>
+            </a>
+          )}
+
+          {isAdmin && (
             <button
               onClick={onAdmin}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
@@ -199,12 +339,8 @@ export default function Dashboard({ user, onSignOut, token, onAdmin }) {
               <User size={20} style={{ color: 'var(--gold)' }} />
             </div>
             <div>
-              <p className="font-bold text-sm" style={{ color: 'var(--text)' }}>
-                {displayName}
-              </p>
-              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                {user?.email}
-              </p>
+              <p className="font-bold text-sm" style={{ color: 'var(--text)' }}>{displayName}</p>
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{user?.email}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -241,15 +377,56 @@ export default function Dashboard({ user, onSignOut, token, onAdmin }) {
 
         {/* Apps section */}
         <div className="mb-4">
-          <h2 className="text-xs font-bold uppercase tracking-widest mb-4"
-            style={{ color: 'var(--text-muted)' }}>
-            Your Apps &amp; Tools
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {visibleApps.map(app => (
-              <AppCard key={app.id} app={app} onLaunch={handleLaunch} />
-            ))}
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>
+              Your Apps &amp; Tools
+            </h2>
           </div>
+
+          {/* Sort/Filter Bar */}
+          <SortFilterBar
+            categories={categories}
+            filterCategory={filterCategory}
+            onFilterCategory={setFilterCategory}
+            sortBy={sortBy}
+            onSortBy={setSortBy}
+            sortDir={sortDir}
+            onSortDir={setSortDir}
+            groupBy={groupBy}
+            onGroupBy={setGroupBy}
+            filterAccess={filterAccess}
+            onFilterAccess={setFilterAccess}
+            viewMode={viewMode}
+            onViewMode={setViewMode}
+            isAdmin={isAdmin}
+          />
+
+          {/* Column visibility — only in column/table view */}
+          {viewMode === 'column' && (
+            <div className="flex justify-end mb-3">
+              <ColumnVisibilityMenu
+                visibility={columnVisibility}
+                onChange={setColumnVisibility}
+              />
+            </div>
+          )}
+
+          {/* App content — grouped or flat */}
+          {grouped.map(({ label, apps }) => (
+            <div key={label || 'all'} className={label ? 'mb-6' : ''}>
+              {label && (
+                <h3 className="text-xs font-bold uppercase tracking-widest mb-3"
+                  style={{ color: 'var(--text-muted)' }}>
+                  {label}
+                </h3>
+              )}
+              {apps.length === 0 ? (
+                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>No apps match the current filters.</p>
+              ) : (
+                renderAppsView(apps)
+              )}
+            </div>
+          ))}
         </div>
       </main>
 
