@@ -85,7 +85,7 @@ async function withAuth(path: string, init: RequestInit = {}): Promise<Response>
             return accessToken
           }
           localStorage.removeItem(STORAGE_KEY)
-          window.location.href = '/login'
+          window.dispatchEvent(new CustomEvent('cc:unauthorized'))
           return null
         })
         .catch(() => null)
