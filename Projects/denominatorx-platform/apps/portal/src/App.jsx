@@ -3,12 +3,21 @@ import LandingPage from './components/LandingPage'
 import LoginPage from './components/LoginPage'
 import Dashboard from './components/Dashboard'
 import AdminPanel from './components/AdminPanel'
+import SpectargetLeadGen from './components/SpectargetLeadGen'
 import { useAuth } from './hooks/useAuth'
+
+const LEADGEN_PATH = '/apps/spectarget-leadgen/'
 
 export default function App() {
   const { user, token, loading, signIn, signOut, resetToken, clearResetToken } = useAuth()
   const [showLogin, setShowLogin] = useState(false)
   const [showAdmin, setShowAdmin] = useState(false)
+  const [currentPath, setCurrentPath] = useState(window.location.pathname)
+
+  function navigate(path) {
+    window.history.pushState({}, '', path)
+    setCurrentPath(path)
+  }
 
   if (loading) {
     return (
@@ -25,6 +34,12 @@ export default function App() {
   if (user) {
     if (showAdmin && user.is_admin) {
       return <AdminPanel token={token} onBack={() => setShowAdmin(false)} />
+    }
+    if (currentPath.startsWith(LEADGEN_PATH)) {
+      const canAccess = user.is_admin || (Array.isArray(user.tools) && user.tools.includes('spectarget-leadgen'))
+      if (canAccess) {
+        return <SpectargetLeadGen token={token} onBack={() => navigate('/')} />
+      }
     }
     return (
       <Dashboard

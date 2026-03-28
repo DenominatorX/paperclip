@@ -1,6 +1,7 @@
 import { handleRegister, handleLogin, handleMe, handleLogout, handleChangePassword, handleMagicLinkRequest, handleMagicLinkVerify, handleForgotPassword, handleResetPassword } from './auth.js'
 import { handleAdminListUsers, handleAdminApprove, handleAdminReject, handleAdminUpdateTools, handleAdminResetPassword, handleAdminGetFlightSearch, handleAdminSetFlightSearch, handleAdminGetPlatformSetup, handleAdminSetPlatformSetup } from './admin.js'
 import { handleGetTools, handleAdminGetTools, handleAdminGetToolAccess, handleAdminCreateTool, handleAdminUpdateTool, handleAdminDeleteTool } from './tools.js'
+import { handleLeadgenGetDecisions, handleLeadgenSaveDecision } from './leadgen.js'
 import flightSearchHtml from './flight-search.html'
 
 const CORS_HEADERS = {
@@ -79,6 +80,12 @@ export default {
       } else if (path.match(/^\/api\/admin\/tools\/[^/]+$/) && request.method === 'DELETE') {
         const toolId = path.split('/')[4]
         response = await handleAdminDeleteTool(request, env, toolId)
+
+      // LeadGen decision routes (any authenticated user)
+      } else if (path === '/api/leadgen/decisions' && request.method === 'GET') {
+        response = await handleLeadgenGetDecisions(request, env)
+      } else if (path === '/api/leadgen/decisions' && request.method === 'POST') {
+        response = await handleLeadgenSaveDecision(request, env)
 
       // Platform setup routes
       } else if (path === '/api/admin/platform-setup' && request.method === 'GET') {

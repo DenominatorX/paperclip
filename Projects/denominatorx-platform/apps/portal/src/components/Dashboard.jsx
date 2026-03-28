@@ -89,6 +89,16 @@ const APPS = [
     category: 'Marketing',
   },
   {
+    id: 'spectarget-leadgen',
+    name: 'SpecTarget LeadGen Tool',
+    description: 'Platform setup, campaign decisions, and activation status for SpecTarget lead generation.',
+    icon: Target,
+    color: '#f59e0b',
+    badge: 'Action Required',
+    path: '/apps/spectarget-leadgen/',
+    category: 'Marketing',
+  },
+  {
     id: 'legal',
     name: 'Case Review — Lane v. Kayani',
     description: 'Medical negligence case tracking, documentation, and legal research tools.',
