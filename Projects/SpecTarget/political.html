@@ -9,7 +9,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="styles/main.css" />
+
+  <!-- T-013: Early variant assignment — must run before first paint to avoid FOCC -->
+  <script>
+    (function() {
+      var KEY = 't013_h1_variant';
+      var v = localStorage.getItem(KEY);
+      if (!v) {
+        v = Math.random() < 0.5 ? 'control' : 'variant';
+        localStorage.setItem(KEY, v);
+      }
+      document.documentElement.setAttribute('data-t013', v);
+    })();
+  </script>
+
   <style>
+    /* ─── T-013: H1 variant toggle ──────────────────────────────────── */
+    [data-t013="variant"] .t013-h1-control { display: none; }
+    [data-t013="control"] .t013-h1-variant { display: none; }
+    /* Fallback: show control if attribute not set */
+    :not([data-t013]) .t013-h1-variant { display: none; }
+
     /* ─── Hero ─────────────────────────────────────────────────────── */
     .pol-hero {
       padding-top: calc(var(--nav-height) + 48px);
@@ -742,7 +762,10 @@
   <section class="pol-hero">
     <div class="pol-hero-inner">
       <div class="pol-eyebrow">🗳️ Ohio Political Programmatic</div>
-      <h1 class="pol-h1">Ohio's <span>IQM-Certified</span><br>Political Programmatic Agency</h1>
+      <!-- T-013: Control H1 — Certification-Led -->
+      <h1 class="pol-h1 t013-h1-control">Ohio's <span>IQM-Certified</span><br>Political Programmatic Agency</h1>
+      <!-- T-013: Variant H1 — Urgency-Led -->
+      <h1 class="pol-h1 t013-h1-variant">Ohio's 2026 Cycle Is Open.<br><span>IQM Inventory</span> Won't Wait.</h1>
       <p class="pol-subhead">Voter file matching. Precinct-level geo-fencing. FEC-compliant delivery. The only Columbus-based IQM partner for Ohio's 2026 campaigns.</p>
       <div class="pol-trust-bar">
         <span class="pol-badge pol-badge-primary">🏆 IQM Certified</span>
@@ -1047,6 +1070,8 @@
           setField('utm_medium',   utmParams.utm_medium);
           setField('utm_campaign', utmParams.utm_campaign);
           setField('utm_content',  utmParams.utm_content);
+          // T-013: pass variant assignment into HubSpot for lead attribution
+          setField('t013_variant', localStorage.getItem('t013_h1_variant') || 'control');
         },
 
         // T-036 fire on submission — GA4 data layer + Addy DCA_Political_Active pixel
@@ -1058,6 +1083,7 @@
             trigger_id:          'T-036',
             lead_source:         'political_lp',
             leadengine_vertical: 'Political',
+            t013_variant:        localStorage.getItem('t013_h1_variant') || 'control',
             page_url:            window.location.href
           });
 
@@ -1068,6 +1094,65 @@
           _addyDca.style.display = 'none';
           document.body.appendChild(_addyDca);
         }
+      });
+    })();
+  </script>
+
+  <!-- T-013: Variant assignment + scroll depth + time-on-page tracking for GA4 -->
+  <script>
+    (function() {
+      var t013Variant = localStorage.getItem('t013_h1_variant') || 'control';
+
+      // ── 1. Push variant assignment to GA4 dataLayer ──────────────────
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event:        'T013_variant_assigned',
+        test_id:      'T-013',
+        t013_variant: t013Variant,
+        utm_source:   new URLSearchParams(window.location.search).get('utm_source') || '(none)',
+        page:         '/political'
+      });
+
+      // ── 2. Scroll depth tracking — 25 / 50 / 75 / 90 milestones ─────
+      var scrollMilestones = [25, 50, 75, 90];
+      var scrollFired = {};
+      function onScroll() {
+        var scrolled = window.scrollY || document.documentElement.scrollTop;
+        var docHeight = Math.max(
+          document.body.scrollHeight, document.documentElement.scrollHeight,
+          document.body.offsetHeight, document.documentElement.offsetHeight
+        ) - window.innerHeight;
+        if (docHeight <= 0) return;
+        var pct = Math.round((scrolled / docHeight) * 100);
+        for (var i = 0; i < scrollMilestones.length; i++) {
+          var m = scrollMilestones[i];
+          if (pct >= m && !scrollFired[m]) {
+            scrollFired[m] = true;
+            window.dataLayer.push({
+              event:            'T013_scroll_depth',
+              test_id:          'T-013',
+              t013_variant:     t013Variant,
+              scroll_depth_pct: m,
+              page:             '/political'
+            });
+          }
+        }
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      // ── 3. Time-on-page — 30s / 60s / 120s / 300s milestones ────────
+      var timeMilestones = [30, 60, 120, 300];
+      var timeStart = Date.now();
+      timeMilestones.forEach(function(sec) {
+        setTimeout(function() {
+          window.dataLayer.push({
+            event:              'T013_time_on_page',
+            test_id:            'T-013',
+            t013_variant:       t013Variant,
+            time_on_page_sec:   sec,
+            page:               '/political'
+          });
+        }, sec * 1000);
       });
     })();
   </script>
