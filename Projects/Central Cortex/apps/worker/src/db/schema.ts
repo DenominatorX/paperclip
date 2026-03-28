@@ -299,6 +299,39 @@ export const ccAnalyticsEvents = sqliteTable(
   })
 );
 
+// ---------------------------------------------------------------------------
+// PHASE 5 — Provider Key Vault
+// ---------------------------------------------------------------------------
+
+/**
+ * Per-company provider API keys — AES-256-GCM encrypted, stored in D1.
+ * The plaintext key is never returned in API responses; only key_preview is exposed.
+ */
+export const ccProviderKeys = sqliteTable(
+  "cc_provider_keys",
+  {
+    id: text("id").primaryKey(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    providerId: text("provider_id").notNull(),   // e.g. "anthropic" | "openai" | "openrouter"
+    encryptedKey: text("encrypted_key").notNull(), // AES-256-GCM base64(iv+ciphertext)
+    keyPreview: text("key_preview").notNull(),    // last 4 chars, e.g. "...xyz9"
+    status: text("status", { enum: ["active", "invalid", "untested"] })
+      .notNull()
+      .default("untested"),
+    lastTestedAt: integer("last_tested_at", { mode: "timestamp" }),
+    ...timestamps,
+  },
+  (t) => ({
+    companyIdx: index("cc_provider_keys_company_idx").on(t.companyId),
+    providerCompanyUniq: uniqueIndex("cc_provider_keys_provider_company_uniq").on(
+      t.companyId,
+      t.providerId
+    ),
+  })
+);
+
 /**
  * Per-project complexity scores — computed and stored after analysis.
  */
