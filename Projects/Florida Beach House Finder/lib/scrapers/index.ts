@@ -5,7 +5,7 @@ import { scrapeZillow } from './zillow';
 import { scrapeRedfin } from './redfin';
 import { scrapeRealtor } from './realtor';
 import { scrapeWithClaude } from './claude';
-import { saveListings, type SaveResult } from './normalizer';
+import { saveListings, deactivateStaleListings, type SaveResult } from './normalizer';
 import { prisma } from '@/lib/prisma';
 
 export interface ScrapeAllResult {
@@ -16,12 +16,13 @@ export interface ScrapeAllResult {
   totals: SaveResult;
 }
 
-const ZERO: SaveResult = { created: 0, updated: 0, skipped: 0 };
+const ZERO: SaveResult = { created: 0, updated: 0, skipped: 0, deactivated: 0 };
 function add(a: SaveResult, b: SaveResult): SaveResult {
   return {
     created: a.created + b.created,
     updated: a.updated + b.updated,
     skipped: a.skipped + b.skipped,
+    deactivated: a.deactivated + b.deactivated,
   };
 }
 
@@ -43,6 +44,9 @@ export async function runAllScrapers(): Promise<ScrapeAllResult> {
     try {
       const listings = await scrapeZillow(rapidApiKey, 20);
       results.zillow = await saveListings(listings);
+      if (listings.length > 0) {
+        results.zillow.deactivated = await deactivateStaleListings('zillow', listings.map(l => String(l.sourceId)));
+      }
       await finishRun(runId, 'done', listings.length, results.zillow.created + results.zillow.updated);
     } catch (err) {
       await finishRun(runId, 'error', 0, 0, String(err));
@@ -58,6 +62,9 @@ export async function runAllScrapers(): Promise<ScrapeAllResult> {
     try {
       const listings = await scrapeRedfin(100);
       results.redfin = await saveListings(listings);
+      if (listings.length > 0) {
+        results.redfin.deactivated = await deactivateStaleListings('redfin', listings.map(l => String(l.sourceId)));
+      }
       await finishRun(runId, 'done', listings.length, results.redfin.created + results.redfin.updated);
     } catch (err) {
       await finishRun(runId, 'error', 0, 0, String(err));
@@ -71,6 +78,9 @@ export async function runAllScrapers(): Promise<ScrapeAllResult> {
     try {
       const listings = await scrapeRealtor(rapidApiKey, 20);
       results.realtor = await saveListings(listings);
+      if (listings.length > 0) {
+        results.realtor.deactivated = await deactivateStaleListings('realtor', listings.map(l => String(l.sourceId)));
+      }
       await finishRun(runId, 'done', listings.length, results.realtor.created + results.realtor.updated);
     } catch (err) {
       await finishRun(runId, 'error', 0, 0, String(err));

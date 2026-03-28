@@ -56,6 +56,26 @@ export interface SaveResult {
   created: number;
   updated: number;
   skipped: number;
+  deactivated: number;
+}
+
+/**
+ * Mark listings from a given source as inactive if their sourceId is not in activeSourceIds.
+ * Guard: only called when activeSourceIds.length > 0 to prevent mass-deactivation on API errors.
+ */
+export async function deactivateStaleListings(
+  source: string,
+  activeSourceIds: string[]
+): Promise<number> {
+  const result = await prisma.listing.updateMany({
+    where: {
+      source,
+      isActive: true,
+      sourceId: { notIn: activeSourceIds },
+    },
+    data: { isActive: false },
+  });
+  return result.count;
 }
 
 /**
@@ -144,7 +164,7 @@ export async function saveListing(listing: NormalizedListing): Promise<'created'
 }
 
 export async function saveListings(listings: NormalizedListing[]): Promise<SaveResult> {
-  const result: SaveResult = { created: 0, updated: 0, skipped: 0 };
+  const result: SaveResult = { created: 0, updated: 0, skipped: 0, deactivated: 0 };
   for (const l of listings) {
     const r = await saveListing(l);
     result[r]++;
