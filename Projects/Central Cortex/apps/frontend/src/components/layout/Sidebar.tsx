@@ -5,6 +5,8 @@ import { api } from '../../api/client'
 
 const MAIN_NAV = [
   { to: '/dashboard', icon: '◈', label: 'Dashboard' },
+  { to: '/issues', icon: '⊟', label: 'Issues' },
+  { to: '/goals', icon: '◎', label: 'Goals' },
   { to: '/projects', icon: '⬡', label: 'Projects' },
   { to: '/agents', icon: '◉', label: 'Agent Roster' },
   { to: '/wizard', icon: '◆', label: 'DX-Framework' },
