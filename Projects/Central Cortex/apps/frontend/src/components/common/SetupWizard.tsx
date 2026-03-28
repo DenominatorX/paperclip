@@ -82,7 +82,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
       await api.completeSetupStep('profile_configured')
     }
     if (current.id === 'tour') {
-      await api.completeSetupStep('tour_dismissed')
+      await api.skipSetup()
       onComplete()
       return
     }

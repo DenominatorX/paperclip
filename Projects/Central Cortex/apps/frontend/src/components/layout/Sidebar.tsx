@@ -9,6 +9,7 @@ const MAIN_NAV = [
   { to: '/agents', icon: '◉', label: 'Agent Roster' },
   { to: '/wizard', icon: '◆', label: 'DX-Framework' },
   { to: '/providers', icon: '⬢', label: 'Provider Hub' },
+  { to: '/analytics', icon: '▲', label: 'Analytics' },
   { to: '/guide', icon: '○', label: 'User Guide' },
 ]
 

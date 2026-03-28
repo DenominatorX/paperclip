@@ -447,8 +447,12 @@ export const api = {
     return MOCK_AGENTS
   },
 
-  async changePassword(_currentPassword: string, _newPassword: string): Promise<void> {
+  async changePassword(currentPassword: string, _newPassword: string): Promise<void> {
     await delay()
+    if (currentPassword !== MOCK_CREDENTIALS.password) {
+      throw new Error('INVALID_CURRENT_PASSWORD')
+    }
+    MOCK_USER.forcePasswordChange = false
   },
 
   async getSetupStatus(): Promise<SetupStatus> {
