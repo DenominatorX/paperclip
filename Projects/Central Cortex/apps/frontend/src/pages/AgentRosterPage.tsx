@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { Agent } from '../api/mock'
-import { api } from '../api/mock'
+import type { Agent } from '../api/client'
+import { api } from '../api/client'
 
 function formatLastSeen(iso: string | null): string {
   if (!iso) return 'Never'

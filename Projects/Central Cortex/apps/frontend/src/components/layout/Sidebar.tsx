@@ -1,7 +1,7 @@
 import { NavLink, useParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import type { Project } from '../../api/mock'
-import { api } from '../../api/mock'
+import { api } from '../../api/client'
 
 const MAIN_NAV = [
   { to: '/dashboard', icon: '◈', label: 'Dashboard' },

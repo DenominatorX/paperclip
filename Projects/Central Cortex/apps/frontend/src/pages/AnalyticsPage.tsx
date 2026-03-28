@@ -11,8 +11,8 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts'
-import type { Agent, Issue } from '../api/mock'
-import { api } from '../api/mock'
+import type { Agent, Issue } from '../api/client'
+import { api } from '../api/client'
 
 // ─── mock analytics data ─────────────────────────────────────────────────────
 

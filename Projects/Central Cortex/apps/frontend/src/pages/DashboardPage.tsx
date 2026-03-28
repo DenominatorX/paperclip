@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { Project, Issue, Agent } from '../api/mock'
-import { api } from '../api/mock'
+import type { Project, Issue, Agent } from '../api/client'
+import { api } from '../api/client'
 import { useAuthStore } from '../store/auth'
 
 function StatusBadge({ status }: { status: Issue['status'] }) {

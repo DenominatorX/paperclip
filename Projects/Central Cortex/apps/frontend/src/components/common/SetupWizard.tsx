@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api, type SetupStatus } from '../../api/mock'
+import { api, type SetupStatus } from '../../api/client'
 
 interface SetupWizardProps {
   onComplete: () => void
@@ -18,14 +18,14 @@ const STEPS = [
     subtitle: 'Set your display name and timezone.',
   },
   {
-    id: 'providers',
-    title: 'Connect a Provider',
-    subtitle: 'Add an API key to power your AI agents.',
-  },
-  {
     id: 'project',
     title: 'Your First Project',
     subtitle: 'Optionally scaffold a project to get started.',
+  },
+  {
+    id: 'providers',
+    title: 'Connect a Provider',
+    subtitle: 'Add an API key to power your AI agents.',
   },
   {
     id: 'tour',
@@ -33,6 +33,36 @@ const STEPS = [
     subtitle: 'Key areas of the platform at a glance.',
   },
 ]
+
+// Curated timezone list with Intl fallback
+function getTimezones(): string[] {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (Intl as any).supportedValuesOf('timeZone') as string[]
+  } catch {
+    return [
+      'America/New_York',
+      'America/Chicago',
+      'America/Denver',
+      'America/Los_Angeles',
+      'America/Phoenix',
+      'America/Anchorage',
+      'Pacific/Honolulu',
+      'Europe/London',
+      'Europe/Paris',
+      'Europe/Berlin',
+      'Europe/Moscow',
+      'Asia/Dubai',
+      'Asia/Kolkata',
+      'Asia/Singapore',
+      'Asia/Tokyo',
+      'Asia/Shanghai',
+      'Australia/Sydney',
+      'Pacific/Auckland',
+      'UTC',
+    ]
+  }
+}
 
 const NAV_ITEMS = [
   { icon: '⬡', label: 'Dashboard', path: '/dashboard' },
@@ -281,8 +311,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
                 >
                   Timezone
                 </label>
-                <input
-                  type="text"
+                <select
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
                   style={{
@@ -295,8 +324,14 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
                     fontFamily: 'var(--font-ui)',
                     fontSize: '14px',
                     outline: 'none',
+                    cursor: 'pointer',
                   }}
-                />
+                  aria-label="Select timezone"
+                >
+                  {getTimezones().map((tz) => (
+                    <option key={tz} value={tz}>{tz}</option>
+                  ))}
+                </select>
               </div>
             </div>
           )}

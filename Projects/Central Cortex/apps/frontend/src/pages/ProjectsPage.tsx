@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { Project } from '../api/mock'
-import { api } from '../api/mock'
+import type { Project } from '../api/client'
+import { api } from '../api/client'
 
 export function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([])

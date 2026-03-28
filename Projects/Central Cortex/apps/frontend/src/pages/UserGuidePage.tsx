@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { api, type HelpTopic, type HelpSection } from '../api/mock'
+import { api, type HelpTopic, type HelpSection } from '../api/client'
 
 function renderMarkdown(body: string): string {
   return body

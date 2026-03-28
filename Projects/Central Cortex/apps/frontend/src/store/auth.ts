@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { User } from '../api/mock'
-import { api } from '../api/mock'
+import { api } from '../api/client'
 
 interface AuthState {
   user: User | null
@@ -33,6 +33,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
+        api.logout().catch(() => {})
         set({ user: null, token: null })
       },
 

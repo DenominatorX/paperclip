@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import type { Issue, Project } from '../api/mock'
-import { api } from '../api/mock'
+import type { Issue, Project } from '../api/client'
+import { api } from '../api/client'
 
 type Status = Issue['status']
 

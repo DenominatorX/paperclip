@@ -5,7 +5,7 @@ import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 import { SetupWizard } from '../common/SetupWizard'
 import { HelpDrawer } from '../common/HelpDrawer'
-import { api } from '../../api/mock'
+import { api } from '../../api/client'
 
 export function AppLayout() {
   const [showWizard, setShowWizard] = useState(false)

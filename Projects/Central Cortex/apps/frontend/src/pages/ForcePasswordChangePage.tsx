@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api } from '../api/mock'
+import { api } from '../api/client'
 import { useAuthStore } from '../store/auth'
 
 export function ForcePasswordChangePage() {

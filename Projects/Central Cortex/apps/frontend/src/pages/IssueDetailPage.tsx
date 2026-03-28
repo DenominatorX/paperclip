@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import type { Issue, Comment } from '../api/mock'
-import { api } from '../api/mock'
+import type { Issue, Comment } from '../api/client'
+import { api } from '../api/client'
 import { useAppStore } from '../store/app'
 
 const STATUS_LABELS: Record<Issue['status'], string> = {
