@@ -53,6 +53,7 @@ export const PHASE_PROFILES: Record<LifecyclePhase, PhaseConfig> = {
       'claude-haiku-4-5-20251001',
       // OpenAI (GPT) - fast, cheap
       'gpt-4o-mini',
+      'gpt-4-turbo',
       // Google (Gemini) - fast, cheap
       'gemini-3.1-flash-lite',
       // xAI (Grok) - fast
@@ -150,7 +151,7 @@ export const PHASE_PROFILES: Record<LifecyclePhase, PhaseConfig> = {
   publishing: {
     phaseId: 'publishing',
     name: 'Publishing Phase',
-    description: 'Final output for external use. Premium models only.',
+    description: 'Final output for external use. One premium model per provider.',
     allowedModels: [
       // Anthropic (Claude) - best tier
       'claude-opus-4-6',
@@ -170,6 +171,8 @@ export const PHASE_PROFILES: Record<LifecyclePhase, PhaseConfig> = {
       'mistral-large-latest',
       // DeepSeek - best model
       'deepseek-chat',
+      // Ollama - local
+      'llama2',
     ],
     suggestedModel: 'claude-opus-4-6',
     requiresTools: false,

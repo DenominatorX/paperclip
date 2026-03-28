@@ -1,14 +1,43 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+// Provide a full localStorage mock before importing key-vault.
+// Implemented as a Proxy so Object.keys() returns the stored keys.
+function makeLocalStorageMock() {
+  const store: Record<string, string> = {};
+  const api = {
+    getItem: (key: string) => store[key] ?? null,
+    setItem: (key: string, value: string) => { store[key] = String(value); },
+    removeItem: (key: string) => { delete store[key]; },
+    clear: () => { for (const k of Object.keys(store)) delete store[k]; },
+    get length() { return Object.keys(store).length; },
+    key: (index: number) => Object.keys(store)[index] ?? null,
+  };
+  return new Proxy(api, {
+    ownKeys() { return [...Object.keys(store), ...Object.keys(api)]; },
+    has(_t, p) { return p in store || p in api; },
+    get(_t, p: string) { return p in api ? (api as Record<string, unknown>)[p] : store[p]; },
+    getOwnPropertyDescriptor(_t, p: string) {
+      if (p in store) return { configurable: true, enumerable: true, writable: true, value: store[p] };
+      const desc = Object.getOwnPropertyDescriptor(api, p);
+      return desc ?? { configurable: true, enumerable: true, value: undefined };
+    },
+  });
+}
+
+const localStorageMock = makeLocalStorageMock();
+const sessionStorageMock = makeLocalStorageMock();
+vi.stubGlobal('localStorage', localStorageMock);
+vi.stubGlobal('sessionStorage', sessionStorageMock);
+
 import { keyVault } from './key-vault';
 
 describe('KeyVault', () => {
   beforeEach(() => {
-    // Clear localStorage before each test
-    localStorage.clear();
+    localStorageMock.clear();
+    sessionStorageMock.clear();
   });
 
   afterEach(() => {
-    // Clean up after tests
     keyVault.clearAll();
   });
 

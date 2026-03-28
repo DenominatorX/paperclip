@@ -281,6 +281,13 @@ class ProviderHealthService {
   }
 
   /**
+   * Reset all metrics to initial state (useful for testing)
+   */
+  resetMetrics() {
+    this.initializeMetrics();
+  }
+
+  /**
    * Get self-correction profile for a provider
    */
   getProfile(providerId: ProviderType): SelfCorrectionProfile | undefined {

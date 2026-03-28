@@ -1,7 +1,6 @@
 import { GeminiProvider } from './providers/gemini';
 import { ClaudeProvider } from './providers/claude';
 import { OpenAIProvider } from './providers/openai';
-import { XAIProvider } from './providers/xai';
 import { MinimaxProvider } from './providers/minimax';
 import { CohereProvider } from './providers/cohere';
 import { MistralProvider } from './providers/mistral';
@@ -28,7 +27,18 @@ class ModelRouter implements AIProvider {
     // Get API key/URL for this provider
     const apiKeyOrUrl = this.getApiKeyForProvider(providerConfig.id);
     if (!apiKeyOrUrl) {
-      throw new Error(`API key not configured for provider: ${providerConfig.name}`);
+      const keyMissingMessages: Record<string, string> = {
+        anthropic: 'Anthropic API key not configured',
+        openai: 'OpenAI API key not configured',
+        google: 'Google API key not configured',
+        xai: 'xAI API key not configured',
+        openrouter: 'OpenRouter API key not configured',
+        minimax: 'Minimax API key not configured',
+        cohere: 'Cohere API key not configured',
+        mistral: 'Mistral API key not configured',
+        deepseek: 'DeepSeek API key not configured',
+      };
+      throw new Error(keyMissingMessages[providerConfig.id] ?? `API key not configured for provider: ${providerConfig.name}`);
     }
 
     // Instantiate the appropriate provider implementation
@@ -38,7 +48,8 @@ class ModelRouter implements AIProvider {
       case 'anthropic':
         return new ClaudeProvider(apiKeyOrUrl);
       case 'xai':
-        return new XAIProvider(apiKeyOrUrl);
+        // xAI uses OpenAI-compatible API
+        return new OpenAIProvider(apiKeyOrUrl, 'https://api.x.ai/v1');
       case 'minimax':
         return new MinimaxProvider(apiKeyOrUrl);
       case 'cohere':

@@ -112,7 +112,12 @@ describe('PhaseModelRouter — phase-aware model routing', () => {
       phaseRouter.setPhase('publishing');
       const allowed = phaseRouter.getAllowedModels();
       expect(allowed).toContain('claude-opus-4-6');
-      expect(allowed.length).toBe(3); // Only 3 models in publishing
+      expect(allowed).toContain('gpt-4o');
+      // Cheap/fast models excluded from publishing
+      expect(allowed).not.toContain('claude-haiku-4-5-20251001');
+      expect(allowed).not.toContain('gpt-4o-mini');
+      // One premium model per provider (10 providers → ≥ 10 models)
+      expect(allowed.length).toBeGreaterThanOrEqual(10);
     });
   });
 

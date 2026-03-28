@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   OAuthFlow,
@@ -46,7 +47,8 @@ describe('OAuthFlow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     sessionStorageMock.clear();
-    Object.assign(window, { sessionStorage: sessionStorageMock, crypto: mockCrypto });
+    vi.stubGlobal('sessionStorage', sessionStorageMock);
+    vi.stubGlobal('crypto', mockCrypto);
   });
 
   it('should register OAuth configurations', () => {

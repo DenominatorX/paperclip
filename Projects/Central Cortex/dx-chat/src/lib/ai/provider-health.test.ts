@@ -2,6 +2,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { providerHealthService } from './provider-health';
 
 describe('ProviderHealthService', () => {
+  beforeEach(() => {
+    providerHealthService.resetMetrics();
+  });
+
   afterEach(() => {
     providerHealthService.stopHealthChecks();
   });
