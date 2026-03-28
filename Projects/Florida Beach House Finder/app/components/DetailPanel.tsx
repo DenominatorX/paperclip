@@ -1,7 +1,11 @@
 'use client';
 
+import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import type { Listing } from './types';
 import { priceColor, fmtPrice, buildDeepLinks } from './ListingCard';
+
+const CrimeMapLeaflet = dynamic(() => import('./CrimeMapLeaflet'), { ssr: false });
 
 interface Props {
   listing: Listing;
@@ -10,6 +14,7 @@ interface Props {
 
 export default function DetailPanel({ listing: l, onClose }: Props) {
   const links = buildDeepLinks(l);
+  const [crimeOpen, setCrimeOpen] = useState(false);
 
   const viewLinks = [
     { href: links.zillow,  label: 'Zillow',   color: '#006aff' },
@@ -230,6 +235,70 @@ export default function DetailPanel({ listing: l, onClose }: Props) {
               Parking available
             </div>
           </InfoCard>
+        )}
+
+        {/* Crime Map */}
+        {l.lat != null && l.lng != null && (
+          <div style={{ marginBottom: 8 }}>
+            <button
+              onClick={() => setCrimeOpen(o => !o)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                width: '100%',
+                padding: '10px 12px',
+                background: 'var(--bg-elevated)',
+                borderRadius: crimeOpen ? '10px 10px 0 0' : 10,
+                border: '1px solid var(--border)',
+                borderBottom: crimeOpen ? 'none' : '1px solid var(--border)',
+                cursor: 'pointer',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 18 }}>🚨</span>
+                <span
+                  style={{
+                    fontSize: '0.6rem',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                    color: 'var(--text-muted)',
+                  }}
+                >
+                  Crime Map
+                </span>
+              </div>
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                style={{
+                  color: 'var(--text-muted)',
+                  transform: crimeOpen ? 'rotate(180deg)' : 'none',
+                  transition: 'transform 0.2s',
+                  flexShrink: 0,
+                }}
+              >
+                <path d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
+              </svg>
+            </button>
+            {crimeOpen && (
+              <div
+                style={{
+                  padding: '12px',
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
+                  borderTop: 'none',
+                  borderRadius: '0 0 10px 10px',
+                }}
+              >
+                <CrimeMapLeaflet lat={l.lat} lng={l.lng} />
+              </div>
+            )}
+          </div>
         )}
 
         {/* Description */}
