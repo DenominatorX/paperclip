@@ -18,6 +18,8 @@ interface AppState {
   setTheme: (theme: Theme) => void
   sidebarOpen: boolean
   toggleSidebar: () => void
+  issueAutoScroll: boolean
+  setIssueAutoScroll: (v: boolean) => void
 }
 
 export const useAppStore = create<AppState>()(
@@ -31,6 +33,8 @@ export const useAppStore = create<AppState>()(
       },
       sidebarOpen: true,
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+      issueAutoScroll: true,
+      setIssueAutoScroll: (v) => set({ issueAutoScroll: v }),
     }),
     { name: 'cc-app' }
   )

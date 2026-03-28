@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import type { Issue, Comment } from '../api/mock'
 import { api } from '../api/mock'
+import { useAppStore } from '../store/app'
 
 const STATUS_LABELS: Record<Issue['status'], string> = {
   backlog: 'Backlog',
@@ -37,6 +38,8 @@ export function IssueDetailPage() {
   const [comments, setComments] = useState<Comment[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const issueAutoScroll = useAppStore((s) => s.issueAutoScroll)
+  const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!identifier) return
@@ -56,6 +59,12 @@ export function IssueDetailPage() {
     }
     load()
   }, [identifier])
+
+  useEffect(() => {
+    if (!loading && issueAutoScroll && bottomRef.current) {
+      bottomRef.current.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [loading, issueAutoScroll])
 
   if (loading) {
     return (
@@ -215,6 +224,7 @@ export function IssueDetailPage() {
           )}
         </div>
       </div>
+      <div ref={bottomRef} />
     </div>
   )
 }

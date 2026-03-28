@@ -27,7 +27,7 @@ const THEMES: { value: Theme; label: string; description: string }[] = [
 ]
 
 export function SettingsPage() {
-  const { theme, setTheme } = useAppStore()
+  const { theme, setTheme, issueAutoScroll, setIssueAutoScroll } = useAppStore()
   const user = useAuthStore((s) => s.user)
 
   return (
@@ -86,6 +86,51 @@ export function SettingsPage() {
                 </div>
               </button>
             ))}
+          </div>
+        </div>
+
+        {/* Behavior */}
+        <div className="card mb-6">
+          <div className="card-header">
+            <div className="card-title">Behavior</div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+            <div>
+              <div className="card-label">Auto-scroll to bottom on issue open</div>
+              <div style={{ fontFamily: 'var(--font-ui)', fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                Jumps to the latest comments when you open an issue
+              </div>
+            </div>
+            <button
+              onClick={() => setIssueAutoScroll(!issueAutoScroll)}
+              aria-pressed={issueAutoScroll}
+              aria-label="Toggle auto-scroll to bottom"
+              style={{
+                flexShrink: 0,
+                width: '40px',
+                height: '22px',
+                borderRadius: '11px',
+                border: 'none',
+                cursor: 'pointer',
+                background: issueAutoScroll ? 'var(--accent)' : 'var(--bg-tertiary)',
+                position: 'relative',
+                transition: 'background var(--transition)',
+                outline: '1px solid var(--border-light)',
+              }}
+            >
+              <span
+                style={{
+                  position: 'absolute',
+                  top: '3px',
+                  left: issueAutoScroll ? '21px' : '3px',
+                  width: '16px',
+                  height: '16px',
+                  borderRadius: '50%',
+                  background: 'var(--text-primary)',
+                  transition: 'left var(--transition)',
+                }}
+              />
+            </button>
           </div>
         </div>
 
