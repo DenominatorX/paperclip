@@ -3,6 +3,35 @@ import { persist } from 'zustand/middleware'
 
 export type ProviderStatus = 'unconfigured' | 'configured' | 'testing' | 'healthy' | 'error'
 
+// Model capability tags for filtering
+export type ModelCapability = 'tools' | 'streaming' | 'vision' | 'json-mode' | 'reasoning' | 'code' | 'long-context'
+export const CAPABILITY_LABELS: Record<ModelCapability, string> = {
+  'tools': 'Tool Use',
+  'streaming': 'Streaming',
+  'vision': 'Vision',
+  'json-mode': 'JSON Mode',
+  'reasoning': 'Reasoning',
+  'code': 'Code',
+  'long-context': 'Long Context',
+}
+
+export interface ModelMeta {
+  id: string
+  displayName: string
+  capabilities: ModelCapability[]
+  contextWindowK: number // context in K tokens
+  inputCostPer1M: number | null // USD, null = unknown/free
+  outputCostPer1M: number | null
+}
+
+// Health snapshot for trend chart (7-day history)
+export interface HealthSnapshot {
+  timestamp: number
+  status: ProviderStatus
+  responseTimeMs: number | null
+  errorRate: number | null
+}
+
 // Deployment lifecycle phases for model selection
 export type LifecyclePhase = 'poc' | 'alpha' | 'beta' | 'production'
 export const LIFECYCLE_PHASES: { id: LifecyclePhase; label: string; description: string }[] = [
@@ -29,6 +58,10 @@ export interface ProviderConfig {
   selectedModel: string | null
   // Per-lifecycle-phase model override
   phaseModelOverrides: Partial<Record<LifecyclePhase, string>>
+  // Bookmarked models for quick access
+  bookmarkedModels: string[]
+  // 7-day rolling health history for trend chart (max 168 entries @ 1/hr)
+  healthHistory: HealthSnapshot[]
 }
 
 export interface SelfCorrectionProfile {
@@ -51,6 +84,7 @@ export interface ProviderMeta {
   supportsOAuth: boolean
   isLocal: boolean
   defaultModels: string[]
+  modelMeta: ModelMeta[] // enriched model info with capabilities + pricing
   selfCorrectionNotes: string
   selfCorrectionProfile: SelfCorrectionProfile
   // Default recommended model per lifecycle phase
@@ -70,6 +104,11 @@ export const PROVIDER_META: ProviderMeta[] = [
     supportsOAuth: false,
     isLocal: false,
     defaultModels: ['claude-opus-4-6', 'claude-sonnet-4-6', 'claude-haiku-4-5-20251001'],
+    modelMeta: [
+      { id: 'claude-opus-4-6', displayName: 'Claude Opus 4.6', capabilities: ['tools', 'streaming', 'vision', 'json-mode', 'reasoning', 'code', 'long-context'], contextWindowK: 200, inputCostPer1M: 15, outputCostPer1M: 75 },
+      { id: 'claude-sonnet-4-6', displayName: 'Claude Sonnet 4.6', capabilities: ['tools', 'streaming', 'vision', 'json-mode', 'reasoning', 'code', 'long-context'], contextWindowK: 200, inputCostPer1M: 3, outputCostPer1M: 15 },
+      { id: 'claude-haiku-4-5-20251001', displayName: 'Claude Haiku 4.5', capabilities: ['tools', 'streaming', 'vision', 'json-mode', 'code'], contextWindowK: 200, inputCostPer1M: 0.8, outputCostPer1M: 4 },
+    ],
     selfCorrectionNotes: 'Best for complex reasoning. Use Sonnet for speed, Opus for quality. Supports extended thinking.',
     phaseRecommendations: {
       poc: 'claude-haiku-4-5-20251001',
@@ -97,6 +136,13 @@ export const PROVIDER_META: ProviderMeta[] = [
     supportsOAuth: true,
     isLocal: false,
     defaultModels: ['gpt-4o', 'gpt-4o-mini', 'o1', 'o1-mini', 'o3-mini'],
+    modelMeta: [
+      { id: 'gpt-4o', displayName: 'GPT-4o', capabilities: ['tools', 'streaming', 'vision', 'json-mode', 'code'], contextWindowK: 128, inputCostPer1M: 2.5, outputCostPer1M: 10 },
+      { id: 'gpt-4o-mini', displayName: 'GPT-4o Mini', capabilities: ['tools', 'streaming', 'vision', 'json-mode', 'code'], contextWindowK: 128, inputCostPer1M: 0.15, outputCostPer1M: 0.6 },
+      { id: 'o1', displayName: 'o1', capabilities: ['tools', 'vision', 'json-mode', 'reasoning', 'code', 'long-context'], contextWindowK: 200, inputCostPer1M: 15, outputCostPer1M: 60 },
+      { id: 'o1-mini', displayName: 'o1 Mini', capabilities: ['reasoning', 'code'], contextWindowK: 128, inputCostPer1M: 3, outputCostPer1M: 12 },
+      { id: 'o3-mini', displayName: 'o3 Mini', capabilities: ['tools', 'json-mode', 'reasoning', 'code'], contextWindowK: 200, inputCostPer1M: 1.1, outputCostPer1M: 4.4 },
+    ],
     selfCorrectionNotes: 'Strong tool use. o1/o3 for deep reasoning. GPT-4o for balanced speed and quality.',
     phaseRecommendations: {
       poc: 'gpt-4o-mini',
@@ -124,6 +170,11 @@ export const PROVIDER_META: ProviderMeta[] = [
     supportsOAuth: false,
     isLocal: false,
     defaultModels: ['grok-3', 'grok-3-mini', 'grok-2'],
+    modelMeta: [
+      { id: 'grok-3', displayName: 'Grok 3', capabilities: ['tools', 'streaming', 'json-mode', 'code'], contextWindowK: 131, inputCostPer1M: 3, outputCostPer1M: 15 },
+      { id: 'grok-3-mini', displayName: 'Grok 3 Mini', capabilities: ['tools', 'streaming', 'json-mode', 'reasoning', 'code'], contextWindowK: 131, inputCostPer1M: 0.3, outputCostPer1M: 0.5 },
+      { id: 'grok-2', displayName: 'Grok 2', capabilities: ['tools', 'streaming', 'vision', 'json-mode', 'code'], contextWindowK: 131, inputCostPer1M: 2, outputCostPer1M: 10 },
+    ],
     selfCorrectionNotes: 'Excellent for code generation. Grok-3 rivals GPT-4o. Strong at following instructions.',
     phaseRecommendations: {
       poc: 'grok-3-mini',
@@ -151,6 +202,11 @@ export const PROVIDER_META: ProviderMeta[] = [
     supportsOAuth: true,
     isLocal: false,
     defaultModels: ['gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-1.5-pro'],
+    modelMeta: [
+      { id: 'gemini-2.5-pro', displayName: 'Gemini 2.5 Pro', capabilities: ['tools', 'streaming', 'vision', 'json-mode', 'reasoning', 'code', 'long-context'], contextWindowK: 1000, inputCostPer1M: 1.25, outputCostPer1M: 10 },
+      { id: 'gemini-2.0-flash', displayName: 'Gemini 2.0 Flash', capabilities: ['tools', 'streaming', 'vision', 'json-mode', 'code'], contextWindowK: 1000, inputCostPer1M: 0.1, outputCostPer1M: 0.4 },
+      { id: 'gemini-1.5-pro', displayName: 'Gemini 1.5 Pro', capabilities: ['tools', 'streaming', 'vision', 'json-mode', 'code', 'long-context'], contextWindowK: 2000, inputCostPer1M: 1.25, outputCostPer1M: 5 },
+    ],
     selfCorrectionNotes: 'Long context window. Gemini 2.5 Pro excels at multi-file analysis and large codebases.',
     phaseRecommendations: {
       poc: 'gemini-2.0-flash',
@@ -178,6 +234,11 @@ export const PROVIDER_META: ProviderMeta[] = [
     supportsOAuth: false,
     isLocal: false,
     defaultModels: ['openrouter/auto', 'anthropic/claude-sonnet-4-6', 'openai/gpt-4o'],
+    modelMeta: [
+      { id: 'openrouter/auto', displayName: 'Auto (best available)', capabilities: ['tools', 'streaming', 'vision', 'json-mode', 'code'], contextWindowK: 200, inputCostPer1M: null, outputCostPer1M: null },
+      { id: 'anthropic/claude-sonnet-4-6', displayName: 'Claude Sonnet 4.6 (via OR)', capabilities: ['tools', 'streaming', 'vision', 'json-mode', 'reasoning', 'code'], contextWindowK: 200, inputCostPer1M: 3, outputCostPer1M: 15 },
+      { id: 'openai/gpt-4o', displayName: 'GPT-4o (via OR)', capabilities: ['tools', 'streaming', 'vision', 'json-mode', 'code'], contextWindowK: 128, inputCostPer1M: 2.5, outputCostPer1M: 10 },
+    ],
     selfCorrectionNotes: 'Gateway to 200+ models. Use for model comparison or fallback routing. Live model list synced.',
     phaseRecommendations: {
       poc: 'openrouter/auto',
@@ -205,6 +266,11 @@ export const PROVIDER_META: ProviderMeta[] = [
     supportsOAuth: false,
     isLocal: false,
     defaultModels: ['mistral-large-2', 'mistral-medium', 'mistral-small'],
+    modelMeta: [
+      { id: 'mistral-large-2', displayName: 'Mistral Large 2', capabilities: ['tools', 'streaming', 'json-mode', 'code'], contextWindowK: 128, inputCostPer1M: 2, outputCostPer1M: 6 },
+      { id: 'mistral-medium', displayName: 'Mistral Medium', capabilities: ['tools', 'streaming', 'json-mode', 'code'], contextWindowK: 32, inputCostPer1M: 0.4, outputCostPer1M: 1.2 },
+      { id: 'mistral-small', displayName: 'Mistral Small', capabilities: ['tools', 'streaming', 'json-mode', 'code'], contextWindowK: 32, inputCostPer1M: 0.1, outputCostPer1M: 0.3 },
+    ],
     selfCorrectionNotes: 'European data residency. Strong at code and instruction following. Cost-effective.',
     phaseRecommendations: {
       poc: 'mistral-small',
@@ -232,6 +298,10 @@ export const PROVIDER_META: ProviderMeta[] = [
     supportsOAuth: false,
     isLocal: false,
     defaultModels: ['deepseek-reasoner', 'deepseek-chat'],
+    modelMeta: [
+      { id: 'deepseek-reasoner', displayName: 'DeepSeek Reasoner (R1)', capabilities: ['tools', 'streaming', 'json-mode', 'reasoning', 'code'], contextWindowK: 64, inputCostPer1M: 0.55, outputCostPer1M: 2.19 },
+      { id: 'deepseek-chat', displayName: 'DeepSeek Chat (V3)', capabilities: ['tools', 'streaming', 'json-mode', 'code'], contextWindowK: 64, inputCostPer1M: 0.27, outputCostPer1M: 1.1 },
+    ],
     selfCorrectionNotes: 'Best cost/performance ratio. DeepSeek-R1 excels at reasoning tasks. Open weights available.',
     phaseRecommendations: {
       poc: 'deepseek-chat',
@@ -259,6 +329,11 @@ export const PROVIDER_META: ProviderMeta[] = [
     supportsOAuth: false,
     isLocal: false,
     defaultModels: ['command-r-plus', 'command-r', 'command-light'],
+    modelMeta: [
+      { id: 'command-r-plus', displayName: 'Command R+', capabilities: ['tools', 'streaming', 'json-mode', 'long-context'], contextWindowK: 128, inputCostPer1M: 2.5, outputCostPer1M: 10 },
+      { id: 'command-r', displayName: 'Command R', capabilities: ['tools', 'streaming', 'json-mode'], contextWindowK: 128, inputCostPer1M: 0.15, outputCostPer1M: 0.6 },
+      { id: 'command-light', displayName: 'Command Light', capabilities: ['streaming'], contextWindowK: 4, inputCostPer1M: 0.15, outputCostPer1M: 0.15 },
+    ],
     selfCorrectionNotes: 'Excellent RAG and search-augmented generation. Command R+ designed for enterprise workloads.',
     phaseRecommendations: {
       poc: 'command-light',
@@ -286,6 +361,10 @@ export const PROVIDER_META: ProviderMeta[] = [
     supportsOAuth: false,
     isLocal: false,
     defaultModels: ['MiniMax-Text-01', 'abab6.5s-chat'],
+    modelMeta: [
+      { id: 'MiniMax-Text-01', displayName: 'MiniMax Text 01', capabilities: ['tools', 'streaming', 'json-mode', 'long-context'], contextWindowK: 1000, inputCostPer1M: 0.2, outputCostPer1M: 1.1 },
+      { id: 'abab6.5s-chat', displayName: 'ABAB 6.5S Chat', capabilities: ['streaming', 'json-mode'], contextWindowK: 245, inputCostPer1M: 0.1, outputCostPer1M: 0.1 },
+    ],
     selfCorrectionNotes: 'Strong multilingual support. Good for international deployments.',
     phaseRecommendations: {
       poc: 'abab6.5s-chat',
@@ -313,6 +392,13 @@ export const PROVIDER_META: ProviderMeta[] = [
     supportsOAuth: false,
     isLocal: true,
     defaultModels: ['llama3.3', 'mistral', 'codestral', 'phi4', 'qwen2.5-coder'],
+    modelMeta: [
+      { id: 'llama3.3', displayName: 'Llama 3.3 70B', capabilities: ['tools', 'streaming', 'json-mode', 'code'], contextWindowK: 128, inputCostPer1M: 0, outputCostPer1M: 0 },
+      { id: 'mistral', displayName: 'Mistral 7B', capabilities: ['streaming', 'code'], contextWindowK: 32, inputCostPer1M: 0, outputCostPer1M: 0 },
+      { id: 'codestral', displayName: 'Codestral', capabilities: ['streaming', 'code'], contextWindowK: 32, inputCostPer1M: 0, outputCostPer1M: 0 },
+      { id: 'phi4', displayName: 'Phi 4', capabilities: ['tools', 'streaming', 'json-mode', 'code', 'reasoning'], contextWindowK: 16, inputCostPer1M: 0, outputCostPer1M: 0 },
+      { id: 'qwen2.5-coder', displayName: 'Qwen 2.5 Coder', capabilities: ['tools', 'streaming', 'json-mode', 'code'], contextWindowK: 128, inputCostPer1M: 0, outputCostPer1M: 0 },
+    ],
     selfCorrectionNotes: 'Runs entirely local — zero API cost, full privacy. Requires Ollama installed on host machine.',
     phaseRecommendations: {
       poc: 'llama3.3',
@@ -349,6 +435,12 @@ interface AIConfigState {
   setPhaseModelOverride: (providerId: string, phase: LifecyclePhase, model: string) => void
   clearPhaseModelOverride: (providerId: string, phase: LifecyclePhase) => void
 
+  // Bookmarks
+  toggleBookmark: (providerId: string, model: string) => void
+
+  // Health history (trend chart)
+  appendHealthSnapshot: (providerId: string, snapshot: HealthSnapshot) => void
+
   setActiveProvider: (providerId: string | null) => void
 }
 
@@ -368,6 +460,8 @@ const defaultConfig = (id: string): ProviderConfig => ({
   availableModels: PROVIDER_META.find((p) => p.id === id)?.defaultModels ?? [],
   selectedModel: null,
   phaseModelOverrides: {},
+  bookmarkedModels: [],
+  healthHistory: [],
 })
 
 export const useAIConfigStore = create<AIConfigState>()(
@@ -472,6 +566,33 @@ export const useAIConfigStore = create<AIConfigState>()(
             configs: {
               ...s.configs,
               [providerId]: { ...s.configs[providerId], phaseModelOverrides: overrides },
+            },
+          }
+        }),
+
+      toggleBookmark: (providerId, model) =>
+        set((s) => {
+          const current = s.configs[providerId]?.bookmarkedModels ?? []
+          const next = current.includes(model)
+            ? current.filter((m) => m !== model)
+            : [...current, model]
+          return {
+            configs: {
+              ...s.configs,
+              [providerId]: { ...s.configs[providerId], bookmarkedModels: next },
+            },
+          }
+        }),
+
+      appendHealthSnapshot: (providerId, snapshot) =>
+        set((s) => {
+          const history = s.configs[providerId]?.healthHistory ?? []
+          // Keep last 168 entries (7 days @ 1/hr)
+          const next = [...history, snapshot].slice(-168)
+          return {
+            configs: {
+              ...s.configs,
+              [providerId]: { ...s.configs[providerId], healthHistory: next },
             },
           }
         }),

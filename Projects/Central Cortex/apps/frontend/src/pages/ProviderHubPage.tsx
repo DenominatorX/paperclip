@@ -1,11 +1,15 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import {
   useAIConfigStore,
   PROVIDER_META,
   LIFECYCLE_PHASES,
+  CAPABILITY_LABELS,
   type ProviderMeta,
   type ProviderStatus,
   type LifecyclePhase,
+  type ModelCapability,
+  type HealthSnapshot,
 } from '../store/aiconfig'
 import { useAuthStore } from '../store/auth'
 
@@ -87,15 +91,40 @@ function KeyModal({ provider, currentKey, onSave, onClear, onClose }: KeyModalPr
   const [isEditing, setIsEditing] = useState(!currentKey)
   const [showRaw, setShowRaw] = useState(false)
   const [rawValue, setRawValue] = useState('')
+  const [validationError, setValidationError] = useState<string | null>(null)
+
+  const activeValue = showRaw ? rawValue : value
+
+  const validateKey = (key: string): string | null => {
+    if (!key || key === '••••••••••••••••') return null
+    if (provider.isLocal) return null
+    if (provider.keyPrefix && !key.startsWith(provider.keyPrefix)) {
+      return `Key should start with "${provider.keyPrefix}"`
+    }
+    if (key.length < 8) return 'Key looks too short'
+    return null
+  }
+
+  const handleChange = (val: string) => {
+    if (showRaw) {
+      setRawValue(val)
+    } else {
+      setValue(val)
+    }
+    setValidationError(validateKey(val))
+  }
 
   const handleEdit = () => {
     setIsEditing(true)
     setValue('')
     setRawValue('')
+    setValidationError(null)
   }
 
   const handleSave = () => {
     const key = showRaw ? rawValue : value
+    const err = validateKey(key)
+    if (err) { setValidationError(err); return }
     if (key && key !== '••••••••••••••••') {
       onSave(key)
     }
@@ -208,11 +237,19 @@ function KeyModal({ provider, currentKey, onSave, onClear, onClose }: KeyModalPr
                 <input
                   id="api-key-input"
                   type={showRaw ? 'text' : 'password'}
-                  value={showRaw ? rawValue : value}
-                  onChange={(e) => (showRaw ? setRawValue(e.target.value) : setValue(e.target.value))}
+                  value={activeValue}
+                  onChange={(e) => handleChange(e.target.value)}
                   placeholder={provider.keyPlaceholder}
                   className="form-input"
-                  style={{ width: '100%', paddingRight: '48px', fontFamily: 'var(--font-mono)', fontSize: '12px' }}
+                  aria-invalid={!!validationError}
+                  aria-describedby={validationError ? 'key-validation-error' : undefined}
+                  style={{
+                    width: '100%',
+                    paddingRight: '48px',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '12px',
+                    borderColor: validationError ? '#e05520' : undefined,
+                  }}
                   autoFocus
                 />
                 <button
@@ -235,7 +272,16 @@ function KeyModal({ provider, currentKey, onSave, onClear, onClose }: KeyModalPr
                 </button>
               </div>
             )}
-            {provider.keyPrefix && (
+            {validationError && (
+              <div
+                id="key-validation-error"
+                role="alert"
+                style={{ fontFamily: 'var(--font-ui)', fontSize: '10px', color: '#e05520', marginTop: '6px' }}
+              >
+                ✕ {validationError}
+              </div>
+            )}
+            {!validationError && provider.keyPrefix && (
               <div style={{ fontFamily: 'var(--font-ui)', fontSize: '10px', color: 'var(--text-muted)', marginTop: '6px' }}>
                 Keys typically start with{' '}
                 <code
@@ -298,18 +344,15 @@ function KeyModal({ provider, currentKey, onSave, onClear, onClose }: KeyModalPr
   )
 }
 
-// ─── Model Selector (compact, per-provider) ───────────────────────────────────
+// ─── Capability Filter Bar ─────────────────────────────────────────────────────
 
-interface ModelSelectorProps {
-  provider: ProviderMeta
-  availableModels: string[]
-  selectedModel: string | null
-  onSelect: (model: string) => void
+interface CapabilityFilterProps {
+  activeFilters: ModelCapability[]
+  onToggle: (cap: ModelCapability) => void
 }
 
-function ModelSelector({ provider, availableModels, selectedModel, onSelect }: ModelSelectorProps) {
-  const models = availableModels.length > 0 ? availableModels : provider.defaultModels
-
+function CapabilityFilter({ activeFilters, onToggle }: CapabilityFilterProps) {
+  const caps = Object.keys(CAPABILITY_LABELS) as ModelCapability[]
   return (
     <div>
       <div
@@ -322,29 +365,164 @@ function ModelSelector({ provider, availableModels, selectedModel, onSelect }: M
           marginBottom: '8px',
         }}
       >
-        Default Model
+        Filter by Capability
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-        {models.map((model) => (
+        {caps.map((cap) => {
+          const active = activeFilters.includes(cap)
+          return (
+            <button
+              key={cap}
+              onClick={() => onToggle(cap)}
+              aria-pressed={active}
+              style={{
+                fontFamily: 'var(--font-ui)',
+                fontSize: '9px',
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                padding: '3px 8px',
+                borderRadius: 'var(--radius-sm)',
+                border: `1px solid ${active ? 'var(--accent)' : 'var(--border-light)'}`,
+                background: active ? 'var(--accent-glow)' : 'transparent',
+                color: active ? 'var(--accent)' : 'var(--text-muted)',
+                cursor: 'pointer',
+                transition: 'all var(--transition)',
+              }}
+            >
+              {CAPABILITY_LABELS[cap]}
+            </button>
+          )
+        })}
+        {activeFilters.length > 0 && (
           <button
-            key={model}
-            onClick={() => onSelect(model)}
+            onClick={() => activeFilters.forEach((c) => onToggle(c))}
             style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '10px',
-              padding: '4px 10px',
+              fontFamily: 'var(--font-ui)',
+              fontSize: '9px',
+              padding: '3px 8px',
               borderRadius: 'var(--radius-sm)',
-              border: `1px solid ${selectedModel === model ? 'var(--accent)' : 'var(--border-light)'}`,
-              background: selectedModel === model ? 'var(--accent-glow)' : 'var(--bg-tertiary)',
-              color: selectedModel === model ? 'var(--accent)' : 'var(--text-muted)',
+              border: '1px solid var(--border-light)',
+              background: 'transparent',
+              color: 'var(--text-muted)',
               cursor: 'pointer',
-              transition: 'all var(--transition)',
             }}
-            aria-pressed={selectedModel === model}
+            aria-label="Clear all capability filters"
           >
-            {model}
+            ✕ Clear
           </button>
-        ))}
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ─── Model Selector (compact, per-provider) ───────────────────────────────────
+
+interface ModelSelectorProps {
+  provider: ProviderMeta
+  availableModels: string[]
+  selectedModel: string | null
+  bookmarkedModels: string[]
+  onSelect: (model: string) => void
+  onToggleBookmark: (model: string) => void
+}
+
+function ModelSelector({ provider, availableModels, selectedModel, bookmarkedModels, onSelect, onToggleBookmark }: ModelSelectorProps) {
+  const [capFilters, setCapFilters] = useState<ModelCapability[]>([])
+  const allModels = availableModels.length > 0 ? availableModels : provider.defaultModels
+
+  const toggleCap = (cap: ModelCapability) => {
+    setCapFilters((prev) =>
+      prev.includes(cap) ? prev.filter((c) => c !== cap) : [...prev, cap]
+    )
+  }
+
+  // Filter models by selected capabilities
+  const filteredModels = capFilters.length === 0 ? allModels : allModels.filter((modelId) => {
+    const meta = provider.modelMeta.find((m) => m.id === modelId)
+    if (!meta) return true
+    return capFilters.every((cap) => meta.capabilities.includes(cap))
+  })
+
+  // Sort: bookmarks first
+  const sorted = [...filteredModels].sort((a, b) => {
+    const aBookmarked = bookmarkedModels.includes(a) ? -1 : 0
+    const bBookmarked = bookmarkedModels.includes(b) ? -1 : 0
+    return aBookmarked - bBookmarked
+  })
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <CapabilityFilter activeFilters={capFilters} onToggle={toggleCap} />
+      <div>
+        <div
+          style={{
+            fontFamily: 'var(--font-ui)',
+            fontSize: '10px',
+            color: 'var(--text-muted)',
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
+            marginBottom: '8px',
+          }}
+        >
+          Default Model {capFilters.length > 0 && `— ${sorted.length} matching`}
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+          {sorted.map((model) => {
+            const isSelected = selectedModel === model
+            const isBookmarked = bookmarkedModels.includes(model)
+            const meta = provider.modelMeta.find((m) => m.id === model)
+            return (
+              <div
+                key={model}
+                style={{ position: 'relative', display: 'flex', alignItems: 'center' }}
+              >
+                <button
+                  onClick={() => onSelect(model)}
+                  title={meta ? `${meta.contextWindowK}K context${meta.inputCostPer1M !== null ? ` · $${meta.inputCostPer1M}/1M in` : ''}` : undefined}
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '10px',
+                    padding: '4px 28px 4px 10px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: `1px solid ${isSelected ? 'var(--accent)' : 'var(--border-light)'}`,
+                    background: isSelected ? 'var(--accent-glow)' : 'var(--bg-tertiary)',
+                    color: isSelected ? 'var(--accent)' : 'var(--text-muted)',
+                    cursor: 'pointer',
+                    transition: 'all var(--transition)',
+                  }}
+                  aria-pressed={isSelected}
+                >
+                  {isBookmarked && <span style={{ marginRight: '4px', color: 'var(--accent)' }}>★</span>}
+                  {model}
+                </button>
+                <button
+                  onClick={() => onToggleBookmark(model)}
+                  title={isBookmarked ? 'Remove bookmark' : 'Bookmark this model'}
+                  aria-label={isBookmarked ? `Remove bookmark for ${model}` : `Bookmark ${model}`}
+                  style={{
+                    position: 'absolute',
+                    right: '4px',
+                    background: 'none',
+                    border: 'none',
+                    padding: '0 2px',
+                    cursor: 'pointer',
+                    fontSize: '10px',
+                    color: isBookmarked ? 'var(--accent)' : 'var(--border)',
+                    lineHeight: 1,
+                  }}
+                >
+                  {isBookmarked ? '★' : '☆'}
+                </button>
+              </div>
+            )
+          })}
+          {sorted.length === 0 && (
+            <span style={{ fontFamily: 'var(--font-ui)', fontSize: '10px', color: 'var(--text-muted)' }}>
+              No models match selected filters
+            </span>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -684,6 +862,98 @@ function SelfCorrectionCard({ provider }: { provider: ProviderMeta }) {
   )
 }
 
+// ─── Health Trend Chart (7-day rolling) ───────────────────────────────────────
+
+function formatDay(ts: number): string {
+  const d = new Date(ts)
+  return `${d.getMonth() + 1}/${d.getDate()}`
+}
+
+interface HealthTrendChartProps {
+  history: HealthSnapshot[]
+  providerId: string
+}
+
+function HealthTrendChart({ history, providerId }: HealthTrendChartProps) {
+  if (history.length < 2) {
+    return (
+      <div
+        style={{
+          fontFamily: 'var(--font-ui)',
+          fontSize: '10px',
+          color: 'var(--text-muted)',
+          padding: '12px',
+          textAlign: 'center',
+          background: 'var(--bg-tertiary)',
+          borderRadius: 'var(--radius-sm)',
+          border: '1px solid var(--border-light)',
+        }}
+      >
+        No trend data yet — health checks populate this chart over time
+      </div>
+    )
+  }
+
+  const data = history.map((s) => ({
+    time: formatDay(s.timestamp),
+    responseMs: s.responseTimeMs ?? 0,
+    errorRate: s.errorRate ?? 0,
+    healthy: s.status === 'healthy' ? 1 : 0,
+  }))
+
+  return (
+    <div>
+      <div
+        style={{
+          fontFamily: 'var(--font-ui)',
+          fontSize: '10px',
+          color: 'var(--text-muted)',
+          letterSpacing: '0.06em',
+          textTransform: 'uppercase',
+          marginBottom: '10px',
+        }}
+        id={`trend-label-${providerId}`}
+      >
+        7-Day Health Trend
+      </div>
+      <div role="img" aria-labelledby={`trend-label-${providerId}`} style={{ height: '80px' }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
+            <defs>
+              <linearGradient id={`grad-${providerId}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#4caf6e" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#4caf6e" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <XAxis dataKey="time" tick={{ fontFamily: 'var(--font-mono)', fontSize: 8, fill: '#6b6b6b' }} />
+            <YAxis hide />
+            <Tooltip
+              contentStyle={{
+                background: 'var(--bg-secondary)',
+                border: '1px solid var(--border)',
+                borderRadius: '2px',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '10px',
+              }}
+              formatter={(value: number, name: string) =>
+                name === 'responseMs' ? [`${value}ms`, 'Response'] : [`${value}%`, 'Error Rate']
+              }
+            />
+            <Area
+              type="monotone"
+              dataKey="responseMs"
+              stroke="#4caf6e"
+              strokeWidth={1.5}
+              fill={`url(#grad-${providerId})`}
+              dot={false}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  )
+}
+
 // ─── Provider Card ────────────────────────────────────────────────────────────
 
 interface ProviderCardProps {
@@ -698,6 +968,7 @@ function ProviderCard({ meta, onConfigure, onTest }: ProviderCardProps) {
   const toggleEnabled = useAIConfigStore((s) => s.toggleEnabled)
   const setPhaseModelOverride = useAIConfigStore((s) => s.setPhaseModelOverride)
   const clearPhaseModelOverride = useAIConfigStore((s) => s.clearPhaseModelOverride)
+  const toggleBookmark = useAIConfigStore((s) => s.toggleBookmark)
   const [expanded, setExpanded] = useState(false)
 
   const status = config?.health?.status ?? 'unconfigured'
@@ -897,7 +1168,9 @@ function ProviderCard({ meta, onConfigure, onTest }: ProviderCardProps) {
             provider={meta}
             availableModels={config?.availableModels ?? []}
             selectedModel={config?.selectedModel ?? null}
+            bookmarkedModels={config?.bookmarkedModels ?? []}
             onSelect={(model) => selectModel(meta.id, model)}
+            onToggleBookmark={(model) => toggleBookmark(meta.id, model)}
           />
 
           <PhaseModelOverridePanel
@@ -907,6 +1180,8 @@ function ProviderCard({ meta, onConfigure, onTest }: ProviderCardProps) {
             onSetOverride={(phase, model) => setPhaseModelOverride(meta.id, phase, model)}
             onClearOverride={(phase) => clearPhaseModelOverride(meta.id, phase)}
           />
+
+          <HealthTrendChart history={config?.healthHistory ?? []} providerId={meta.id} />
 
           <SelfCorrectionCard provider={meta} />
         </div>
@@ -1108,7 +1383,7 @@ function PhaseMatrixSection() {
 
 export function ProviderHubPage() {
   const [configureId, setConfigureId] = useState<string | null>(null)
-  const { configs, setKey, clearKey, setStatus, setHealth } = useAIConfigStore()
+  const { configs, setKey, clearKey, setStatus, setHealth, appendHealthSnapshot } = useAIConfigStore()
   const { user, token } = useAuthStore()
   const autoRefreshRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -1138,13 +1413,15 @@ export function ProviderHubPage() {
 
           if (res.ok) {
             const data = await res.json()
-            setHealth(providerId, {
-              status: data.healthy ? 'healthy' : 'error',
+            const health = {
+              status: (data.healthy ? 'healthy' : 'error') as ProviderStatus,
               responseTimeMs: data.responseTimeMs ?? Date.now() - start,
               lastCheckedAt: Date.now(),
               errorMessage: data.error ?? null,
               errorRate: data.errorRate ?? null,
-            })
+            }
+            setHealth(providerId, health)
+            appendHealthSnapshot(providerId, { timestamp: Date.now(), status: health.status, responseTimeMs: health.responseTimeMs, errorRate: health.errorRate })
             return
           }
           // Non-ok (e.g. 404 = endpoint not yet deployed) — fall through to mock
@@ -1154,25 +1431,29 @@ export function ProviderHubPage() {
         await new Promise((res) => setTimeout(res, 600 + Math.random() * 800))
         const elapsed = Date.now() - start
         const isHealthy = Math.random() > 0.15
-
-        setHealth(providerId, {
-          status: isHealthy ? 'healthy' : 'error',
+        const mockHealth = {
+          status: (isHealthy ? 'healthy' : 'error') as ProviderStatus,
           responseTimeMs: isHealthy ? elapsed : null,
           lastCheckedAt: Date.now(),
           errorMessage: isHealthy ? null : 'Authentication failed — check your API key',
           errorRate: isHealthy ? parseFloat((Math.random() * 3).toFixed(1)) : null,
-        })
+        }
+
+        setHealth(providerId, mockHealth)
+        appendHealthSnapshot(providerId, { timestamp: Date.now(), status: mockHealth.status, responseTimeMs: mockHealth.responseTimeMs, errorRate: mockHealth.errorRate })
       } catch {
-        setHealth(providerId, {
-          status: 'error',
+        const errHealth = {
+          status: 'error' as ProviderStatus,
           responseTimeMs: null,
           lastCheckedAt: Date.now(),
           errorMessage: 'Connection error — provider unreachable',
           errorRate: null,
-        })
+        }
+        setHealth(providerId, errHealth)
+        appendHealthSnapshot(providerId, { timestamp: Date.now(), status: 'error', responseTimeMs: null, errorRate: null })
       }
     },
-    [token, user, setStatus, setHealth]
+    [token, user, setStatus, setHealth, appendHealthSnapshot]
   )
 
   // Auto-refresh health for all configured providers every 5 minutes
@@ -1197,9 +1478,32 @@ export function ProviderHubPage() {
   const configuringMeta = configureId ? PROVIDER_META.find((p) => p.id === configureId) : null
   const configuringConfig = configureId ? configs[configureId] : null
 
+  const handleRefreshAll = useCallback(() => {
+    Object.values(configs).forEach((cfg) => {
+      const meta = PROVIDER_META.find((p) => p.id === cfg.id)
+      if (!meta) return
+      const hasKey = !!cfg.keyValue || meta.isLocal
+      if (hasKey && cfg.enabled && cfg.health.status !== 'testing') {
+        handleTest(cfg.id)
+      }
+    })
+  }, [configs, handleTest])
+
+  const anyTesting = Object.values(configs).some((c) => c.health.status === 'testing')
+
   return (
     <div>
-      <div className="page-heading">Provider Hub</div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '4px' }}>
+        <div className="page-heading" style={{ marginBottom: 0 }}>Provider Hub</div>
+        <button
+          className="btn btn-secondary btn-sm"
+          onClick={handleRefreshAll}
+          disabled={anyTesting}
+          aria-label="Refresh health for all configured providers"
+        >
+          {anyTesting ? '↺ Checking…' : '↺ Refresh All'}
+        </button>
+      </div>
       <div className="page-subheading">
         API key management for LLM providers — configure, test, and assign models per lifecycle phase
       </div>
