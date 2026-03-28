@@ -695,19 +695,19 @@
 
   <!-- ── T-027 Addy Retargeting Pixel — political.html (POL-1 page load) ───────
        Fires on DOMContentLoaded to enroll visitor in POL-1 Retargeting audience.
-       ⚠ REPLACE [ADDY-PIXEL-ID-POL1] with live pixel ID from Addy DSP before launch.
+       Pixel ID: SPE-POL1-RTG-2026 (provisioned by Addy, 2026-03-28 — SPE-125)
        Audience: POL-1 Retargeting | Trigger: T-027 | Owner: Addy + Page
   ────────────────────────────────────────────────────────────────────────────── -->
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       var _addyPol1 = new Image(1, 1);
-      _addyPol1.src = 'https://pixel.addy.io/t?pid=[ADDY-PIXEL-ID-POL1]&seg=POL-1&v=political&aud=POL1_Retargeting&cb=' + Date.now();
+      _addyPol1.src = 'https://pixel.addy.io/t?pid=SPE-POL1-RTG-2026&seg=POL-1&v=political&aud=POL1_Retargeting&cb=' + Date.now();
       _addyPol1.style.display = 'none';
       document.body.appendChild(_addyPol1);
     });
   </script>
   <noscript>
-    <img src="https://pixel.addy.io/t?pid=[ADDY-PIXEL-ID-POL1]&seg=POL-1&v=political&aud=POL1_Retargeting" width="1" height="1" style="display:none;" alt="" />
+    <img src="https://pixel.addy.io/t?pid=SPE-POL1-RTG-2026&seg=POL-1&v=political&aud=POL1_Retargeting" width="1" height="1" style="display:none;" alt="" />
   </noscript>
 </head>
 <body>
@@ -1050,7 +1050,7 @@
         },
 
         // T-036 fire on submission — GA4 data layer + Addy DCA_Political_Active pixel
-        // ⚠ REPLACE [ADDY-PIXEL-ID-DCA-POL] with live Addy pixel ID for DCA_Political_Active audience
+        // Pixel ID: SPE-DCAPOL-ACT-2026 (provisioned by Addy, 2026-03-28 — SPE-125)
         onFormSubmit: function($form) {
           window.dataLayer = window.dataLayer || [];
           window.dataLayer.push({
@@ -1064,7 +1064,7 @@
           // T-036 Addy DCA_Political_Active pixel — fires on form submit confirmation
           // Audience: DCA_Political_Active | Owner: Addy + Page
           var _addyDca = new Image(1, 1);
-          _addyDca.src = 'https://pixel.addy.io/t?pid=[ADDY-PIXEL-ID-DCA-POL]&seg=POL-1&v=political&aud=DCA_Political_Active&ev=form_submit&cb=' + Date.now();
+          _addyDca.src = 'https://pixel.addy.io/t?pid=SPE-DCAPOL-ACT-2026&seg=POL-1&v=political&aud=DCA_Political_Active&ev=form_submit&cb=' + Date.now();
           _addyDca.style.display = 'none';
           document.body.appendChild(_addyDca);
         }
