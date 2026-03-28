@@ -35,14 +35,19 @@ crons = ["*/5 * * * *"]
 [env.production]
 name = "central-cortex-api"
 
+[[env.production.d1_databases]]
+binding = "CC_DB"
+database_name = "central-cortex"
+database_id = "afe7858e-b22c-413a-800f-addde3c63a7f"
+migrations_dir = "migrations"
+
+[[env.production.kv_namespaces]]
+binding = "CC_KV"
+id = "43a6df6f1f3a4722b098d89be5bdb358"
+
 [env.production.vars]
 ENVIRONMENT = "production"
 
-# Worker Route: cortex.denominatorx.com/api/* → central-cortex-api
-# Configure in the Cloudflare dashboard under Workers → Routes, or add:
-#   [[env.production.routes]]
-#   pattern = "cortex.denominatorx.com/api/*"
-#   zone_name = "denominatorx.com"
 [[env.production.routes]]
 pattern = "cortex.denominatorx.com/api/*"
 zone_name = "denominatorx.com"
