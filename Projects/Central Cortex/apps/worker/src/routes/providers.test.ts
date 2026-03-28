@@ -305,4 +305,205 @@ describe("Provider routes", () => {
       expect(res.status).toBe(403);
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // POST /:providerId/keys — KV-backed key storage
+  // ---------------------------------------------------------------------------
+
+  describe("POST /api/companies/:companyId/providers/:providerId/keys", () => {
+    it("rejects missing apiKey body", async () => {
+      const { default: providersRouter } = await import("./providers");
+      const app = new Hono<{ Variables: { auth: { userId: string; companyId: string; role: AuthRole } }; Bindings: { CC_DB: ReturnType<typeof makeD1Stub>; CC_KV: ReturnType<typeof makeKVStub>; CC_KV_ENCRYPTION_KEY: string } }>();
+      withAuth(app);
+      app.route("/api/companies/:companyId/providers", providersRouter);
+
+      const res = await app.request(`/api/companies/${COMPANY_ID}/providers/anthropic/keys`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      }, {
+        CC_DB: makeD1Stub([]),
+        CC_KV: makeKVStub(),
+        CC_KV_ENCRYPTION_KEY: ENCRYPTION_KEY,
+      });
+
+      expect(res.status).toBe(400);
+    });
+
+    it("rejects cross-tenant access", async () => {
+      const { default: providersRouter } = await import("./providers");
+      const app = new Hono<{ Variables: { auth: { userId: string; companyId: string; role: AuthRole } }; Bindings: { CC_DB: ReturnType<typeof makeD1Stub>; CC_KV: ReturnType<typeof makeKVStub>; CC_KV_ENCRYPTION_KEY: string } }>();
+      withAuth(app, "owner", "c1");
+      app.route("/api/companies/:companyId/providers", providersRouter);
+
+      const res = await app.request("/api/companies/c2/providers/anthropic/keys", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ apiKey: "sk-test" }),
+      }, {
+        CC_DB: makeD1Stub([]),
+        CC_KV: makeKVStub(),
+        CC_KV_ENCRYPTION_KEY: ENCRYPTION_KEY,
+      });
+
+      expect(res.status).toBe(403);
+    });
+
+    it("stores encrypted key in KV and returns sanitized response", async () => {
+      const { default: providersRouter } = await import("./providers");
+      const kv = makeKVStub();
+      const app = new Hono<{ Variables: { auth: { userId: string; companyId: string; role: AuthRole } }; Bindings: { CC_DB: ReturnType<typeof makeD1Stub>; CC_KV: ReturnType<typeof makeKVStub>; CC_KV_ENCRYPTION_KEY: string } }>();
+      withAuth(app);
+      app.route("/api/companies/:companyId/providers", providersRouter);
+
+      const res = await app.request(`/api/companies/${COMPANY_ID}/providers/anthropic/keys`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ apiKey: "sk-ant-api03-testkey" }),
+      }, {
+        CC_DB: makeD1Stub([]),
+        CC_KV: kv,
+        CC_KV_ENCRYPTION_KEY: ENCRYPTION_KEY,
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json() as Row;
+      expect(body).toHaveProperty("providerId", "anthropic");
+      expect(body).toHaveProperty("keyPreview");
+      expect(body).not.toHaveProperty("encryptedKey");
+      expect(body).not.toHaveProperty("encrypted_key");
+      // Verify KV was written
+      const stored = await kv.get(`cc:providerkey:${COMPANY_ID}:anthropic`);
+      expect(stored).not.toBeNull();
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // GET /:providerId/health — connectivity check
+  // ---------------------------------------------------------------------------
+
+  describe("GET /api/companies/:companyId/providers/:providerId/health", () => {
+    it("returns 404 when no key in KV", async () => {
+      const { default: providersRouter } = await import("./providers");
+      const app = new Hono<{ Variables: { auth: { userId: string; companyId: string; role: AuthRole } }; Bindings: { CC_DB: ReturnType<typeof makeD1Stub>; CC_KV: ReturnType<typeof makeKVStub>; CC_KV_ENCRYPTION_KEY: string } }>();
+      withAuth(app);
+      app.route("/api/companies/:companyId/providers", providersRouter);
+
+      const res = await app.request(`/api/companies/${COMPANY_ID}/providers/anthropic/health`, {}, {
+        CC_DB: makeD1Stub([]),
+        CC_KV: makeKVStub(),
+        CC_KV_ENCRYPTION_KEY: ENCRYPTION_KEY,
+      });
+
+      expect(res.status).toBe(404);
+    });
+
+    it("returns 403 for tenant mismatch", async () => {
+      const { default: providersRouter } = await import("./providers");
+      const app = new Hono<{ Variables: { auth: { userId: string; companyId: string; role: AuthRole } }; Bindings: { CC_DB: ReturnType<typeof makeD1Stub>; CC_KV: ReturnType<typeof makeKVStub>; CC_KV_ENCRYPTION_KEY: string } }>();
+      withAuth(app, "owner", "c1");
+      app.route("/api/companies/:companyId/providers", providersRouter);
+
+      const res = await app.request("/api/companies/c2/providers/anthropic/health", {}, {
+        CC_DB: makeD1Stub([]),
+        CC_KV: makeKVStub(),
+        CC_KV_ENCRYPTION_KEY: ENCRYPTION_KEY,
+      });
+
+      expect(res.status).toBe(403);
+    });
+
+    it("returns { healthy, responseTimeMs, error } shape when key present", async () => {
+      const { default: providersRouter } = await import("./providers");
+      // Pre-seed KV with an encrypted key
+      const kv = makeKVStub();
+      await kv.put(`cc:providerkey:${COMPANY_ID}:anthropic`, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+
+      // Mock fetch to simulate provider response
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) }));
+
+      const app = new Hono<{ Variables: { auth: { userId: string; companyId: string; role: AuthRole } }; Bindings: { CC_DB: ReturnType<typeof makeD1Stub>; CC_KV: ReturnType<typeof makeKVStub>; CC_KV_ENCRYPTION_KEY: string } }>();
+      withAuth(app);
+      app.route("/api/companies/:companyId/providers", providersRouter);
+
+      const res = await app.request(`/api/companies/${COMPANY_ID}/providers/anthropic/health`, {}, {
+        CC_DB: makeD1Stub([]),
+        CC_KV: kv,
+        CC_KV_ENCRYPTION_KEY: ENCRYPTION_KEY,
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json() as Row;
+      expect(body).toHaveProperty("healthy");
+      expect(body).toHaveProperty("responseTimeMs");
+      expect(body).toHaveProperty("error");
+
+      vi.restoreAllMocks();
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // GET /:providerId/models — model list
+  // ---------------------------------------------------------------------------
+
+  describe("GET /api/companies/:companyId/providers/:providerId/models", () => {
+    it("returns 404 when no key in KV", async () => {
+      const { default: providersRouter } = await import("./providers");
+      const app = new Hono<{ Variables: { auth: { userId: string; companyId: string; role: AuthRole } }; Bindings: { CC_DB: ReturnType<typeof makeD1Stub>; CC_KV: ReturnType<typeof makeKVStub>; CC_KV_ENCRYPTION_KEY: string } }>();
+      withAuth(app);
+      app.route("/api/companies/:companyId/providers", providersRouter);
+
+      const res = await app.request(`/api/companies/${COMPANY_ID}/providers/anthropic/models`, {}, {
+        CC_DB: makeD1Stub([]),
+        CC_KV: makeKVStub(),
+        CC_KV_ENCRYPTION_KEY: ENCRYPTION_KEY,
+      });
+
+      expect(res.status).toBe(404);
+    });
+
+    it("returns 403 for tenant mismatch", async () => {
+      const { default: providersRouter } = await import("./providers");
+      const app = new Hono<{ Variables: { auth: { userId: string; companyId: string; role: AuthRole } }; Bindings: { CC_DB: ReturnType<typeof makeD1Stub>; CC_KV: ReturnType<typeof makeKVStub>; CC_KV_ENCRYPTION_KEY: string } }>();
+      withAuth(app, "owner", "c1");
+      app.route("/api/companies/:companyId/providers", providersRouter);
+
+      const res = await app.request("/api/companies/c2/providers/anthropic/models", {}, {
+        CC_DB: makeD1Stub([]),
+        CC_KV: makeKVStub(),
+        CC_KV_ENCRYPTION_KEY: ENCRYPTION_KEY,
+      });
+
+      expect(res.status).toBe(403);
+    });
+
+    it("returns { models: [] } array shape when key present", async () => {
+      const { default: providersRouter } = await import("./providers");
+      const kv = makeKVStub();
+      await kv.put(`cc:providerkey:${COMPANY_ID}:anthropic`, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+
+      // Mock fetch to return a model list
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: [{ id: "claude-opus-4-6" }, { id: "claude-sonnet-4-6" }] }),
+      }));
+
+      const app = new Hono<{ Variables: { auth: { userId: string; companyId: string; role: AuthRole } }; Bindings: { CC_DB: ReturnType<typeof makeD1Stub>; CC_KV: ReturnType<typeof makeKVStub>; CC_KV_ENCRYPTION_KEY: string } }>();
+      withAuth(app);
+      app.route("/api/companies/:companyId/providers", providersRouter);
+
+      const res = await app.request(`/api/companies/${COMPANY_ID}/providers/anthropic/models`, {}, {
+        CC_DB: makeD1Stub([]),
+        CC_KV: kv,
+        CC_KV_ENCRYPTION_KEY: ENCRYPTION_KEY,
+      });
+
+      expect(res.status).toBe(200);
+      const body = await res.json() as { models: unknown[] };
+      expect(Array.isArray(body.models)).toBe(true);
+
+      vi.restoreAllMocks();
+    });
+  });
 });

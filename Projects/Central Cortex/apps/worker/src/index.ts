@@ -17,6 +17,8 @@ import approvals from "./routes/approvals";
 import analytics from "./routes/analytics";
 import companyUsers from "./routes/company-users";
 import providers from "./routes/providers";
+import oauth from "./routes/oauth";
+import dx from "./routes/dx";
 import setup from "./routes/setup";
 import help from "./routes/help";
 import type { Env } from "./types";
@@ -60,6 +62,8 @@ app.route("/api/companies/:companyId/approvals", approvals);
 app.route("/api/companies/:companyId/analytics", analytics);
 app.route("/api/companies/:companyId/users", companyUsers);
 app.route("/api/companies/:companyId/providers", providers);
+app.route("/api/companies/:companyId/providers", oauth);
+app.route("/api/companies/:companyId/dx", dx);
 
 // Phase 6 — Setup Wizard & Help System
 app.route("/api/setup", setup);
