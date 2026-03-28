@@ -1400,9 +1400,9 @@ export function ProviderHubPage() {
         // Attempt real API call if auth token available
         if (token && user?.companyId) {
           const res = await fetch(
-            `${API_URL}/api/companies/${user.companyId}/providers/${providerId}/health`,
+            `${API_URL}/api/companies/${user.companyId}/providers/${providerId}/test`,
             {
-              method: 'GET',
+              method: 'POST',
               headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
@@ -1411,20 +1411,21 @@ export function ProviderHubPage() {
             }
           )
 
-          if (res.ok) {
+          // 200 = active, 422 = invalid key — both are real results
+          if (res.status === 200 || res.status === 422) {
             const data = await res.json()
             const health = {
-              status: (data.healthy ? 'healthy' : 'error') as ProviderStatus,
-              responseTimeMs: data.responseTimeMs ?? Date.now() - start,
+              status: (data.success ? 'healthy' : 'error') as ProviderStatus,
+              responseTimeMs: Date.now() - start,
               lastCheckedAt: Date.now(),
               errorMessage: data.error ?? null,
-              errorRate: data.errorRate ?? null,
+              errorRate: null,
             }
             setHealth(providerId, health)
             appendHealthSnapshot(providerId, { timestamp: Date.now(), status: health.status, responseTimeMs: health.responseTimeMs, errorRate: health.errorRate })
             return
           }
-          // Non-ok (e.g. 404 = endpoint not yet deployed) — fall through to mock
+          // 404 = key not yet saved — fall through to mock
         }
 
         // Mock health check (dev / pre-Phase-5 backend)
@@ -1529,7 +1530,25 @@ export function ProviderHubPage() {
         <KeyModal
           provider={configuringMeta}
           currentKey={configuringConfig?.keyValue ?? ''}
-          onSave={(key) => {
+          onSave={async (key) => {
+            // Persist to encrypted vault before updating local store
+            if (token && user?.companyId) {
+              try {
+                await fetch(
+                  `${API_URL}/api/companies/${user.companyId}/providers/${configuringMeta.id}`,
+                  {
+                    method: 'PUT',
+                    headers: {
+                      Authorization: `Bearer ${token}`,
+                      'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ apiKey: key }),
+                  }
+                )
+              } catch {
+                // Network error — key still saved locally
+              }
+            }
             setKey(configuringMeta.id, key)
             setConfigureId(null)
           }}
