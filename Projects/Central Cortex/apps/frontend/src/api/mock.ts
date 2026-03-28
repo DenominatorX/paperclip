@@ -68,7 +68,7 @@ export const MOCK_USER: User = {
   email: 'kevinelane@gmail.com',
   role: 'owner',
   displayName: 'Kevin',
-  forcePasswordChange: false,
+  forcePasswordChange: true,
   lastLoginAt: Date.now() / 1000 - 3600,
   createdAt: Date.now() / 1000 - 86400 * 30,
 }
