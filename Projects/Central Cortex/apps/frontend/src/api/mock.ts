@@ -281,6 +281,121 @@ export const MOCK_AGENTS: Agent[] = [
   },
 ]
 
+// ===== SETUP WIZARD TYPES & DATA =====
+
+export interface SetupStep {
+  id: string
+  label: string
+  done: boolean
+}
+
+export interface SetupStatus {
+  completed: boolean
+  steps: SetupStep[]
+  completedAt: string | null
+}
+
+export interface HelpTopic {
+  id: string
+  title: string
+  summary: string
+  sections: { id: string; title: string }[]
+}
+
+export interface HelpSection {
+  topicId: string
+  sectionId: string
+  title: string
+  body: string
+  updatedAt: string
+}
+
+export interface Tip {
+  id: string
+  screen: string
+  dismissed: boolean
+}
+
+const MOCK_SETUP_STEPS: SetupStep[] = [
+  { id: 'password_changed', label: 'Change default password', done: false },
+  { id: 'profile_configured', label: 'Set display name', done: false },
+  { id: 'provider_added', label: 'Add at least one API key', done: false },
+  { id: 'tour_dismissed', label: 'Complete quick tour', done: false },
+]
+
+// In-memory mutable setup state (simulates D1 persistence during session)
+let mockSetupSteps: SetupStep[] = MOCK_SETUP_STEPS.map((s) => ({ ...s }))
+let mockSetupCompleted = false
+let mockSetupCompletedAt: string | null = null
+
+export const MOCK_HELP_TOPICS: HelpTopic[] = [
+  {
+    id: 'getting-started',
+    title: 'Getting Started',
+    summary: 'Set up your account and run your first project.',
+    sections: [
+      { id: 'first-login', title: 'First Login & Password Change' },
+      { id: 'add-api-key', title: 'Adding Your First API Key' },
+      { id: 'create-project', title: 'Creating a Project' },
+    ],
+  },
+  {
+    id: 'dx-framework',
+    title: 'DX-Framework',
+    summary: 'Understand the 7-phase project lifecycle pipeline.',
+    sections: [
+      { id: 'phases', title: 'Phases Overview' },
+      { id: 'tier-modes', title: 'Tier Modes (Low / Medium / High / Premium)' },
+      { id: 'phase-gates', title: 'Phase Gates & Validation' },
+    ],
+  },
+  {
+    id: 'provider-hub',
+    title: 'Provider Hub',
+    summary: 'Manage API keys and model assignments.',
+    sections: [
+      { id: 'add-provider', title: 'Adding a Provider' },
+      { id: 'model-assignment', title: 'Assigning Models to Phases' },
+    ],
+  },
+  {
+    id: 'project-board',
+    title: 'Project Board',
+    summary: 'Track and manage issues across phases.',
+    sections: [
+      { id: 'kanban', title: 'Kanban Board Overview' },
+      { id: 'issue-lifecycle', title: 'Issue Lifecycle & Status' },
+    ],
+  },
+]
+
+const MOCK_HELP_CONTENT: Record<string, Record<string, string>> = {
+  'getting-started': {
+    'first-login': `## First Login & Password Change\n\nWhen you first log in to Central Cortex, you'll be prompted to change your default password. This is required before you can access the full platform.\n\n**Steps:**\n1. Enter your email \`kevinelane@gmail.com\` and the temporary password\n2. You'll be redirected to the password change screen\n3. Choose a strong password (min 8 characters, uppercase, number)\n4. Click **Save** — you'll be returned to the dashboard\n\nYour new password is stored securely and your session will persist until you log out.`,
+    'add-api-key': `## Adding Your First API Key\n\nCentral Cortex routes AI tasks to LLM providers. You need at least one API key to run projects.\n\n**Steps:**\n1. Navigate to **Provider Hub** in the left sidebar\n2. Find your preferred provider (OpenAI, Anthropic, etc.)\n3. Click the key icon next to the provider\n4. Paste your API key and click **Save**\n5. Click **Test** to verify the key works\n\nKeys are stored encrypted in your Cloudflare KV vault.`,
+    'create-project': `## Creating a Project\n\nProjects are the core unit of work in Central Cortex. Each project moves through the DX-Framework's 7-phase pipeline.\n\n**Steps:**\n1. Click **Projects** in the sidebar\n2. Click **New Project**\n3. Fill in the project name and description\n4. Choose your starting tier (Low / Medium / High / Premium)\n5. Click **Create** — your project board is ready\n\nYou can use the **Conversational Wizard** (plain language) or **Advanced Mode** (full control) to configure your project pipeline.`,
+  },
+  'dx-framework': {
+    phases: `## DX-Framework Phases\n\nEvery project in Central Cortex follows the 7-phase DX-Framework pipeline:\n\n| Phase | Name | Description |\n|-------|------|-------------|\n| 0 | Discovery | Requirements gathering and problem definition |\n| 1 | Architecture | System design and ADR creation |\n| 2 | Backend | API and data layer implementation |\n| 3 | Frontend | UI implementation |\n| 4 | Integration | Connecting frontend to backend |\n| 5 | QA | Testing and quality assurance |\n| 6 | Deploy | Production deployment |\n\nEach phase has a **phase gate** — a set of criteria that must be met before advancing.`,
+    'tier-modes': `## Tier Modes\n\nTier modes control the intensity of agent activity and cost per phase:\n\n- **Low** — Minimal automation, manual review at each gate\n- **Medium** — Balanced automation with key checkpoints\n- **High** — Full automation with automated gate validation\n- **Premium** — Maximum capability, parallel agent execution\n\nYou can set a global tier and override per-phase in the Advanced mode wizard.`,
+    'phase-gates': `## Phase Gates & Validation\n\nPhase gates prevent advancement to the next phase until defined criteria are satisfied.\n\n**Gate types:**\n- Checklist items (manually checked by owner)\n- Automated tests passing\n- Agent review sign-off\n- Budget threshold not exceeded\n\nGates are configured in the DX-Framework wizard and can be edited at any time.`,
+  },
+  'provider-hub': {
+    'add-provider': `## Adding a Provider\n\nCentral Cortex supports 10+ LLM providers. Each provider has a different cost profile and model selection.\n\n**Supported providers:** OpenAI, Anthropic, Google Gemini, Mistral, Cohere, Groq, Perplexity, Together AI, Fireworks AI, and more.\n\nTo add a provider:\n1. Go to **Provider Hub**\n2. Click the **+** button on the provider card\n3. Enter your API key\n4. Click **Test** to verify connectivity\n5. Assign models to phases in the **Model Assignment** tab`,
+    'model-assignment': `## Assigning Models to Phases\n\nYou can assign a specific model to each phase of the DX-Framework pipeline, optimizing for cost vs. capability.\n\n**Example configuration:**\n- Discovery & Architecture: \`claude-opus-4-6\` (high reasoning)\n- Backend & Frontend: \`claude-sonnet-4-6\` (balanced)\n- QA: \`claude-haiku-4-5\` (fast, cost-efficient)\n\nModel assignments are set per-project and can be overridden per-phase.`,
+  },
+  'project-board': {
+    kanban: `## Kanban Board Overview\n\nThe project board shows all issues grouped by status in a Kanban layout.\n\n**Columns:**\n- **Backlog** — Not yet prioritized\n- **To Do** — Ready to start\n- **In Progress** — Actively being worked\n- **In Review** — Awaiting review/approval\n- **Done** — Completed\n- **Blocked** — Waiting on external dependency\n\nDrag cards between columns to update status.`,
+    'issue-lifecycle': `## Issue Lifecycle & Status\n\nIssues flow through standard statuses:\n\n\`backlog → todo → in_progress → in_review → done\`\n\nAgents check out issues before working, preventing conflicts. If an agent is blocked, it marks the issue \`blocked\` with an explanation and escalates.`,
+  },
+}
+
+let mockTips: Tip[] = [
+  { id: 'dashboard_welcome', screen: 'dashboard', dismissed: false },
+  { id: 'dx_pipeline_intro', screen: 'dx-framework', dismissed: false },
+  { id: 'provider_hub_intro', screen: 'provider-hub', dismissed: false },
+]
+
 // ===== MOCK API CLIENT =====
 
 const MOCK_CREDENTIALS = { email: 'kevinelane@gmail.com', password: 'Password123!' }
@@ -334,5 +449,68 @@ export const api = {
 
   async changePassword(_currentPassword: string, _newPassword: string): Promise<void> {
     await delay()
+  },
+
+  async getSetupStatus(): Promise<SetupStatus> {
+    await delay(100)
+    return {
+      completed: mockSetupCompleted,
+      steps: mockSetupSteps.map((s) => ({ ...s })),
+      completedAt: mockSetupCompletedAt,
+    }
+  },
+
+  async completeSetupStep(stepId: string): Promise<{ stepId: string; done: boolean; setupCompleted: boolean }> {
+    await delay(150)
+    const step = mockSetupSteps.find((s) => s.id === stepId)
+    if (!step) throw new Error('INVALID_STEP_ID')
+    step.done = true
+    const allDone = mockSetupSteps.every((s) => s.done)
+    if (allDone) {
+      mockSetupCompleted = true
+      mockSetupCompletedAt = new Date().toISOString()
+    }
+    return { stepId, done: true, setupCompleted: allDone }
+  },
+
+  async skipSetup(): Promise<{ completed: boolean; completedAt: string }> {
+    await delay(150)
+    mockSetupSteps.forEach((s) => (s.done = true))
+    mockSetupCompleted = true
+    mockSetupCompletedAt = new Date().toISOString()
+    return { completed: true, completedAt: mockSetupCompletedAt }
+  },
+
+  async getHelpTopics(): Promise<{ topics: HelpTopic[] }> {
+    await delay(150)
+    return { topics: MOCK_HELP_TOPICS }
+  },
+
+  async getHelpSection(topicId: string, sectionId: string): Promise<HelpSection> {
+    await delay(200)
+    const topic = MOCK_HELP_TOPICS.find((t) => t.id === topicId)
+    const body = MOCK_HELP_CONTENT[topicId]?.[sectionId]
+    if (!topic || !body) throw new Error('SECTION_NOT_FOUND')
+    const section = topic.sections.find((s) => s.id === sectionId)
+    return {
+      topicId,
+      sectionId,
+      title: section?.title ?? sectionId,
+      body,
+      updatedAt: '2026-03-27T00:00:00Z',
+    }
+  },
+
+  async getTips(): Promise<{ tips: Tip[] }> {
+    await delay(100)
+    return { tips: mockTips.map((t) => ({ ...t })) }
+  },
+
+  async dismissTip(tipId: string): Promise<{ tipId: string; dismissed: boolean }> {
+    await delay(100)
+    const tip = mockTips.find((t) => t.id === tipId)
+    if (!tip) throw new Error('TIP_NOT_FOUND')
+    tip.dismissed = true
+    return { tipId, dismissed: true }
   },
 }
