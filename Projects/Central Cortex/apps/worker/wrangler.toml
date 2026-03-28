@@ -6,12 +6,12 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "CC_DB"
 database_name = "central-cortex"
-database_id = "placeholder-set-after-wrangler-d1-create"
+database_id = "afe7858e-b22c-413a-800f-addde3c63a7f"
 migrations_dir = "migrations"
 
 [[kv_namespaces]]
 binding = "CC_KV"
-id = "placeholder-set-after-wrangler-kv-create"
+id = "43a6df6f1f3a4722b098d89be5bdb358"
 
 [dev]
 port = 3101
