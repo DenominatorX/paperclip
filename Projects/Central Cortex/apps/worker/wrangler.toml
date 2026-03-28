@@ -43,7 +43,6 @@ ENVIRONMENT = "production"
 #   [[env.production.routes]]
 #   pattern = "cortex.denominatorx.com/api/*"
 #   zone_name = "denominatorx.com"
-# Uncomment and fill in zone_id after DNS setup:
-# [[env.production.routes]]
-# pattern = "cortex.denominatorx.com/api/*"
-# zone_name = "denominatorx.com"
+[[env.production.routes]]
+pattern = "cortex.denominatorx.com/api/*"
+zone_name = "denominatorx.com"
