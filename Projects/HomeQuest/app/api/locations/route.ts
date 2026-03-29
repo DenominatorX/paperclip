@@ -1,13 +1,14 @@
+export const runtime = 'edge';
 // GET  /api/locations — list saved SearchLocations
 // POST /api/locations — save a new SearchLocation
 
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { getPrisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const locations = await prisma.searchLocation.findMany({
+  const locations = await getPrisma().searchLocation.findMany({
     orderBy: { createdAt: 'desc' },
     include: {
       _count: { select: { scrapeRuns: true } },
@@ -40,16 +41,16 @@ export async function POST(req: NextRequest) {
   }
 
   // Upsert by label so duplicate saves are idempotent
-  const existing = await prisma.searchLocation.findFirst({ where: { label } });
+  const existing = await getPrisma().searchLocation.findFirst({ where: { label } });
   if (existing) {
-    const updated = await prisma.searchLocation.update({
+    const updated = await getPrisma().searchLocation.update({
       where: { id: existing.id },
       data: { city, state, zip, radiusMiles },
     });
     return NextResponse.json({ ok: true, created: false, location: updated });
   }
 
-  const location = await prisma.searchLocation.create({
+  const location = await getPrisma().searchLocation.create({
     data: { label, city, state, zip, radiusMiles },
   });
 

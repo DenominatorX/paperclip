@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import {
   BookOpen, GitBranch, Bell, User, LogOut, ChevronRight, Home, KeyRound, X,
   MessageSquare, Cpu, Scale, HeartPulse, Target, Activity, Crosshair, FileText,
-  Shield, PlaneTakeoff,
+  Shield, PlaneTakeoff, MapPin,
 } from 'lucide-react'
 import AppCard from './AppCard'
 import AppListRow from './AppListRow'
@@ -14,7 +14,7 @@ import { changePassword } from '../api/auth'
 
 const ICON_MAP = {
   BookOpen, GitBranch, Bell, User, LogOut, Home, MessageSquare, Cpu,
-  Scale, HeartPulse, Target, Activity, Crosshair, FileText, Shield, PlaneTakeoff,
+  Scale, HeartPulse, Target, Activity, Crosshair, FileText, Shield, PlaneTakeoff, MapPin,
 }
 
 const APPS = [
@@ -46,6 +46,16 @@ const APPS = [
     color: '#38bdf8',
     badge: 'Active',
     path: 'https://beach.denominatorx.com',
+    category: 'Projects',
+  },
+  {
+    id: 'homequest',
+    name: 'HomeQuest',
+    description: 'AI-powered home search with 75-criteria scoring, map view, and natural language filters.',
+    icon: MapPin,
+    color: '#4ade80',
+    badge: 'Active',
+    path: '/apps/homequest/',
     category: 'Projects',
   },
   {

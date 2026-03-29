@@ -24,7 +24,7 @@ pages_build_output_dir = ".vercel/output/static"
 [[d1_databases]]
 binding = "DB"
 database_name = "homequest-prod"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "63263fe9-7621-43a8-8ebf-8806c9d9165b"
 
 # ── Environment Variables ─────────────────────────────────────────────────────
 # Set secrets via: npx wrangler pages secret put ANTHROPIC_API_KEY
@@ -40,9 +40,10 @@ database_id = "REPLACE_WITH_D1_DATABASE_ID"
 #   CRON_SECRET
 
 [vars]
-NEXT_PUBLIC_BASE_PATH = ""
+NEXT_PUBLIC_BASE_PATH = "/apps/homequest"
 
 # ── Cron Triggers ────────────────────────────────────────────────────────────
 # Daily listing refresh at 6 AM ET (10:00 UTC)
-[[triggers]]
-crons = ["0 10 * * *"]
+# Note: Pages cron triggers are configured in Cloudflare Dashboard → Pages → homequest → Settings → Functions
+# [triggers]
+# crons = ["0 10 * * *"]

@@ -1,3 +1,4 @@
+export const runtime = 'edge';
 // POST /api/refresh — manual refresh trigger (board-accessible)
 // Runs all scrapers and returns a summary
 
@@ -12,14 +13,15 @@ export async function POST(req: NextRequest) {
     let params: Record<string, unknown> = {};
     try {
       const body = await req.json();
-      params = body ?? {};
+      params = (body ?? {}) as Record<string, unknown>;
     } catch { /* no body */ }
 
-    const { prisma } = await import('@/lib/prisma');
+    const { getPrisma } = await import('@/lib/prisma');
+    const db = getPrisma();
 
     if (!params.city && !params.zip) {
       // Re-scrape all saved search locations
-      const locations = await prisma.searchLocation.findMany({ take: 10 });
+      const locations = await db.searchLocation.findMany({ take: 10 });
       if (locations.length > 0) {
         const results = await Promise.all(
           locations.map((l) => runAllScrapers({ city: l.city ?? undefined, state: l.state ?? undefined, zip: l.zip ?? undefined, radiusMiles: l.radiusMiles, label: l.label })),

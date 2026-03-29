@@ -35,9 +35,10 @@ preview_id = "f607fa5a9ac44716a984626f4612d8ea"
 #   Other top-level folders created as needed
 #
 # Current app routes:
-#   /apps/lumina/*  → lumina-app
-#   /apps/nexus/*   → lumina-nexus
-#   /apps/beach/*   → florida-beach-house-finder
+#   /apps/lumina/*     → lumina-app
+#   /apps/nexus/*      → lumina-nexus
+#   /apps/beach/*      → florida-beach-house-finder
+#   /apps/homequest/*  → homequest (Cloudflare Pages: homequest-34w.pages.dev)
 #
 # Legacy routes (redirect to /apps/ equivalents):
 #   /lumina/* → /apps/lumina/*

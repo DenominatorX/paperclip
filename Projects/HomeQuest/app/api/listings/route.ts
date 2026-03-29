@@ -1,8 +1,9 @@
+export const runtime = 'edge';
 // GET /api/listings
 // Full 75-criteria filtering, pagination, and sort
 
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { getPrisma } from '@/lib/prisma';
 import { isDataFresh, runAllScrapers } from '@/lib/scrapers';
 import type { Prisma } from '@prisma/client';
 
@@ -179,8 +180,8 @@ export async function GET(req: NextRequest) {
 
   // ── Query ─────────────────────────────────────────────────────────────────
   const [total, listings] = await Promise.all([
-    prisma.listing.count({ where }),
-    prisma.listing.findMany({
+    getPrisma().listing.count({ where }),
+    getPrisma().listing.findMany({
       where,
       orderBy,
       skip: (page - 1) * limit,
@@ -189,7 +190,7 @@ export async function GET(req: NextRequest) {
   ]);
 
   // ── Stats ─────────────────────────────────────────────────────────────────
-  const stats = await prisma.listing.aggregate({
+  const stats = await getPrisma().listing.aggregate({
     where,
     _count: { id: true },
     _avg: {

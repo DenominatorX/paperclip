@@ -1,3 +1,4 @@
+export const runtime = 'edge';
 // GET /api/cron  — health check for cron services
 // POST /api/cron — authenticated daily cron trigger (CRON_SECRET)
 // BRD Section 5.6 — Caching strategy: daily auto-refresh
@@ -33,8 +34,8 @@ export async function POST(req: NextRequest) {
   try {
     console.log('[cron] daily scrape triggered at', new Date().toISOString());
     // Re-scrape saved search locations (cron refreshes all known locations)
-    const { prisma } = await import('@/lib/prisma');
-    const locations = await prisma.searchLocation.findMany({ take: 10 });
+    const { getPrisma } = await import('@/lib/prisma');
+    const locations = await getPrisma().searchLocation.findMany({ take: 10 });
     const scrapeParams = locations.length > 0
       ? locations.map((l) => ({ city: l.city ?? undefined, state: l.state ?? undefined, zip: l.zip ?? undefined, radiusMiles: l.radiusMiles, label: l.label }))
       : [{}]; // fallback: empty params (scrapers will skip gracefully)

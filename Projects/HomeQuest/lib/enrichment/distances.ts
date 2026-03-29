@@ -6,7 +6,7 @@
 // After a cache-miss query, persist found POIs so subsequent listings benefit.
 
 import { haversineDistanceMiles } from '@/lib/distance';
-import { prisma } from '@/lib/prisma';
+import { getPrisma } from '@/lib/prisma';
 
 export interface DistanceResult {
   distBeachMiles?: number;
@@ -40,7 +40,7 @@ const CACHE_BOX_DEG = 0.75;
 
 /** Read POIs of a given type near a point from the DB */
 async function getCachedPois(type: string, lat: number, lng: number): Promise<CachedPoi[]> {
-  return prisma.pointOfInterest.findMany({
+  return getPrisma().pointOfInterest.findMany({
     where: {
       type,
       lat: { gte: lat - CACHE_BOX_DEG, lte: lat + CACHE_BOX_DEG },
@@ -58,7 +58,7 @@ async function cachePois(type: string, elements: OsmElement[]): Promise<void> {
     if (elLat == null || elLng == null) continue;
     const name = el.tags?.name ?? el.tags?.['amenity'] ?? el.tags?.['shop'] ?? type;
     try {
-      await prisma.pointOfInterest.upsert({
+      await getPrisma().pointOfInterest.upsert({
         where: { id: `osm-${type}-${Math.round(elLat * 1000)}-${Math.round(elLng * 1000)}` },
         create: {
           id: `osm-${type}-${Math.round(elLat * 1000)}-${Math.round(elLng * 1000)}`,

@@ -1,7 +1,8 @@
+export const runtime = 'edge';
 // DELETE /api/saved-searches/:id — delete a saved search
 
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { getPrisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +12,7 @@ export async function DELETE(
 ) {
   const { id } = params;
   try {
-    await prisma.savedSearch.delete({ where: { id } });
+    await getPrisma().savedSearch.delete({ where: { id } });
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });

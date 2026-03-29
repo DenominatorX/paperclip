@@ -1,8 +1,9 @@
+export const runtime = 'edge';
 // POST /api/search
 // Trigger a fresh scrape for a given location. Returns scrapeRunId for polling.
 
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { getPrisma } from '@/lib/prisma';
 import { runAllScrapers } from '@/lib/scrapers';
 import type { SearchParams } from '@/lib/scrapers';
 
@@ -28,15 +29,15 @@ export async function POST(req: NextRequest) {
   }
 
   // Save location to DB — find existing or create
-  let location = await prisma.searchLocation.findFirst({ where: { label } });
+  let location = await getPrisma().searchLocation.findFirst({ where: { label } });
   if (!location) {
-    location = await prisma.searchLocation.create({
+    location = await getPrisma().searchLocation.create({
       data: { city, state, zip, radiusMiles: radius, label },
     });
   }
 
   // Create a tracking run record immediately
-  const scrapeRun = await prisma.scrapeRun.create({
+  const scrapeRun = await getPrisma().scrapeRun.create({
     data: { source: 'search', status: 'running' },
   });
 
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
   // Fire-and-forget scrape — updates scrapeRun on completion
   runAllScrapers(params)
     .then(async (result) => {
-      await prisma.scrapeRun.update({
+      await getPrisma().scrapeRun.update({
         where: { id: scrapeRun.id },
         data: {
           status: 'done',
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
       });
     })
     .catch(async (err) => {
-      await prisma.scrapeRun.update({
+      await getPrisma().scrapeRun.update({
         where: { id: scrapeRun.id },
         data: { status: 'error', error: String(err), finishedAt: new Date() },
       });

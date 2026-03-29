@@ -1,7 +1,7 @@
 // Normalizer — converts raw scraper output into NormalizedListing
 // and persists to SQLite via Prisma (upsert on source+sourceId)
 
-import { prisma } from '@/lib/prisma';
+import { getPrisma } from '@/lib/prisma';
 import { haversineDistanceMiles, isPoolReady, detectPool, isExcluded } from '@/lib/distance';
 import { BEACHES } from '@/data/beaches';
 import type { NormalizedListing } from './types';
@@ -103,17 +103,17 @@ export async function saveListing(
     isActive: true,
   };
 
-  const existing = await prisma.listing.findUnique({
+  const existing = await getPrisma().listing.findUnique({
     where: { source_sourceId: { source: listing.source, sourceId: String(listing.sourceId) } },
     select: { id: true },
   });
 
   if (existing) {
-    await prisma.listing.update({ where: { id: existing.id }, data: { ...data, scrapedAt: new Date() } });
+    await getPrisma().listing.update({ where: { id: existing.id }, data: { ...data, scrapedAt: new Date() } });
     return 'updated';
   }
 
-  await prisma.listing.create({ data });
+  await getPrisma().listing.create({ data });
   return 'created';
 }
 

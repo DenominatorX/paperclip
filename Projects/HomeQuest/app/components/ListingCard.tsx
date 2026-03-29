@@ -192,7 +192,7 @@ export default function ListingCard({ listing, isSelected, onClick, onCompareTog
     if (!pid) return;
     fetch(`/api/photo?propertyId=${pid}`)
       .then(r => r.json())
-      .then(d => { if (d.url) setLazyImg(d.url); })
+      .then(d => { const data = d as { url?: string }; if (data.url) setLazyImg(data.url); })
       .catch(() => {/* silent */});
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listing.id]);

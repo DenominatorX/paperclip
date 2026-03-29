@@ -30,7 +30,7 @@ export default function AiSearchBar({ onFiltersApplied }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: trimmed }),
       });
-      const json = await res.json();
+      const json = await res.json() as { error?: string; filters?: Partial<Filters>; interpretation?: string };
       if (!res.ok) throw new Error(json.error ?? 'AI search failed');
       onFiltersApplied(json.filters ?? {}, json.interpretation ?? trimmed);
     } catch (err) {

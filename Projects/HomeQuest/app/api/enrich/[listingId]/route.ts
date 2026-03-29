@@ -1,8 +1,9 @@
+export const runtime = 'edge';
 // GET /api/enrich/:listingId
 // On-demand enrichment for a single listing — re-runs enrichment pipeline and returns updated record.
 
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { getPrisma } from '@/lib/prisma';
 import { enrichListing } from '@/lib/enrichment';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +14,8 @@ export async function GET(
 ) {
   const { listingId } = params;
 
-  const listing = await prisma.listing.findUnique({ where: { id: listingId } });
+  const db = getPrisma();
+  const listing = await db.listing.findUnique({ where: { id: listingId } });
   if (!listing) {
     return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
   }
@@ -31,7 +33,7 @@ export async function GET(
     description: listing.description,
   });
 
-  const updated = await prisma.listing.update({
+  const updated = await db.listing.update({
     where: { id: listingId },
     data: updates,
   });

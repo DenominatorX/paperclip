@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Sub-app at /beach on DenominatorX.com
+  // Sub-app at /apps/homequest on DenominatorX.com
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || '',
   images: {
     remotePatterns: [

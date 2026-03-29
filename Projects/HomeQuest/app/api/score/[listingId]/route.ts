@@ -1,3 +1,4 @@
+export const runtime = 'edge';
 // GET /api/score/:listingId
 // Compute and return AI "Wife Score" (1–100): weighted composite of key criteria.
 //
@@ -7,7 +8,7 @@
 //   Flood risk 10%, Misc (AQI, elevation) 5%
 
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { getPrisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
@@ -110,7 +111,8 @@ export async function GET(
 ) {
   const { listingId } = params;
 
-  const listing = await prisma.listing.findUnique({ where: { id: listingId } });
+  const db = getPrisma();
+  const listing = await db.listing.findUnique({ where: { id: listingId } });
   if (!listing) {
     return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
   }
@@ -174,7 +176,7 @@ export async function GET(
   );
 
   // Persist score to DB
-  await prisma.listing.update({
+  await db.listing.update({
     where: { id: listingId },
     data: {},
   });

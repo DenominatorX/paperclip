@@ -7,7 +7,7 @@ import { scrapeRealtor } from './realtor';
 import { scrapeWithClaude } from './claude';
 import { saveListings, type SaveResult } from './normalizer';
 import { enrichListing } from '@/lib/enrichment';
-import { prisma } from '@/lib/prisma';
+import { getPrisma } from '@/lib/prisma';
 import type { SearchParams } from './types';
 
 export type { SearchParams };
@@ -117,7 +117,7 @@ export async function runAllScrapers(params: SearchParams): Promise<ScrapeAllRes
 
 /** Run enrichment on unenriched listings in a given region */
 async function enrichNewListings(regionLabel: string): Promise<number> {
-  const listings = await prisma.listing.findMany({
+  const listings = await getPrisma().listing.findMany({
     where: {
       region: regionLabel,
       isActive: true,
@@ -143,7 +143,7 @@ async function enrichNewListings(regionLabel: string): Promise<number> {
       });
 
       if (Object.keys(updates).length > 0) {
-        await prisma.listing.update({ where: { id: listing.id }, data: updates });
+        await getPrisma().listing.update({ where: { id: listing.id }, data: updates });
         enriched++;
       }
     } catch (err) {
@@ -155,7 +155,7 @@ async function enrichNewListings(regionLabel: string): Promise<number> {
 }
 
 async function startRun(source: string): Promise<string> {
-  const run = await prisma.scrapeRun.create({
+  const run = await getPrisma().scrapeRun.create({
     data: { source, status: 'running' },
   });
   return run.id;
@@ -168,7 +168,7 @@ async function finishRun(
   saved: number,
   error?: string,
 ): Promise<void> {
-  await prisma.scrapeRun.update({
+  await getPrisma().scrapeRun.update({
     where: { id },
     data: { status, found, saved, error: error ?? null, finishedAt: new Date() },
   });
@@ -177,7 +177,7 @@ async function finishRun(
 /** Check if any scrape run has completed in the last 24 hours */
 export async function isDataFresh(): Promise<boolean> {
   const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  const recent = await prisma.scrapeRun.findFirst({
+  const recent = await getPrisma().scrapeRun.findFirst({
     where: { status: 'done', finishedAt: { gte: yesterday } },
     orderBy: { finishedAt: 'desc' },
   });

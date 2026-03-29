@@ -1,8 +1,9 @@
+export const runtime = 'edge';
 // GET /api/photo?propertyId=XXXXXX
 // Fetches first photo URL from Redfin's aboveTheFold API and caches in DB
 
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { getPrisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +42,7 @@ export async function GET(req: NextRequest) {
     if (photoUrl) {
       const sourceUrl = `https://www.redfin.com`;
       // Find listing by propertyId in sourceUrl
-      const listing = await prisma.listing.findFirst({
+      const listing = await getPrisma().listing.findFirst({
         where: { sourceUrl: { contains: `/home/${propertyId}` } },
         select: { id: true, images: true },
       });
@@ -51,7 +52,7 @@ export async function GET(req: NextRequest) {
           const allUrls = photos
             .map(p => p.photoUrls?.nonFullScreenPhotoUrlCompressed ?? p.photoUrls?.fullScreenPhotoUrl)
             .filter(Boolean) as string[];
-          await prisma.listing.update({
+          await getPrisma().listing.update({
             where: { id: listing.id },
             data: { images: JSON.stringify(allUrls.slice(0, 10)) },
           });
