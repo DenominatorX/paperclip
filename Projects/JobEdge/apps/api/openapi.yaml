@@ -1,0 +1,544 @@
+openapi: 3.1.0
+info:
+  title: JobEdge API
+  version: 0.1.0
+  description: AI-powered job finder and placement platform API
+
+servers:
+  - url: http://localhost:3001
+    description: Local development
+
+tags:
+  - name: Health
+  - name: Profile
+  - name: Jobs
+  - name: Resume
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  service:
+                    type: string
+                    example: jobedge-api
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /api/profile:
+    post:
+      tags: [Profile]
+      summary: Build or create a user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BuildProfileRequest'
+      responses:
+        '201':
+          description: Profile created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/profile/{id}:
+    get:
+      tags: [Profile]
+      summary: Retrieve a user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Profile found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/jobs/search:
+    get:
+      tags: [Jobs]
+      summary: Search job listings
+      parameters:
+        - name: keywords
+          in: query
+          schema:
+            type: string
+          example: senior software engineer
+        - name: location
+          in: query
+          schema:
+            type: string
+          example: San Francisco, CA
+        - name: remote
+          in: query
+          schema:
+            type: boolean
+        - name: salary_min
+          in: query
+          schema:
+            type: integer
+          example: 120000
+        - name: salary_max
+          in: query
+          schema:
+            type: integer
+          example: 200000
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Job search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobSearchResponse'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/jobs/score:
+    post:
+      tags: [Jobs]
+      summary: Score a job fit for a user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FitScoreRequest'
+      responses:
+        '200':
+          description: Fit score result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FitScoreResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/resume/tailor:
+    post:
+      tags: [Resume]
+      summary: Tailor a resume to a specific job listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TailorResumeRequest'
+      responses:
+        '201':
+          description: Tailored resume created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TailoredResumeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/resume/{id}:
+    get:
+      tags: [Resume]
+      summary: Retrieve a tailored resume
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Tailored resume found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TailoredResumeResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+components:
+  schemas:
+    BuildProfileRequest:
+      type: object
+      properties:
+        rawResume:
+          type: string
+          description: Plain text or markdown resume content
+        structuredProfile:
+          $ref: '#/components/schemas/PartialUserProfile'
+
+    PartialUserProfile:
+      type: object
+      properties:
+        skills:
+          type: array
+          items:
+            type: string
+        yearsExperience:
+          type: integer
+        education:
+          type: array
+          items:
+            $ref: '#/components/schemas/EducationEntry'
+        careerLevel:
+          $ref: '#/components/schemas/CareerLevel'
+        preferredRoles:
+          type: array
+          items:
+            type: string
+        salaryMin:
+          type: integer
+        salaryMax:
+          type: integer
+        preferredRemote:
+          type: boolean
+        location:
+          type: string
+        summary:
+          type: string
+
+    UserProfile:
+      type: object
+      required: [id, skills, yearsExperience, education, careerLevel, preferredRoles, preferredRemote, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          nullable: true
+        rawResume:
+          type: string
+          nullable: true
+        skills:
+          type: array
+          items:
+            type: string
+        yearsExperience:
+          type: integer
+        education:
+          type: array
+          items:
+            $ref: '#/components/schemas/EducationEntry'
+        careerLevel:
+          $ref: '#/components/schemas/CareerLevel'
+        preferredRoles:
+          type: array
+          items:
+            type: string
+        salaryMin:
+          type: integer
+          nullable: true
+        salaryMax:
+          type: integer
+          nullable: true
+        preferredRemote:
+          type: boolean
+        location:
+          type: string
+          nullable: true
+        summary:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    EducationEntry:
+      type: object
+      required: [degree, institution]
+      properties:
+        degree:
+          type: string
+        institution:
+          type: string
+        year:
+          type: integer
+          nullable: true
+
+    CareerLevel:
+      type: string
+      enum: [entry, mid, senior, lead, executive]
+
+    JobListing:
+      type: object
+      required: [id, source, title, company, remote, description, requirements, fetchedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        externalId:
+          type: string
+          nullable: true
+        source:
+          type: string
+          enum: [indeed, linkedin, glassdoor, other]
+        title:
+          type: string
+        company:
+          type: string
+        location:
+          type: string
+          nullable: true
+        remote:
+          type: boolean
+        description:
+          type: string
+        requirements:
+          type: array
+          items:
+            type: string
+        salaryMin:
+          type: integer
+          nullable: true
+        salaryMax:
+          type: integer
+          nullable: true
+        salaryText:
+          type: string
+          nullable: true
+        url:
+          type: string
+          nullable: true
+        postedAt:
+          type: string
+          format: date-time
+          nullable: true
+        fetchedAt:
+          type: string
+          format: date-time
+
+    FitScoreRequest:
+      type: object
+      required: [userProfileId]
+      properties:
+        userProfileId:
+          type: string
+          format: uuid
+        jobListingId:
+          type: string
+          format: uuid
+        jobDescriptionText:
+          type: string
+          description: Raw JD text (use if no jobListingId)
+
+    FitScore:
+      type: object
+      required: [id, userProfileId, overallScore, skillsScore, experienceScore, cultureScore, compensationScore, skillGaps, recommendations, analysis, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        userProfileId:
+          type: string
+          format: uuid
+        jobListingId:
+          type: string
+          format: uuid
+          nullable: true
+        overallScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        skillsScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        experienceScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        cultureScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        compensationScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        skillGaps:
+          type: array
+          items:
+            type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+        analysis:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    TailorResumeRequest:
+      type: object
+      required: [userProfileId, jobListingId]
+      properties:
+        userProfileId:
+          type: string
+          format: uuid
+        jobListingId:
+          type: string
+          format: uuid
+
+    TailoredResume:
+      type: object
+      required: [id, userProfileId, originalResume, tailoredResume, atsKeywords, atsScore, changes, format, version, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        userProfileId:
+          type: string
+          format: uuid
+        jobListingId:
+          type: string
+          format: uuid
+          nullable: true
+        originalResume:
+          type: string
+        tailoredResume:
+          type: string
+        atsKeywords:
+          type: array
+          items:
+            type: string
+        atsScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        changes:
+          type: array
+          items:
+            type: string
+        format:
+          type: string
+          enum: [markdown, pdf, docx, html]
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    UserProfileResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/UserProfile'
+
+    JobSearchResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobListing'
+        pagination:
+          type: object
+          properties:
+            page:
+              type: integer
+            pageSize:
+              type: integer
+            total:
+              type: integer
+            totalPages:
+              type: integer
+
+    FitScoreResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/FitScore'
+
+    TailoredResumeResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/TailoredResume'
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

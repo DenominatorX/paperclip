@@ -1,0 +1,24 @@
+{
+  "name": "jobedge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JobEdge AI — Comprehensive Job Finder & Placement Platform",
+  "scripts": {
+    "build": "pnpm -r build",
+    "dev": "pnpm -r --parallel dev",
+    "dev:api": "pnpm --filter @jobedge/api dev",
+    "dev:web": "pnpm --filter @jobedge/web dev",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "db:migrate": "pnpm --filter @jobedge/api db:migrate",
+    "db:studio": "pnpm --filter @jobedge/api db:studio"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "@types/node": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

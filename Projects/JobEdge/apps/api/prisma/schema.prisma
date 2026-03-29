@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model UserProfile {
+  id              String   @id @default(uuid())
+  userId          String?
+  rawResume       String?
+  skills          String[] // array of skill strings
+  yearsExperience Int      @default(0)
+  education       Json     // [{degree, institution, year}]
+  careerLevel     String   // "entry" | "mid" | "senior" | "lead" | "executive"
+  preferredRoles  String[]
+  salaryMin       Int?     // in USD/year
+  salaryMax       Int?
+  preferredRemote Boolean  @default(false)
+  location        String?
+  summary         String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  fitScores      FitScore[]
+  tailoredResumes TailoredResume[]
+
+  @@index([userId])
+}
+
+model JobListing {
+  id              String   @id @default(uuid())
+  externalId      String?  // source-specific ID for dedup
+  source          String   // "indeed" | "linkedin" | "glassdoor" | "other"
+  title           String
+  company         String
+  location        String?
+  remote          Boolean  @default(false)
+  description     String
+  requirements    String[]
+  salaryMin       Int?
+  salaryMax       Int?
+  salaryText      String?  // raw salary string from source
+  url             String?
+  postedAt        DateTime?
+  fetchedAt       DateTime @default(now())
+  expiresAt       DateTime? // for cache invalidation
+
+  fitScores      FitScore[]
+  tailoredResumes TailoredResume[]
+
+  @@unique([source, externalId])
+  @@index([title])
+  @@index([fetchedAt])
+}
+
+model FitScore {
+  id               String   @id @default(uuid())
+  userProfileId    String
+  jobListingId     String?  // nullable for ad-hoc scoring against raw JD text
+  jobDescriptionRaw String? // raw JD text for ad-hoc scoring
+  overallScore     Int      // 0-100
+  skillsScore      Int      // 0-100 (40% weight)
+  experienceScore  Int      // 0-100 (30% weight)
+  cultureScore     Int      // 0-100 (20% weight)
+  compensationScore Int     // 0-100 (10% weight)
+  skillGaps        String[] // skills candidate is missing
+  recommendations  String[] // actionable suggestions
+  analysis         String   // full Claude analysis text
+  createdAt        DateTime @default(now())
+
+  userProfile UserProfile  @relation(fields: [userProfileId], references: [id])
+  jobListing  JobListing?  @relation(fields: [jobListingId], references: [id])
+
+  @@index([userProfileId])
+  @@index([jobListingId])
+}
+
+model TailoredResume {
+  id               String   @id @default(uuid())
+  userProfileId    String
+  jobListingId     String?  // nullable for general tailoring
+  originalResume   String
+  tailoredResume   String
+  atsKeywords      String[]
+  atsScore         Int      // estimated ATS pass rate 0-100
+  changes          String[] // summary of what was changed
+  format           String   @default("markdown") // "markdown" | "pdf" | "docx" | "html"
+  version          Int      @default(1)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  userProfile UserProfile  @relation(fields: [userProfileId], references: [id])
+  jobListing  JobListing?  @relation(fields: [jobListingId], references: [id])
+
+  @@index([userProfileId])
+  @@index([jobListingId])
+}
