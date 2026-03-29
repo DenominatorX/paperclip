@@ -144,9 +144,11 @@ model Listing {
   schoolDistrict         String?
 
   // Timestamps
-  listedAt  DateTime?
-  scrapedAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  listedAt      DateTime?
+  scrapedAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  enrichedAt    DateTime?
+  enrichmentErrors String? // JSON array of error keys (e.g. ["walkScore","crime"])
 
   // Soft delete / deactivation
   isActive Boolean @default(true)

@@ -121,7 +121,7 @@ async function enrichNewListings(regionLabel: string): Promise<number> {
     where: {
       region: regionLabel,
       isActive: true,
-      walkScore: null,
+      enrichedAt: null,
     },
     select: { id: true, lat: true, lng: true, address: true, city: true, state: true, zip: true, price: true, sqft: true },
     take: 100,

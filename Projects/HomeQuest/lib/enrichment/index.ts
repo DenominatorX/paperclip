@@ -1,6 +1,8 @@
 // Enrichment pipeline orchestrator
 // Runs all enrichment modules for a listing and returns merged field updates.
 // Missing API keys result in those fields being skipped (null in DB).
+// After all modules run, enrichedAt is set and any failed module keys are
+// recorded in enrichmentErrors (JSON array).
 
 import { fetchWalkScore } from './walkScore';
 import { fetchDistances } from './distances';
@@ -31,6 +33,7 @@ export async function enrichListing(
   listing: ListingEnrichmentInput,
 ): Promise<Prisma.ListingUpdateInput> {
   const updates: Prisma.ListingUpdateInput = {};
+  const errors: string[] = [];
 
   // Financial enrichment (no lat/lng required)
   try {
@@ -41,6 +44,7 @@ export async function enrichListing(
     if (financial.estMonthlyPayment != null) updates.estMonthlyPayment = financial.estMonthlyPayment;
   } catch (err) {
     console.warn(`[enrichment] financial failed for ${listing.id}:`, err);
+    errors.push('financial');
   }
 
   // HOA extraction from description (no lat/lng required)
@@ -55,6 +59,7 @@ export async function enrichListing(
       if (hoa.hoaAllowsPets != null) updates.hoaAllowsPets = hoa.hoaAllowsPets;
     } catch (err) {
       console.warn(`[enrichment] HOA parse failed for ${listing.id}:`, err);
+      errors.push('hoa');
     }
   }
 
@@ -78,6 +83,8 @@ export async function enrichListing(
       const w = walkScoreResult.value;
       if (w.walkScore != null) updates.walkScore = w.walkScore;
       if (w.bikeScore != null) updates.bikeScore = w.bikeScore;
+    } else {
+      errors.push('walkScore');
     }
 
     if (distances.status === 'fulfilled') {
@@ -90,17 +97,23 @@ export async function enrichListing(
       if (d.distSchoolMiddleMiles != null) updates.distSchoolMiddleMiles = d.distSchoolMiddleMiles;
       if (d.distSchoolHighMiles != null) updates.distSchoolHighMiles = d.distSchoolHighMiles;
       if (d.restaurantCountWithin1Mile != null) updates.restaurantCountWithin1Mile = d.restaurantCountWithin1Mile;
+    } else {
+      errors.push('distances');
     }
 
     if (fema.status === 'fulfilled') {
       const f = fema.value;
       if (f.femaFloodZone != null) updates.femaFloodZone = f.femaFloodZone;
       if (f.floodInsuranceRequired != null) updates.floodInsuranceRequired = f.floodInsuranceRequired;
+    } else {
+      errors.push('fema');
     }
 
     if (airQuality.status === 'fulfilled') {
       const a = airQuality.value;
       if (a.aqiAvg != null) updates.aqiAvg = a.aqiAvg;
+    } else {
+      errors.push('airQuality');
     }
 
     if (crime.status === 'fulfilled') {
@@ -108,6 +121,8 @@ export async function enrichListing(
       if (c.crimeIndexOverall != null) updates.crimeIndexOverall = c.crimeIndexOverall;
       if (c.violentCrimeRate != null) updates.violentCrimeRate = c.violentCrimeRate;
       if (c.propertyCrimeRate != null) updates.propertyCrimeRate = c.propertyCrimeRate;
+    } else {
+      errors.push('crime');
     }
 
     if (schools.status === 'fulfilled') {
@@ -123,13 +138,21 @@ export async function enrichListing(
         updates.distSchoolMiddleMiles = s.distSchoolMiddleMiles;
       if (s.distSchoolHighMiles != null && updates.distSchoolHighMiles == null)
         updates.distSchoolHighMiles = s.distSchoolHighMiles;
+    } else {
+      errors.push('schools');
     }
 
     if (elevation.status === 'fulfilled') {
       const e = elevation.value;
       if (e.elevationFt != null) updates.elevationFt = e.elevationFt;
+    } else {
+      errors.push('elevation');
     }
   }
+
+  // Always stamp enrichedAt; record any partial errors
+  updates.enrichedAt = new Date();
+  updates.enrichmentErrors = errors.length > 0 ? JSON.stringify(errors) : null;
 
   return updates;
 }
