@@ -15,7 +15,7 @@ const CHAT_PROMPTS = [
 
 export default function ProfilePage() {
   const navigate = useNavigate()
-  const { setProfile, setLoading, isLoading } = useProfileStore()
+  const { setProfile, setLoading } = useProfileStore()
 
   const [step, setStep] = useState<Step>('input')
   const [inputMode, setInputMode] = useState<InputMode>('paste')
