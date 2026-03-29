@@ -1,0 +1,48 @@
+# ── Cloudflare Pages — HomeQuest ─────────────────────────────────────────────
+# Deploy with: npx wrangler pages deploy .vercel/output/static
+# Or via: npm run deploy (uses @cloudflare/next-on-pages to build first)
+
+name = "homequest"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+pages_build_output_dir = ".vercel/output/static"
+
+# ── Cloudflare D1 Database ────────────────────────────────────────────────────
+# NOTE: SQLite-based Prisma requires migration to Cloudflare D1 for edge deployment.
+# Steps to migrate:
+#   1. Create D1 database: npx wrangler d1 create homequest-prod
+#   2. Copy the database_id from output into [[d1_databases]] below
+#   3. npm install @prisma/adapter-d1 @cloudflare/workers-types
+#   4. Update prisma/schema.prisma: provider = "sqlite" (D1 is SQLite-compatible)
+#   5. Update lib/prisma.ts to use PrismaD1 adapter (see D1 adapter docs)
+#   6. Run migrations: npx wrangler d1 execute homequest-prod --file=./prisma/migrations/...
+#
+# Until D1 migration is done, run locally with SQLite and deploy to a Node.js host
+# (Render, Railway, Fly.io) as an alternative.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "homequest-prod"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# ── Environment Variables ─────────────────────────────────────────────────────
+# Set secrets via: npx wrangler pages secret put ANTHROPIC_API_KEY
+# Or in Cloudflare Dashboard → Pages → homequest → Settings → Environment Variables
+#
+# Required secrets (set in dashboard — do NOT commit values here):
+#   ANTHROPIC_API_KEY
+#   RAPIDAPI_KEY
+#   WALKSCORE_API_KEY
+#   GOOGLE_MAPS_API_KEY
+#   GREATSCHOOLS_API_KEY
+#   AIRNOW_API_KEY
+#   CRON_SECRET
+
+[vars]
+NEXT_PUBLIC_BASE_PATH = ""
+
+# ── Cron Triggers ────────────────────────────────────────────────────────────
+# Daily listing refresh at 6 AM ET (10:00 UTC)
+[[triggers]]
+crons = ["0 10 * * *"]

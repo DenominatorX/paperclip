@@ -11,7 +11,10 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:seed": "ts-node --compiler-options '{\"module\":\"commonjs\"}' prisma/seed.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "pages:build": "npx @cloudflare/next-on-pages",
+    "deploy": "npm run pages:build && npx wrangler pages deploy .vercel/output/static --project-name homequest",
+    "deploy:preview": "npm run pages:build && npx wrangler pages deploy .vercel/output/static --project-name homequest --branch preview"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
