@@ -148,6 +148,49 @@ export interface TailoredResume {
   updatedAt: string;
 }
 
+// ─── Employer ─────────────────────────────────────────────────────────────────
+
+export interface Employer {
+  id: string;
+  name: string;
+  company: string;
+  industry: string;
+  size: 'startup' | 'small' | 'medium' | 'large' | 'enterprise';
+  website?: string;
+}
+
+export type JobPostingStatus = 'draft' | 'open' | 'closed' | 'filled';
+
+export interface JobPosting {
+  id: string;
+  employerId: string;
+  title: string;
+  description: string;
+  requirements: string[];
+  salary_min?: number;
+  salary_max?: number;
+  remote: boolean;
+  location?: string;
+  status: JobPostingStatus;
+  createdAt: string;
+}
+
+export type ApplicationStatus = 'pending' | 'reviewed' | 'shortlisted' | 'rejected' | 'hired';
+
+export interface Application {
+  id: string;
+  jobId: string;
+  seekerProfileId: string;
+  fitScore: number;
+  status: ApplicationStatus;
+  appliedAt: string;
+}
+
+export interface CandidateMatch {
+  application: Application;
+  profile: Pick<UserProfile, 'id' | 'name' | 'summary' | 'skills' | 'experience' | 'location'>;
+}
+
 // ─── API Request/Response types ───────────────────────────────────────────────
 
 export interface PaginatedResponse<T> {

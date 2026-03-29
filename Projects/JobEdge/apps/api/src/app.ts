@@ -10,6 +10,9 @@ import path from 'path';
 import { profileRouter } from './routes/profile.routes';
 import { jobsRouter } from './routes/jobs.routes';
 import { resumeRouter } from './routes/resume.routes';
+import { employerRouter } from './routes/employer.routes';
+import { edgeRouter } from './routes/edge.routes';
+import { careerRouter } from './routes/career.routes';
 import { errorHandler, notFound } from './middleware/error-handler';
 import { prisma } from './lib/prisma';
 
@@ -77,6 +80,9 @@ export function createApp() {
   app.use('/api/profile', profileRouter);
   app.use('/api/jobs', jobsRouter);
   app.use('/api/resume', resumeRouter);
+  app.use('/api/employer', employerRouter);
+  app.use('/api/edge', edgeRouter);
+  app.use('/api/career', careerRouter);
 
   // 404 + error handling
   app.use(notFound);

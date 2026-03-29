@@ -13,6 +13,7 @@ tags:
   - name: Profile
   - name: Jobs
   - name: Resume
+  - name: Employer
 
 paths:
   /health:
@@ -197,6 +198,145 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TailoredResumeResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/employer/jobs:
+    post:
+      tags: [Employer]
+      summary: Create a job posting
+      parameters:
+        - name: X-Employer-Id
+          in: header
+          required: true
+          schema:
+            type: string
+          example: emp-001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateJobPostingRequest'
+      responses:
+        '201':
+          description: Job posting created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobPostingResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    get:
+      tags: [Employer]
+      summary: List jobs for an employer
+      parameters:
+        - name: X-Employer-Id
+          in: header
+          required: true
+          schema:
+            type: string
+          example: emp-001
+      responses:
+        '200':
+          description: List of job postings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/JobPosting'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/employer/jobs/{id}/candidates:
+    get:
+      tags: [Employer]
+      summary: Get matched candidates for a job with fit scores
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: job-001
+        - name: X-Employer-Id
+          in: header
+          required: true
+          schema:
+            type: string
+          example: emp-001
+      responses:
+        '200':
+          description: Candidate matches sorted by fit score
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CandidateMatch'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          description: Forbidden
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/employer/jobs/{id}/match:
+    post:
+      tags: [Employer]
+      summary: Run fit scoring against all seeker profiles
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: job-001
+        - name: X-Employer-Id
+          in: header
+          required: true
+          schema:
+            type: string
+          example: emp-001
+      responses:
+        '200':
+          description: Freshly computed candidate matches sorted by fit score
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CandidateMatch'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          description: Forbidden
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -513,6 +653,151 @@ components:
           type: boolean
         data:
           $ref: '#/components/schemas/TailoredResume'
+
+    Employer:
+      type: object
+      required: [id, name, company, industry, size]
+      properties:
+        id:
+          type: string
+          example: emp-001
+        name:
+          type: string
+          example: Acme Corp Hiring
+        company:
+          type: string
+          example: Acme Corp
+        industry:
+          type: string
+          example: Technology
+        size:
+          type: string
+          enum: [startup, small, medium, large, enterprise]
+        website:
+          type: string
+          nullable: true
+
+    JobPosting:
+      type: object
+      required: [id, employerId, title, description, requirements, remote, status, createdAt]
+      properties:
+        id:
+          type: string
+          example: job-001
+        employerId:
+          type: string
+          example: emp-001
+        title:
+          type: string
+          example: Senior Software Engineer
+        description:
+          type: string
+        requirements:
+          type: array
+          items:
+            type: string
+        salary_min:
+          type: integer
+          nullable: true
+          example: 140000
+        salary_max:
+          type: integer
+          nullable: true
+          example: 180000
+        remote:
+          type: boolean
+        location:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, open, closed, filled]
+        createdAt:
+          type: string
+          format: date-time
+
+    Application:
+      type: object
+      required: [id, jobId, seekerProfileId, fitScore, status, appliedAt]
+      properties:
+        id:
+          type: string
+        jobId:
+          type: string
+        seekerProfileId:
+          type: string
+        fitScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        status:
+          type: string
+          enum: [pending, reviewed, shortlisted, rejected, hired]
+        appliedAt:
+          type: string
+          format: date-time
+
+    CandidateMatch:
+      type: object
+      properties:
+        application:
+          $ref: '#/components/schemas/Application'
+        profile:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            summary:
+              type: string
+            skills:
+              type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  level:
+                    type: string
+                    enum: [beginner, intermediate, advanced, expert]
+                  yearsOfExperience:
+                    type: integer
+                    nullable: true
+            location:
+              type: string
+
+    CreateJobPostingRequest:
+      type: object
+      required: [title, description, requirements]
+      properties:
+        title:
+          type: string
+          example: Senior Software Engineer
+        description:
+          type: string
+        requirements:
+          type: array
+          items:
+            type: string
+        salary_min:
+          type: integer
+          example: 140000
+        salary_max:
+          type: integer
+          example: 180000
+        remote:
+          type: boolean
+        location:
+          type: string
+
+    JobPostingResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/JobPosting'
 
     ErrorResponse:
       type: object
