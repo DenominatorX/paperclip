@@ -190,6 +190,15 @@ model SearchLocation {
   scrapeRuns   ScrapeRun[]
 }
 
+model SavedSearch {
+  id        String   @id @default(cuid())
+  name      String                         // user-assigned label (e.g. "Sarasota beach homes")
+  filters   String                         // JSON blob of Filters object
+  location  String?                        // active region label (e.g. "Sarasota, FL")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model PointOfInterest {
   id         String   @id @default(cuid())
   name       String   // e.g. "Barton Springs Pool", "HEB Grocery"

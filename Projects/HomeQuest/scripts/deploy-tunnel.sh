@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# deploy-tunnel.sh — Set up the Cloudflare Tunnel for the Florida Beach House Finder
+# deploy-tunnel.sh — Set up the Cloudflare Tunnel for HomeQuest
 #
-# Run once to configure the tunnel. After that, use start-tunnel.sh to run it.
+# Run once to configure the tunnel. After that, use start-app.sh to run it.
 #
 # Prerequisites:
 #   1. cloudflared installed (brew install cloudflared)
 #   2. Cloudflare account with denominatorx.com zone
+#   3. npm install && npx prisma db push run first
 #
 # Usage:
 #   chmod +x scripts/deploy-tunnel.sh
@@ -13,12 +14,12 @@
 
 set -euo pipefail
 
-TUNNEL_NAME="denominatorx-beach"
+TUNNEL_NAME="denominatorx-homequest"
 HOSTNAME="denominatorx.com"
-SUBDOMAIN_PATH="/apps/beach"
-LOCAL_PORT=3001
+SUBDOMAIN_PATH="/apps/homequest"
+LOCAL_PORT=3002
 
-echo "=== Florida Beach House Finder — Cloudflare Tunnel Setup ==="
+echo "=== HomeQuest — Cloudflare Tunnel Setup ==="
 echo ""
 
 # Step 1: Authenticate with Cloudflare (opens browser)
@@ -51,9 +52,8 @@ tunnel: $TUNNEL_ID
 credentials-file: $CONFIG_DIR/$TUNNEL_ID.json
 
 ingress:
-  # Route /apps/beach/* to the local Next.js app
   - hostname: $HOSTNAME
-    path: /apps/beach
+    path: /apps/homequest
     service: http://localhost:$LOCAL_PORT
   - service: http_status:404
 EOF
@@ -68,10 +68,19 @@ echo "DNS route created."
 echo ""
 echo "=== Setup complete! ==="
 echo ""
+echo "Required env vars (add to .env.local):"
+echo "  DATABASE_URL=file:./prisma/dev.db"
+echo "  RAPIDAPI_KEY=<your RapidAPI key for Zillow/Realtor>"
+echo "  ANTHROPIC_API_KEY=<your Anthropic key>"
+echo "  WALKSCORE_API_KEY=<walkscore.com/professional/api.php>"
+echo "  GREATSCHOOLS_API_KEY=<greatschools.org/gk/about/api>"
+echo "  GOOGLE_MAPS_API_KEY=<Distance Matrix API (optional)>"
+echo "  CRON_SECRET=<random secret for POST /api/cron>"
+echo "  NEXT_PUBLIC_BASE_PATH=/apps/homequest"
+echo ""
 echo "Next steps:"
-echo "  1. Start the Next.js app:  npm run start -- -p $LOCAL_PORT"
-echo "     (or install the launchd service: scripts/install-launchd.sh)"
-echo "  2. Start the tunnel:       cloudflared tunnel --config $CONFIG_FILE run $TUNNEL_NAME"
-echo "     (or install the launchd service: scripts/install-launchd.sh)"
+echo "  1. npm run build"
+echo "  2. npm run start -- -p $LOCAL_PORT"
+echo "  3. cloudflared tunnel --config $CONFIG_FILE run $TUNNEL_NAME"
 echo ""
 echo "The app will be live at: https://$HOSTNAME$SUBDOMAIN_PATH"

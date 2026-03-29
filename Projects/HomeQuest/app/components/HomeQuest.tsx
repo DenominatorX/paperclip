@@ -12,6 +12,7 @@ import SortDropdown from './SortDropdown';
 import SearchBar from './SearchBar';
 import CompareModal from './CompareModal';
 import AiSearchBar from './AiSearchBar';
+import SavedSearches from './SavedSearches';
 import dynamic from 'next/dynamic';
 
 const MapView = dynamic(() => import('./MapView'), { ssr: false, loading: () => (
@@ -295,6 +296,58 @@ export default function HomeQuest() {
     setSelectedListing(null);
   }
 
+  /* ── Saved search: load ── */
+  function handleLoadSavedSearch(savedFilters: Partial<Filters>, location: string | null) {
+    setFilters(prev => ({ ...prev, ...savedFilters }));
+    if (location) setSearchLabel(location);
+    setSelectedListing(null);
+    setAiInterpretation(null);
+  }
+
+  /* ── Print / PDF shortlist ── */
+  function printShortlist() {
+    const top = listings.slice(0, 20);
+    if (top.length === 0) return;
+    const rows = top.map((l, i) => `
+      <tr style="page-break-inside: avoid;">
+        <td>${i + 1}</td>
+        <td><strong>${l.address}</strong><br>${l.city}, ${l.state} ${l.zip}</td>
+        <td>$${l.price.toLocaleString()}</td>
+        <td>${l.beds}bd / ${l.baths}ba${l.sqft ? ` / ${l.sqft.toLocaleString()} sqft` : ''}</td>
+        <td>${l.beachDistanceMiles < 99 ? `${l.beachDistanceMiles} mi` : '—'}</td>
+        <td>${l.hoaMonthlyFee != null ? `$${l.hoaMonthlyFee}/mo` : '—'}</td>
+        <td>${l.femaFloodZone ?? '—'}</td>
+        <td>${l.walkScore ?? '—'}</td>
+        <td><a href="${l.sourceUrl}" target="_blank">${l.source}</a></td>
+      </tr>`).join('');
+
+    const html = `<!DOCTYPE html><html><head><title>HomeQuest Shortlist</title>
+      <style>
+        body { font-family: Georgia, serif; padding: 24px; color: #1a1410; }
+        h1 { font-size: 22px; margin-bottom: 4px; }
+        p { color: #666; font-size: 12px; margin-bottom: 16px; }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        th { background: #f5f3ef; padding: 6px 8px; text-align: left; border-bottom: 2px solid #e8e0d0; }
+        td { padding: 6px 8px; border-bottom: 1px solid #e8e0d0; vertical-align: top; }
+        a { color: #b8860b; }
+        @media print { @page { margin: 16mm; } }
+      </style></head><body>
+      <h1>HomeQuest Shortlist</h1>
+      <p>Generated ${new Date().toLocaleDateString()} · ${top.length} properties${searchLabel ? ` · ${searchLabel}` : ''}</p>
+      <table><thead><tr>
+        <th>#</th><th>Address</th><th>Price</th><th>Details</th>
+        <th>Beach</th><th>HOA</th><th>Flood</th><th>Walk</th><th>Source</th>
+      </tr></thead><tbody>${rows}</tbody></table>
+      </body></html>`;
+
+    const w = window.open('', '_blank');
+    if (!w) return;
+    w.document.write(html);
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 400);
+  }
+
   /* ── CSV export ── */
   function exportCsv() {
     if (listings.length === 0) return;
@@ -484,26 +537,54 @@ export default function HomeQuest() {
                   </button>
                 ))}
               </div>
+              <SavedSearches
+                currentFilters={filters}
+                currentLocation={searchLabel}
+                onLoad={handleLoadSavedSearch}
+              />
               {listings.length > 0 && (
-                <button
-                  onClick={exportCsv}
-                  title="Export to CSV"
-                  style={{
-                    padding: '4px 10px',
-                    background: 'var(--bg-elevated)',
-                    border: '1px solid var(--border)',
-                    borderRadius: 6,
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
-                    color: 'var(--text-secondary)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 4,
-                  }}
-                >
-                  ↓ CSV
-                </button>
+                <>
+                  <button
+                    onClick={exportCsv}
+                    title="Export to CSV"
+                    style={{
+                      padding: '4px 10px',
+                      background: 'var(--bg-elevated)',
+                      border: '1px solid var(--border)',
+                      borderRadius: 6,
+                      fontSize: '0.7rem',
+                      fontWeight: 600,
+                      color: 'var(--text-secondary)',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      minHeight: 28,
+                    }}
+                  >
+                    ↓ CSV
+                  </button>
+                  <button
+                    onClick={printShortlist}
+                    title="Print / Save as PDF"
+                    style={{
+                      padding: '4px 10px',
+                      background: 'var(--bg-elevated)',
+                      border: '1px solid var(--border)',
+                      borderRadius: 6,
+                      fontSize: '0.7rem',
+                      fontWeight: 600,
+                      color: 'var(--text-secondary)',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      minHeight: 28,
+                    }}
+                  >
+                    🖨 PDF
+                  </button>
+                </>
               )}
               <SortDropdown
                 value={filters.sortBy}
