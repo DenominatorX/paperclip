@@ -1,301 +1,268 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useJobStore } from '../store/jobStore'
 import JobCard from '../components/JobCard'
 import type { SortOption } from '../types'
 
-const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: 'relevance', label: 'Relevance' },
-  { value: 'fitScore',  label: 'Fit Score' },
-  { value: 'recency',   label: 'Most Recent' },
+const SORT_OPTIONS: { value: SortOption; label: string; icon: string }[] = [
+  { value: 'relevance', label: 'Relevance', icon: '✦' },
+  { value: 'fitScore',  label: 'Fit Score',  icon: '◐' },
+  { value: 'recency',   label: 'Recent',     icon: '⏱' },
 ]
+
+const WORK_TYPE = [
+  { label: 'All',     value: null,  icon: '⊞' },
+  { label: 'Remote',  value: true,  icon: '🌐' },
+  { label: 'On-site', value: false, icon: '🏢' },
+]
+
+const SALARY_PRESETS = [
+  { label: 'Any',    value: 0 },
+  { label: '$80k+',  value: 80000 },
+  { label: '$120k+', value: 120000 },
+  { label: '$150k+', value: 150000 },
+  { label: '$200k+', value: 200000 },
+]
+
+const LOAD_MORE_STEP = 6
 
 export default function JobsPage() {
   const { filters, setFilters, isLoading, search, filteredJobs } = useJobStore()
   const [searchInput, setSearchInput] = useState(filters.query)
-  const [page, setPage] = useState(1)
-  const PER_PAGE = 4
+  const [displayCount, setDisplayCount] = useState(LOAD_MORE_STEP)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
 
   const allJobs = filteredJobs()
-  const totalPages = Math.ceil(allJobs.length / PER_PAGE)
-  const pagedJobs = allJobs.slice((page - 1) * PER_PAGE, page * PER_PAGE)
+  const visibleJobs = allJobs.slice(0, displayCount)
+  const hasMore = displayCount < allJobs.length
 
-  useEffect(() => { setPage(1) }, [filters])
+  // Reset display count when filters change
+  useEffect(() => {
+    setDisplayCount(LOAD_MORE_STEP)
+  }, [filters])
 
-  const handleSearch = () => {
+  // Cmd+K focus search
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault()
+        searchRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [])
+
+  const handleSearch = useCallback(() => {
     search(searchInput)
+  }, [search, searchInput])
+
+  const handleLoadMore = () => {
+    setIsLoadingMore(true)
+    setTimeout(() => {
+      setDisplayCount((c) => c + LOAD_MORE_STEP)
+      setIsLoadingMore(false)
+    }, 400)
   }
 
   return (
     <div
+      className="min-h-screen"
       style={{
-        minHeight: 'calc(100vh - 60px)',
-        background: 'radial-gradient(ellipse at 50% 0%, rgba(34,197,94,0.04) 0%, transparent 50%), #0F172A',
+        background: 'radial-gradient(ellipse 80% 40% at 50% -5%, rgba(34,197,94,0.04) 0%, transparent 60%), #0A1628',
       }}
     >
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 24px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: 28, alignItems: 'start' }}>
+      <div className="max-w-screen-xl mx-auto px-6 py-10">
 
-          {/* Sidebar — Filters */}
-          <aside
+        {/* Page header */}
+        <motion.div
+          className="mb-8"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+        >
+          <h1
+            className="text-slate-100 font-black mb-1"
+            style={{ fontSize: 'clamp(22px, 4vw, 32px)', letterSpacing: '-0.03em' }}
+          >
+            Job Command Center
+          </h1>
+          <p className="text-slate-500 text-sm">
+            {allJobs.length.toLocaleString()} jobs matched · Sorted by {SORT_OPTIONS.find(s => s.value === filters.sort)?.label}
+          </p>
+        </motion.div>
+
+        {/* AI Search bar — full width */}
+        <motion.div
+          className="mb-6"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+        >
+          <div
+            className="flex gap-3 rounded-2xl p-2"
             style={{
               background: 'rgba(30,41,59,0.5)',
               border: '1px solid rgba(148,163,184,0.1)',
-              borderRadius: 14,
-              padding: 20,
-              position: 'sticky',
-              top: 80,
+              boxShadow: '0 4px 24px rgba(0,0,0,0.2)',
             }}
           >
-            <h2 style={{ margin: '0 0 20px', fontSize: 15, fontWeight: 700, color: '#F1F5F9' }}>
-              Filters
-            </h2>
-
-            {/* Remote toggle */}
-            <div style={filterGroupStyle}>
-              <label style={filterLabelStyle}>Work Type</label>
-              <div style={{ display: 'flex', gap: 6 }}>
-                {[
-                  { label: 'All',    value: null },
-                  { label: 'Remote', value: true },
-                  { label: 'On-site', value: false },
-                ].map(({ label, value }) => (
-                  <button
-                    key={label}
-                    onClick={() => setFilters({ remote: value })}
-                    style={{
-                      flex: 1,
-                      padding: '7px 0',
-                      borderRadius: 7,
-                      border: '1px solid',
-                      borderColor: filters.remote === value ? 'rgba(34,197,94,0.4)' : 'rgba(148,163,184,0.12)',
-                      background: filters.remote === value ? 'rgba(34,197,94,0.1)' : 'transparent',
-                      color: filters.remote === value ? '#22C55E' : '#64748B',
-                      fontSize: 12,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      transition: 'all 0.15s',
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Salary range */}
-            <div style={filterGroupStyle}>
-              <label style={filterLabelStyle}>
-                Min Salary: {formatSalary(filters.salaryMin)}
-              </label>
+            <div className="relative flex-1">
+              <span
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+                style={{ fontSize: 15 }}
+              >
+                ⌕
+              </span>
               <input
-                type="range"
-                min={0}
-                max={300000}
-                step={10000}
-                value={filters.salaryMin}
-                onChange={(e) => setFilters({ salaryMin: Number(e.target.value) })}
-                style={{ width: '100%', accentColor: '#22C55E' }}
+                ref={searchRef}
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                placeholder='Find remote React roles over $150k… (⌘K)'
+                className="w-full py-3 pl-10 pr-4 bg-transparent text-slate-100 text-sm outline-none"
+                style={{ fontFamily: 'var(--font-sans)' }}
               />
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#475569' }}>
-                <span>$0</span><span>$300k</span>
-              </div>
+            </div>
+            <button
+              onClick={handleSearch}
+              className="btn-primary py-3 px-6 rounded-xl text-sm font-bold shrink-0"
+            >
+              Search
+            </button>
+          </div>
+        </motion.div>
+
+        {/* Filter chips row */}
+        <motion.div
+          className="mb-8"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.15 }}
+        >
+          <div
+            className="flex gap-2 overflow-x-auto pb-2"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            {/* Work type chips */}
+            <div className="flex gap-2 shrink-0">
+              {WORK_TYPE.map(({ label, value, icon }) => (
+                <button
+                  key={label}
+                  onClick={() => setFilters({ remote: value })}
+                  className={`chip shrink-0 ${filters.remote === value ? 'active' : ''}`}
+                >
+                  <span>{icon}</span> {label}
+                </button>
+              ))}
             </div>
 
-            {/* Sort */}
-            <div style={filterGroupStyle}>
-              <label style={filterLabelStyle}>Sort By</label>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                {SORT_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    onClick={() => setFilters({ sort: opt.value })}
-                    style={{
-                      padding: '8px 12px',
-                      borderRadius: 7,
-                      border: '1px solid',
-                      borderColor: filters.sort === opt.value ? 'rgba(34,197,94,0.3)' : 'rgba(148,163,184,0.1)',
-                      background: filters.sort === opt.value ? 'rgba(34,197,94,0.08)' : 'transparent',
-                      color: filters.sort === opt.value ? '#22C55E' : '#64748B',
-                      fontSize: 13,
-                      fontWeight: 500,
-                      cursor: 'pointer',
-                      textAlign: 'left',
-                      transition: 'all 0.15s',
-                    }}
-                  >
-                    {filters.sort === opt.value && '✓ '}{opt.label}
-                  </button>
-                ))}
-              </div>
+            {/* Divider */}
+            <div className="shrink-0 w-px mx-1" style={{ background: 'rgba(148,163,184,0.1)', alignSelf: 'stretch' }} />
+
+            {/* Salary chips */}
+            <div className="flex gap-2 shrink-0">
+              {SALARY_PRESETS.map(({ label, value }) => (
+                <button
+                  key={label}
+                  onClick={() => setFilters({ salaryMin: value })}
+                  className={`chip shrink-0 ${filters.salaryMin === value ? 'active' : ''}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/* Divider */}
+            <div className="shrink-0 w-px mx-1" style={{ background: 'rgba(148,163,184,0.1)', alignSelf: 'stretch' }} />
+
+            {/* Sort chips */}
+            <div className="flex gap-2 shrink-0">
+              {SORT_OPTIONS.map(({ value, label, icon }) => (
+                <button
+                  key={value}
+                  onClick={() => setFilters({ sort: value })}
+                  className={`chip shrink-0 ${filters.sort === value ? 'active' : ''}`}
+                >
+                  <span style={{ fontSize: 10 }}>{icon}</span> {label}
+                </button>
+              ))}
             </div>
 
             {/* Reset */}
-            <button
-              onClick={() => { setFilters({ remote: null, salaryMin: 0, sort: 'relevance' }); setSearchInput('') }}
-              style={{
-                width: '100%',
-                padding: '8px',
-                borderRadius: 7,
-                border: '1px solid rgba(148,163,184,0.1)',
-                background: 'transparent',
-                color: '#475569',
-                fontSize: 12,
-                cursor: 'pointer',
-                marginTop: 4,
-              }}
-            >
-              Reset filters
-            </button>
-          </aside>
-
-          {/* Main content */}
-          <main>
-            {/* Search bar */}
-            <div style={{ display: 'flex', gap: 10, marginBottom: 24 }}>
-              <div style={{ flex: 1, position: 'relative' }}>
-                <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', fontSize: 16, color: '#475569' }}>
-                  🔍
-                </span>
-                <input
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                  placeholder="Search roles, companies, locations..."
-                  style={{
-                    width: '100%',
-                    padding: '13px 16px 13px 44px',
-                    background: 'rgba(30,41,59,0.6)',
-                    border: '1px solid rgba(148,163,184,0.12)',
-                    borderRadius: 11,
-                    color: '#F1F5F9',
-                    fontSize: 15,
-                    outline: 'none',
-                    transition: 'border-color 0.2s',
-                  }}
-                  onFocus={(e) => { e.currentTarget.style.borderColor = 'rgba(34,197,94,0.4)' }}
-                  onBlur={(e) => { e.currentTarget.style.borderColor = 'rgba(148,163,184,0.12)' }}
-                />
-              </div>
+            {(filters.remote !== null || filters.salaryMin > 0 || filters.sort !== 'relevance') && (
               <button
-                onClick={handleSearch}
-                style={{
-                  padding: '13px 22px',
-                  borderRadius: 11,
-                  border: 'none',
-                  background: 'linear-gradient(135deg, #22C55E, #16A34A)',
-                  color: '#fff',
-                  fontSize: 14,
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
+                onClick={() => { setFilters({ remote: null, salaryMin: 0, sort: 'relevance' }); setSearchInput('') }}
+                className="chip shrink-0"
+                style={{ color: '#EF4444', borderColor: 'rgba(239,68,68,0.2)' }}
               >
-                Search
+                ✕ Clear
               </button>
-            </div>
-
-            {/* Results header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <span style={{ fontSize: 14, color: '#64748B' }}>
-                {isLoading ? 'Searching...' : `${allJobs.length} jobs found`}
-              </span>
-              <span style={{ fontSize: 13, color: '#475569' }}>
-                Page {page} of {totalPages || 1}
-              </span>
-            </div>
-
-            {/* Job list */}
-            {isLoading ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {[...Array(3)].map((_, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      height: 140,
-                      background: 'rgba(30,41,59,0.4)',
-                      borderRadius: 14,
-                      animation: 'pulse 1.5s ease-in-out infinite',
-                    }}
-                  />
-                ))}
-              </div>
-            ) : pagedJobs.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '60px 32px', color: '#475569' }}>
-                <div style={{ fontSize: 40, marginBottom: 16 }}>🔍</div>
-                <p style={{ fontSize: 16, fontWeight: 600, color: '#64748B' }}>No jobs match your filters</p>
-                <p style={{ fontSize: 13, marginTop: 4 }}>Try adjusting your search or filters</p>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {pagedJobs.map((job, i) => (
-                  <JobCard key={job.id} job={job} index={i} />
-                ))}
-              </div>
             )}
+          </div>
+        </motion.div>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 28 }}>
-                <button
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  style={paginationButtonStyle(page === 1)}
-                >
-                  ← Prev
-                </button>
-                {[...Array(totalPages)].map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setPage(i + 1)}
-                    style={{
-                      ...paginationButtonStyle(false),
-                      background: page === i + 1 ? 'rgba(34,197,94,0.15)' : 'transparent',
-                      borderColor: page === i + 1 ? 'rgba(34,197,94,0.4)' : 'rgba(148,163,184,0.1)',
-                      color: page === i + 1 ? '#22C55E' : '#64748B',
-                    }}
+        {/* Jobs grid */}
+        {isLoading ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="skeleton rounded-2xl" style={{ height: 200 }} />
+            ))}
+          </div>
+        ) : visibleJobs.length === 0 ? (
+          <motion.div
+            className="text-center py-24"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            <div className="text-5xl mb-5">🔍</div>
+            <p className="text-slate-400 font-semibold text-lg mb-2">No jobs match your filters</p>
+            <p className="text-slate-600 text-sm">Try adjusting your search or clearing filters</p>
+          </motion.div>
+        ) : (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <AnimatePresence mode="popLayout">
+                {visibleJobs.map((job, i) => (
+                  <motion.div
+                    key={job.id}
+                    layout
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.3, delay: i < LOAD_MORE_STEP ? i * 0.05 : 0 }}
                   >
-                    {i + 1}
-                  </button>
+                    <JobCard job={job} />
+                  </motion.div>
                 ))}
+              </AnimatePresence>
+            </div>
+
+            {/* Load more */}
+            {hasMore && (
+              <div className="flex flex-col items-center mt-10 gap-3">
+                <p className="text-slate-600 text-sm">
+                  Showing {visibleJobs.length} of {allJobs.length} jobs
+                </p>
                 <button
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={page === totalPages}
-                  style={paginationButtonStyle(page === totalPages)}
+                  onClick={handleLoadMore}
+                  disabled={isLoadingMore}
+                  className="btn-ghost px-8 py-3 rounded-2xl text-sm font-semibold"
+                  style={{ minWidth: 180 }}
                 >
-                  Next →
+                  {isLoadingMore ? (
+                    <span className="flex items-center gap-2">
+                      <span className="inline-block rounded-full border-2 border-slate-600 border-t-slate-400 animate-spin" style={{ width: 14, height: 14 }} />
+                      Loading…
+                    </span>
+                  ) : `Load More (${Math.min(LOAD_MORE_STEP, allJobs.length - displayCount)} more)`}
                 </button>
               </div>
             )}
-          </main>
-        </div>
+          </>
+        )}
       </div>
     </div>
   )
 }
-
-function formatSalary(n: number): string {
-  return n >= 1000 ? `$${Math.round(n / 1000)}k` : `$${n}`
-}
-
-const filterGroupStyle: React.CSSProperties = {
-  marginBottom: 20,
-}
-const filterLabelStyle: React.CSSProperties = {
-  display: 'block',
-  fontSize: 11,
-  fontWeight: 700,
-  color: '#475569',
-  textTransform: 'uppercase',
-  letterSpacing: '0.8px',
-  marginBottom: 8,
-}
-const paginationButtonStyle = (disabled: boolean): React.CSSProperties => ({
-  padding: '7px 14px',
-  borderRadius: 8,
-  border: '1px solid rgba(148,163,184,0.12)',
-  background: 'transparent',
-  color: disabled ? '#334155' : '#64748B',
-  fontSize: 13,
-  cursor: disabled ? 'not-allowed' : 'pointer',
-  opacity: disabled ? 0.4 : 1,
-})

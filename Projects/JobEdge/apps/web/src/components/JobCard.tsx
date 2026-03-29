@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import type { Job } from '../types'
 
 const SOURCE_COLORS: Record<string, string> = {
@@ -7,19 +8,6 @@ const SOURCE_COLORS: Record<string, string> = {
   Monster:   '#6600CC',
   Glassdoor: '#0CAA41',
   Direct:    '#64748B',
-}
-
-const SOURCE_ICONS: Record<string, string> = {
-  LinkedIn: 'in',
-  Indeed: 'id',
-  Monster: 'mn',
-  Glassdoor: 'gd',
-  Direct: '→',
-}
-
-interface Props {
-  job: Job
-  index?: number
 }
 
 function formatSalary(n: number): string {
@@ -34,196 +22,171 @@ function timeAgo(date: string): string {
   return `${days}d ago`
 }
 
-export default function JobCard({ job, index = 0 }: Props) {
+function getScoreColor(score: number) {
+  if (score >= 85) return { text: '#22C55E', bg: 'rgba(34,197,94,0.1)',  border: 'rgba(34,197,94,0.25)',  label: 'Excellent' }
+  if (score >= 70) return { text: '#FBBF24', bg: 'rgba(251,191,36,0.1)', border: 'rgba(251,191,36,0.25)', label: 'Good' }
+  if (score >= 50) return { text: '#F97316', bg: 'rgba(249,115,22,0.1)', border: 'rgba(249,115,22,0.25)', label: 'Fair' }
+  return { text: '#EF4444', bg: 'rgba(239,68,68,0.1)', border: 'rgba(239,68,68,0.25)', label: 'Low' }
+}
+
+interface Props {
+  job: Job
+}
+
+export default function JobCard({ job }: Props) {
   const navigate = useNavigate()
-  const scoreColor =
-    (job.fitScore ?? 0) >= 85 ? '#22C55E' :
-    (job.fitScore ?? 0) >= 70 ? '#F59E0B' :
-    (job.fitScore ?? 0) >= 50 ? '#F97316' : '#64748B'
+  const scoreInfo = job.fitScore !== undefined ? getScoreColor(job.fitScore) : null
+  const sourceColor = SOURCE_COLORS[job.source] ?? '#64748B'
 
   return (
-    <div
-      className="animate-fade-in"
-      style={{
-        animationDelay: `${index * 60}ms`,
-        opacity: 0,
-        background: 'rgba(30,41,59,0.5)',
-        border: '1px solid rgba(148,163,184,0.1)',
-        borderRadius: 14,
-        padding: '20px 22px',
-        cursor: 'pointer',
-        transition: 'all 0.18s',
-        backdropFilter: 'blur(8px)',
+    <motion.div
+      className="glass rounded-2xl p-5 cursor-pointer flex flex-col h-full"
+      style={{ transition: 'border-color 0.18s, box-shadow 0.18s' }}
+      whileHover={{
+        y: -3,
+        boxShadow: scoreInfo
+          ? `0 8px 32px ${scoreInfo.text}20`
+          : '0 8px 32px rgba(0,0,0,0.3)',
+        borderColor: scoreInfo ? scoreInfo.border : 'rgba(148,163,184,0.2)',
       }}
-      onMouseEnter={(e) => {
-        const el = e.currentTarget
-        el.style.borderColor = 'rgba(34,197,94,0.25)'
-        el.style.background = 'rgba(30,41,59,0.8)'
-        el.style.transform = 'translateY(-1px)'
-      }}
-      onMouseLeave={(e) => {
-        const el = e.currentTarget
-        el.style.borderColor = 'rgba(148,163,184,0.1)'
-        el.style.background = 'rgba(30,41,59,0.5)'
-        el.style.transform = 'translateY(0)'
-      }}
+      whileTap={{ scale: 0.99 }}
+      onClick={() => navigate(`/jobs/${job.id}/score`)}
     >
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          {/* Company logo placeholder */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-            <div
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 9,
-                background: `linear-gradient(135deg, ${scoreColor}22, ${scoreColor}44)`,
-                border: `1px solid ${scoreColor}33`,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 14,
-                fontWeight: 700,
-                color: scoreColor,
-                flexShrink: 0,
-              }}
-            >
-              {job.company.charAt(0)}
-            </div>
-            <div>
-              <div style={{ fontSize: 13, color: '#94A3B8', fontWeight: 500 }}>{job.company}</div>
-              <div style={{ fontSize: 11, color: '#475569' }}>{timeAgo(job.postedAt)}</div>
-            </div>
+      {/* Top row: company + fit score ring */}
+      <div className="flex items-start justify-between gap-3 mb-4">
+        {/* Company identity */}
+        <div className="flex items-center gap-3 min-w-0">
+          {/* Logo placeholder — letter avatar */}
+          <div
+            className="shrink-0 rounded-xl flex items-center justify-center font-black text-base"
+            style={{
+              width: 42,
+              height: 42,
+              background: `linear-gradient(135deg, ${sourceColor}22, ${sourceColor}44)`,
+              border: `1px solid ${sourceColor}33`,
+              color: sourceColor,
+              boxShadow: `0 2px 8px ${sourceColor}20`,
+            }}
+          >
+            {job.company.charAt(0)}
           </div>
-
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#F1F5F9', lineHeight: 1.3 }}>
-            {job.title}
-          </h3>
-
-          {/* Meta row */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-            <Chip icon="📍">{job.location}</Chip>
-            {job.remote && <Chip icon="🌐" accent>Remote</Chip>}
-            <Chip icon="💰">{formatSalary(job.salaryMin)}–{formatSalary(job.salaryMax)}</Chip>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                padding: '3px 9px',
-                borderRadius: 5,
-                background: SOURCE_COLORS[job.source] + '22',
-                border: `1px solid ${SOURCE_COLORS[job.source]}44`,
-                fontSize: 11,
-                fontWeight: 700,
-                color: SOURCE_COLORS[job.source],
-                textTransform: 'uppercase' as const,
-                letterSpacing: '0.5px',
-              }}
-            >
-              {SOURCE_ICONS[job.source]} {job.source}
-            </div>
+          <div className="min-w-0">
+            <div className="text-slate-200 font-semibold text-sm truncate">{job.company}</div>
+            <div className="text-slate-600 text-xs">{timeAgo(job.postedAt)}</div>
           </div>
         </div>
 
-        {/* Fit Score badge */}
-        {job.fitScore !== undefined && (
+        {/* Fit score ring */}
+        {scoreInfo && job.fitScore !== undefined && (
           <div
+            className="shrink-0 flex flex-col items-center justify-center rounded-xl px-3 py-2"
             style={{
-              flexShrink: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 3,
-              padding: '8px 12px',
-              borderRadius: 10,
-              background: `${scoreColor}15`,
-              border: `1px solid ${scoreColor}30`,
+              background: scoreInfo.bg,
+              border: `1px solid ${scoreInfo.border}`,
+              minWidth: 52,
             }}
           >
-            <span style={{ fontSize: 22, fontWeight: 800, color: scoreColor, lineHeight: 1 }}>
+            <span
+              className="font-black leading-none"
+              style={{ fontSize: 22, color: scoreInfo.text }}
+            >
               {job.fitScore}
             </span>
-            <span style={{ fontSize: 10, color: '#64748B', fontWeight: 600, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+            <span
+              className="font-semibold uppercase"
+              style={{ fontSize: 9, color: scoreInfo.text, letterSpacing: '0.06em', marginTop: 2 }}
+            >
               Fit
             </span>
           </div>
         )}
       </div>
 
+      {/* Job title */}
+      <h3
+        className="text-slate-100 font-bold mb-3 leading-snug flex-1"
+        style={{ fontSize: 15, letterSpacing: '-0.02em' }}
+      >
+        {job.title}
+      </h3>
+
+      {/* Meta chips */}
+      <div className="flex flex-wrap gap-1.5 mb-4">
+        <MetaChip>📍 {job.location}</MetaChip>
+        {job.remote && <MetaChip accent>🌐 Remote</MetaChip>}
+        <MetaChip>
+          💰 {formatSalary(job.salaryMin)}–{formatSalary(job.salaryMax)}
+        </MetaChip>
+        {/* Source badge */}
+        <span
+          className="inline-flex items-center px-2 py-0.5 rounded-md font-bold uppercase"
+          style={{
+            fontSize: 9,
+            color: sourceColor,
+            background: `${sourceColor}18`,
+            border: `1px solid ${sourceColor}30`,
+            letterSpacing: '0.06em',
+          }}
+        >
+          {job.source}
+        </span>
+      </div>
+
+      {/* AI match reason (mock) */}
+      {scoreInfo && job.fitScore !== undefined && job.fitScore >= 70 && (
+        <div
+          className="rounded-xl px-3 py-2 mb-4 text-xs text-slate-400 leading-relaxed"
+          style={{
+            background: 'rgba(34,197,94,0.04)',
+            border: '1px solid rgba(34,197,94,0.1)',
+          }}
+        >
+          <span className="text-accent-500 font-semibold">AI: </span>
+          Strong skills match · {job.remote ? 'Remote-friendly ' : ''}role aligns with your experience level
+        </div>
+      )}
+
       {/* Actions */}
-      <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+      <div className="flex gap-2 mt-auto" onClick={(e) => e.stopPropagation()}>
         <button
           onClick={() => navigate(`/jobs/${job.id}/score`)}
+          className="flex-1 py-2 rounded-xl text-xs font-semibold transition-all"
           style={{
-            flex: 1,
-            padding: '8px 16px',
-            borderRadius: 8,
-            border: '1px solid rgba(34,197,94,0.3)',
             background: 'rgba(34,197,94,0.08)',
+            border: '1px solid rgba(34,197,94,0.2)',
             color: '#22C55E',
-            fontSize: 13,
-            fontWeight: 600,
-            cursor: 'pointer',
-            transition: 'all 0.15s',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'rgba(34,197,94,0.18)'
+            e.currentTarget.style.background = 'rgba(34,197,94,0.16)'
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.background = 'rgba(34,197,94,0.08)'
           }}
         >
-          Score This →
+          Score →
         </button>
         <button
           onClick={() => navigate(`/jobs/${job.id}/tailor`)}
-          style={{
-            padding: '8px 14px',
-            borderRadius: 8,
-            border: '1px solid rgba(148,163,184,0.15)',
-            background: 'transparent',
-            color: '#94A3B8',
-            fontSize: 13,
-            fontWeight: 500,
-            cursor: 'pointer',
-            transition: 'all 0.15s',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(148,163,184,0.3)'
-            e.currentTarget.style.color = '#F1F5F9'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(148,163,184,0.15)'
-            e.currentTarget.style.color = '#94A3B8'
-          }}
+          className="py-2 px-3 rounded-xl text-xs font-medium transition-all btn-ghost"
         >
           Tailor
         </button>
       </div>
-    </div>
+    </motion.div>
   )
 }
 
-function Chip({ icon, children, accent }: { icon?: string; children: React.ReactNode; accent?: boolean }) {
+function MetaChip({ children, accent }: { children: React.ReactNode; accent?: boolean }) {
   return (
     <span
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-medium"
       style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 4,
-        padding: '3px 8px',
-        borderRadius: 5,
-        background: accent ? 'rgba(34,197,94,0.08)' : 'rgba(148,163,184,0.08)',
-        border: `1px solid ${accent ? 'rgba(34,197,94,0.2)' : 'rgba(148,163,184,0.12)'}`,
-        fontSize: 12,
-        color: accent ? '#22C55E' : '#94A3B8',
-        fontWeight: 500,
-        whiteSpace: 'nowrap' as const,
+        background: accent ? 'rgba(34,197,94,0.08)' : 'rgba(148,163,184,0.06)',
+        border: `1px solid ${accent ? 'rgba(34,197,94,0.18)' : 'rgba(148,163,184,0.1)'}`,
+        color: accent ? '#22C55E' : '#64748B',
+        whiteSpace: 'nowrap',
       }}
     >
-      {icon && <span>{icon}</span>}
       {children}
     </span>
   )
