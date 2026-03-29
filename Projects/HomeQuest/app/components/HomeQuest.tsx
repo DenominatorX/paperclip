@@ -12,6 +12,13 @@ import SortDropdown from './SortDropdown';
 import SearchBar from './SearchBar';
 import CompareModal from './CompareModal';
 import AiSearchBar from './AiSearchBar';
+import dynamic from 'next/dynamic';
+
+const MapView = dynamic(() => import('./MapView'), { ssr: false, loading: () => (
+  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', minHeight: 400, background: 'var(--bg-elevated)', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+    Loading map…
+  </div>
+) });
 
 interface ApiResponse {
   listings: Listing[];
@@ -189,6 +196,9 @@ export default function HomeQuest() {
   // AI search state
   const [aiInterpretation, setAiInterpretation] = useState<string | null>(null);
 
+  // Map view state
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+
   // Compare mode state
   const [compareIds, setCompareIds] = useState<Set<string>>(new Set());
   const [showCompare, setShowCompare] = useState(false);
@@ -228,6 +238,9 @@ export default function HomeQuest() {
       if (f.minSqft > 0)            params.set('minSqft',           String(f.minSqft));
       if (f.minBeds > 1)            params.set('minBeds',           String(f.minBeds));
       if (f.maxYearBuilt > 0)       params.set('maxYearBuilt',      String(f.maxYearBuilt));
+      if (f.internetTier)           params.set('internetTier',      f.internetTier);
+      if (f.waterSource)            params.set('waterSource',       f.waterSource);
+      if (f.sewerOrSeptic)          params.set('sewerOrSeptic',     f.sewerOrSeptic);
 
       const res = await fetch(`/api/listings?${params}`, { signal });
       if (!res.ok) throw new Error(`API error ${res.status}`);
@@ -450,6 +463,27 @@ export default function HomeQuest() {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              {/* Grid / Map toggle */}
+              <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+                {(['grid', 'map'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    onClick={() => setViewMode(mode)}
+                    style={{
+                      padding: '4px 10px',
+                      background: viewMode === mode ? 'var(--accent)' : 'var(--bg-elevated)',
+                      color: viewMode === mode ? 'var(--accent-text)' : 'var(--text-muted)',
+                      border: 'none',
+                      fontSize: '0.7rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      minHeight: 28,
+                    }}
+                  >
+                    {mode === 'grid' ? '⊞ Grid' : '🗺 Map'}
+                  </button>
+                ))}
+              </div>
               {listings.length > 0 && (
                 <button
                   onClick={exportCsv}
@@ -480,12 +514,26 @@ export default function HomeQuest() {
 
           {/* Grid + detail panel side by side */}
           <div className="flex" style={{ alignItems: 'flex-start' }}>
-            {/* Listings grid */}
+            {/* Listings grid OR Map view */}
             <div
-              className="flex-1 min-w-0 p-4 fade-in"
-              style={{ transition: 'max-width 0.25s ease' }}
+              className="flex-1 min-w-0 fade-in"
+              style={{ transition: 'max-width 0.25s ease', padding: viewMode === 'map' ? 0 : 16 }}
             >
-              {error ? (
+              {viewMode === 'map' ? (
+                <div style={{ height: 'calc(100vh - 200px)', minHeight: 400 }}>
+                  {listings.length > 0 ? (
+                    <MapView
+                      listings={listings}
+                      onSelect={setSelectedListing}
+                      selectedId={selectedListing?.id ?? null}
+                    />
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                      {loading ? 'Loading listings…' : 'No listings with GPS coordinates to map.'}
+                    </div>
+                  )}
+                </div>
+              ) : error ? (
                 <ErrorState message={error} onRetry={() => fetchListings(filters)} />
               ) : loading ? (
                 <SkeletonGrid />

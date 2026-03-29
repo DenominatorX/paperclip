@@ -142,6 +142,10 @@ export interface Filters {
   hasGarage: boolean;
   evCharger: boolean;
   solarPanels: boolean;
+  // Utilities
+  internetTier: string;  // '' | 'fiber' | 'cable' | 'dsl' | 'satellite'
+  waterSource: string;   // '' | 'municipal' | 'well'
+  sewerOrSeptic: string; // '' | 'sewer' | 'septic'
   // Sort & pagination
   sortBy: string;
 }
@@ -174,6 +178,9 @@ export const DEFAULT_FILTERS: Filters = {
   hasGarage: false,
   evCharger: false,
   solarPanels: false,
+  internetTier: '',
+  waterSource: '',
+  sewerOrSeptic: '',
   sortBy: 'newest',
 };
 

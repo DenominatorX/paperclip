@@ -506,14 +506,46 @@ export default function FilterPanel({ filters, onChange, onClose }: Props) {
         </div>
       </Section>
 
-      {/* 7. Utilities — default collapsed, placeholder */}
+      {/* 7. Utilities — default collapsed */}
       <Section title="Utilities" defaultOpen={false}>
-        <p
-          className="text-xs"
-          style={{ color: 'var(--text-muted)', lineHeight: 1.5 }}
-        >
-          Internet tier, water source, and sewer/septic filters coming soon.
-        </p>
+        <Label>Internet Tier</Label>
+        <ChipRow
+          options={[
+            { v: '',          l: 'Any' },
+            { v: 'fiber',     l: 'Fiber' },
+            { v: 'cable',     l: 'Cable' },
+            { v: 'dsl',       l: 'DSL' },
+            { v: 'satellite', l: 'Satellite' },
+          ]}
+          value={filters.internetTier}
+          onChange={(v) => onChange({ internetTier: v })}
+        />
+
+        <div className="mt-3">
+          <Label>Water Source</Label>
+          <ChipRow
+            options={[
+              { v: '',          l: 'Any' },
+              { v: 'municipal', l: 'Municipal' },
+              { v: 'well',      l: 'Well' },
+            ]}
+            value={filters.waterSource}
+            onChange={(v) => onChange({ waterSource: v })}
+          />
+        </div>
+
+        <div className="mt-3">
+          <Label>Sewer / Septic</Label>
+          <ChipRow
+            options={[
+              { v: '',       l: 'Any' },
+              { v: 'sewer',  l: 'Sewer' },
+              { v: 'septic', l: 'Septic' },
+            ]}
+            value={filters.sewerOrSeptic}
+            onChange={(v) => onChange({ sewerOrSeptic: v })}
+          />
+        </div>
       </Section>
 
       {/* 8. Property Features — default collapsed */}
