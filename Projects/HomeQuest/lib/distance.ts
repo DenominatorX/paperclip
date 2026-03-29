@@ -1,5 +1,4 @@
 // Haversine distance calculation and beach proximity classification
-// BRD Section 4.3 — Beach Proximity Tiers
 
 import { BEACHES, type Beach } from '@/data/beaches';
 
@@ -42,7 +41,7 @@ export interface NearestBeachResult {
   proximity: BeachProximity;
 }
 
-/** Find the closest sandy FL beach to a lat/lng point */
+/** Find the closest beach to a lat/lng point */
 export function findNearestBeach(
   lat: number,
   lng: number,

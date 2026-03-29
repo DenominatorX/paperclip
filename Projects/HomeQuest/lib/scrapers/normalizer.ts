@@ -6,7 +6,7 @@ import { haversineDistanceMiles, isPoolReady, detectPool, isExcluded } from '@/l
 import { BEACHES } from '@/data/beaches';
 import type { NormalizedListing } from './types';
 
-/** Find nearest beach and distance for any lat/lng — works globally (just returns big distances far from FL) */
+/** Find nearest beach and distance for any lat/lng */
 function computeBeachProximity(lat: number, lng: number): {
   nearestBeach: string;
   beachDistanceMiles: number;
