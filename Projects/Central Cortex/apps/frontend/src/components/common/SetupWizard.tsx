@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, type SetupStatus } from '../../api/client'
 
@@ -23,14 +23,14 @@ const STEPS = [
     subtitle: 'Optionally scaffold a project to get started.',
   },
   {
-    id: 'providers',
-    title: 'Connect a Provider',
-    subtitle: 'Add an API key to power your AI agents.',
-  },
-  {
     id: 'tour',
     title: 'Quick Orientation',
     subtitle: 'Key areas of the platform at a glance.',
+  },
+  {
+    id: 'providers',
+    title: 'Connect a Provider',
+    subtitle: 'Add an API key to power your AI agents.',
   },
 ]
 
@@ -98,7 +98,22 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
   const [timezone, setTimezone] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone)
   const [projectName, setProjectName] = useState('')
   const [skipping, setSkipping] = useState(false)
+  const [tzSearch, setTzSearch] = useState('')
+  const [tzOpen, setTzOpen] = useState(false)
+  const tzRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
+
+  // Close timezone dropdown on outside click
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (tzRef.current && !tzRef.current.contains(e.target as Node)) {
+        setTzOpen(false)
+        setTzSearch('')
+      }
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [])
 
   useEffect(() => {
     api.getSetupStatus().then(setSetupStatus)
@@ -111,7 +126,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
     if (current.id === 'profile' && displayName.trim()) {
       await api.completeSetupStep('profile_configured')
     }
-    if (current.id === 'tour') {
+    if (current.id === 'providers') {
       await api.skipSetup()
       onComplete()
       return
@@ -311,27 +326,105 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
                 >
                   Timezone
                 </label>
-                <select
-                  value={timezone}
-                  onChange={(e) => setTimezone(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '10px 14px',
-                    background: 'var(--bg-card)',
-                    border: '1px solid var(--border)',
-                    borderRadius: 'var(--radius-sm)',
-                    color: 'var(--text-primary)',
-                    fontFamily: 'var(--font-ui)',
-                    fontSize: '14px',
-                    outline: 'none',
-                    cursor: 'pointer',
-                  }}
-                  aria-label="Select timezone"
-                >
-                  {getTimezones().map((tz) => (
-                    <option key={tz} value={tz}>{tz}</option>
-                  ))}
-                </select>
+                <div ref={tzRef} style={{ position: 'relative' }}>
+                  {/* Trigger button showing selected value */}
+                  <button
+                    type="button"
+                    onClick={() => { setTzOpen((o) => !o); setTzSearch('') }}
+                    aria-haspopup="listbox"
+                    aria-expanded={tzOpen}
+                    aria-label="Select timezone"
+                    style={{
+                      width: '100%',
+                      padding: '10px 14px',
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border)',
+                      borderRadius: 'var(--radius-sm)',
+                      color: 'var(--text-primary)',
+                      fontFamily: 'var(--font-ui)',
+                      fontSize: '14px',
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <span>{timezone}</span>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '10px' }}>{tzOpen ? '▲' : '▼'}</span>
+                  </button>
+
+                  {tzOpen && (
+                    <div
+                      role="listbox"
+                      aria-label="Timezone options"
+                      style={{
+                        position: 'absolute',
+                        top: 'calc(100% + 4px)',
+                        left: 0,
+                        right: 0,
+                        zIndex: 100,
+                        background: 'var(--bg-card)',
+                        border: '1px solid var(--border)',
+                        borderRadius: 'var(--radius-sm)',
+                        boxShadow: 'var(--shadow-lg)',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {/* Search input */}
+                      <div style={{ padding: '8px', borderBottom: '1px solid var(--border-light)' }}>
+                        <input
+                          type="text"
+                          autoFocus
+                          value={tzSearch}
+                          onChange={(e) => setTzSearch(e.target.value)}
+                          placeholder="Search timezones…"
+                          style={{
+                            width: '100%',
+                            padding: '7px 10px',
+                            background: 'var(--bg-tertiary)',
+                            border: '1px solid var(--border)',
+                            borderRadius: 'var(--radius-sm)',
+                            color: 'var(--text-primary)',
+                            fontFamily: 'var(--font-ui)',
+                            fontSize: '13px',
+                            outline: 'none',
+                          }}
+                        />
+                      </div>
+                      {/* Option list */}
+                      <div style={{ maxHeight: '200px', overflowY: 'auto' }}>
+                        {getTimezones()
+                          .filter((tz) => tz.toLowerCase().includes(tzSearch.toLowerCase()))
+                          .map((tz) => (
+                            <div
+                              key={tz}
+                              role="option"
+                              aria-selected={tz === timezone}
+                              onClick={() => { setTimezone(tz); setTzOpen(false); setTzSearch('') }}
+                              style={{
+                                padding: '8px 14px',
+                                fontFamily: 'var(--font-ui)',
+                                fontSize: '13px',
+                                color: tz === timezone ? 'var(--accent)' : 'var(--text-primary)',
+                                background: tz === timezone ? 'var(--bg-tertiary)' : 'transparent',
+                                cursor: 'pointer',
+                              }}
+                              onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = 'var(--bg-tertiary)' }}
+                              onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = tz === timezone ? 'var(--bg-tertiary)' : 'transparent' }}
+                            >
+                              {tz}
+                            </div>
+                          ))}
+                        {getTimezones().filter((tz) => tz.toLowerCase().includes(tzSearch.toLowerCase())).length === 0 && (
+                          <div style={{ padding: '10px 14px', fontFamily: 'var(--font-ui)', fontSize: '13px', color: 'var(--text-muted)' }}>
+                            No results
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}
