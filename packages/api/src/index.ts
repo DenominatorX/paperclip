@@ -11,6 +11,8 @@ import dashboardRoutes from "./routes/dashboard.js";
 import webhookRoutes from "./routes/webhooks.js";
 import runRoutes from "./routes/runs.js";
 import { errorHandler } from "./lib/error-handler.js";
+import { startOrphanSweep } from "./lib/orphan-sweep.js";
+import { getDb } from "./db/client.js";
 
 export function createApp() {
   const app = express();
@@ -52,6 +54,8 @@ const app = createApp();
 
 app.listen(port, () => {
   console.log(`API server listening on port ${port}`);
+  // Start orphan-run sweep: resolves issues locked by dead/crashed runs
+  startOrphanSweep(getDb());
 });
 
 export default app;

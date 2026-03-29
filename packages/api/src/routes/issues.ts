@@ -245,6 +245,24 @@ router.post(
   },
 );
 
+// ─── Force-clear execution lock (admin) ───────────────────────────────────────
+
+router.delete(
+  "/issues/:issueId/execution-lock",
+  requireAuth,
+  runIdHeader,
+  async (req, res) => {
+    const svc = new IssueService(getDb());
+    const updated = await svc.forceReleaseExecutionLock(
+      String(req.params["issueId"]),
+      req.auth.agentId,
+      req.auth.userId,
+      req.auth.runId,
+    );
+    res.json(updated);
+  },
+);
+
 // ─── Comments ─────────────────────────────────────────────────────────────────
 
 router.get("/issues/:issueId/comments", requireAuth, async (req, res) => {

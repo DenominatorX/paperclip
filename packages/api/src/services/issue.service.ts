@@ -214,6 +214,7 @@ export class IssueService {
   /**
    * Atomic checkout using PostgreSQL advisory locks + status check.
    * Returns 409 if another agent holds the checkout.
+   * Self-heals when checkoutRunId points to a terminal run (failed/completed/cancelled).
    */
   async checkout(opts: CheckoutOptions) {
     const { issueId, agentId, runId, expectedStatuses } = opts;
@@ -236,15 +237,62 @@ export class IssueService {
         return issue;
       }
 
-      // Checked out by another run — conflict
+      // Checked out by another run — check if that run is terminal (dead-run fast-path)
       if (
         issue.checkoutRunId &&
         issue.checkoutRunId !== runId &&
         issue.status === "in_progress"
       ) {
-        throw new ConflictError(
-          `Issue ${issueId} is already checked out by run ${issue.checkoutRunId}`,
-        );
+        const terminalStatuses = ["failed", "completed", "cancelled"];
+        const lockedRun = await tx
+          .select({ status: agentRuns.status })
+          .from(agentRuns)
+          .where(eq(agentRuns.id, issue.checkoutRunId))
+          .limit(1);
+
+        const lockedRunStatus = lockedRun[0]?.status;
+
+        if (lockedRunStatus && terminalStatuses.includes(lockedRunStatus)) {
+          // Auto-release the stale lock and continue
+          await tx
+            .update(issues)
+            .set({
+              status: "todo",
+              checkoutRunId: null,
+              executionRunId: null,
+              executionLockedAt: null,
+              executionAgentNameKey: null,
+              updatedAt: new Date(),
+            })
+            .where(eq(issues.id, issueId));
+
+          await tx.insert(auditLog).values({
+            id: randomUUID(),
+            companyId: issue.companyId,
+            entityType: "issue",
+            entityId: issueId,
+            action: "auto_release",
+            agentId: null,
+            userId: null,
+            runId: issue.checkoutRunId,
+            before: { status: issue.status, checkoutRunId: issue.checkoutRunId } as Record<string, unknown>,
+            after: { status: "todo", checkoutRunId: null } as Record<string, unknown>,
+          });
+
+          // Refresh issue state for the rest of checkout
+          const refreshed = await tx.execute(
+            sql`SELECT * FROM issues WHERE id = ${issueId} FOR UPDATE`,
+          );
+          const refreshedRow =
+            (refreshed as unknown as { rows?: unknown[] }).rows?.[0] ??
+            (Array.isArray(refreshed) ? refreshed[0] : undefined);
+          if (!refreshedRow) throw new NotFoundError("Issue", issueId);
+          Object.assign(issue, refreshedRow);
+        } else {
+          throw new ConflictError(
+            `Issue ${issueId} is already checked out by run ${issue.checkoutRunId}`,
+          );
+        }
       }
 
       // Validate status
@@ -419,6 +467,61 @@ export class IssueService {
     }
 
     return released;
+  }
+
+  /**
+   * Unconditionally clear all execution/checkout lock fields on an issue.
+   * If the issue is in_progress, resets it to todo.
+   * Intended for admin use to resolve permanently stuck issues.
+   */
+  async forceReleaseExecutionLock(
+    issueId: string,
+    actorAgentId?: string,
+    actorUserId?: string,
+    runId?: string,
+  ) {
+    const existing = await this.get(issueId);
+    const now = new Date();
+
+    const [updated] = await this.db
+      .update(issues)
+      .set({
+        executionRunId: null,
+        executionLockedAt: null,
+        executionAgentNameKey: null,
+        checkoutRunId: null,
+        status: existing.status === "in_progress" ? "todo" : existing.status,
+        updatedAt: now,
+      })
+      .where(eq(issues.id, issueId))
+      .returning();
+
+    if (!updated) throw new NotFoundError("Issue", issueId);
+
+    await this.db.insert(auditLog).values({
+      id: randomUUID(),
+      companyId: existing.companyId,
+      entityType: "issue",
+      entityId: issueId,
+      action: "force_release_execution_lock",
+      agentId: actorAgentId ?? null,
+      userId: actorUserId ?? null,
+      runId: runId ?? null,
+      before: {
+        status: existing.status,
+        executionRunId: existing.executionRunId,
+        executionLockedAt: existing.executionLockedAt,
+        checkoutRunId: existing.checkoutRunId,
+      } as Record<string, unknown>,
+      after: {
+        status: updated.status,
+        executionRunId: null,
+        executionLockedAt: null,
+        checkoutRunId: null,
+      } as Record<string, unknown>,
+    });
+
+    return updated;
   }
 
   async addComment(opts: AddCommentOptions) {
