@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80" width="200" height="80">
+  <defs>
+    <linearGradient id="hart-pink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF1493"/>
+      <stop offset="50%" stop-color="#FF69B4"/>
+      <stop offset="100%" stop-color="#C0C0C0"/>
+    </linearGradient>
+    <linearGradient id="hart-silver" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E8E8E8"/>
+      <stop offset="50%" stop-color="#C0C0C0"/>
+      <stop offset="100%" stop-color="#888888"/>
+    </linearGradient>
+    <filter id="hart-glow">
+      <feGaussianBlur stdDeviation="1.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="200" height="80" fill="#0d0008" rx="3"/>
+  <!-- Pink/silver border -->
+  <rect x="0" y="0" width="200" height="4" fill="url(#hart-pink)"/>
+  <rect x="0" y="76" width="200" height="4" fill="url(#hart-pink)"/>
+  <line x1="0" y1="4" x2="0" y2="76" stroke="#FF1493" stroke-width="3"/>
+  <line x1="200" y1="4" x2="200" y2="76" stroke="#FF1493" stroke-width="3"/>
+  <!-- PWH text -->
+  <text x="100" y="28" font-family="Impact, sans-serif" font-size="10" fill="#FF1493" text-anchor="middle" letter-spacing="7" opacity="0.9" filter="url(#hart-glow)">PRO WRESTLING HUB</text>
+  <!-- HART text -->
+  <text x="100" y="62" font-family="Impact, Arial Black, sans-serif" font-size="30" fill="url(#hart-pink)" text-anchor="middle" filter="url(#hart-glow)" letter-spacing="4" font-weight="900">HART ERA</text>
+  <!-- Heart shape -->
+  <path d="M 100 72 C 98 70, 94 66, 94 63 C 94 60, 97 58, 100 61 C 103 58, 106 60, 106 63 C 106 66, 102 70, 100 72 Z" fill="#FF1493" opacity="0.6"/>
+</svg>

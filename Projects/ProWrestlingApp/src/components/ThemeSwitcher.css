@@ -1,0 +1,193 @@
+.theme-switcher {
+  position: relative;
+}
+
+.theme-switcher__trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: color-mix(in srgb, var(--bg) 80%, var(--primary) 20%);
+  border: 1px solid var(--primary);
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: background var(--transition), border-color var(--transition);
+  white-space: nowrap;
+}
+
+.theme-switcher__trigger:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+.theme-switcher__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.theme-switcher__current {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-switcher__caret {
+  transition: transform var(--transition);
+  flex-shrink: 0;
+}
+
+.theme-switcher__caret.open {
+  transform: rotate(180deg);
+}
+
+.theme-switcher__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+}
+
+.theme-switcher__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 500px;
+  max-width: 95vw;
+  background: color-mix(in srgb, var(--bg) 95%, #fff 5%);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius);
+  z-index: 100;
+  padding: 16px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.8), 0 0 20px var(--primary-glow);
+  animation: pwh-slide-in 0.2s ease both;
+}
+
+.theme-switcher__header {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.theme-switcher__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.theme-card {
+  background: transparent;
+  border: 1px solid var(--card-primary, #555);
+  border-radius: var(--radius);
+  cursor: pointer;
+  padding: 0;
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+  text-align: left;
+}
+
+.theme-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--card-primary, #555) 50%, transparent);
+}
+
+.theme-card.active {
+  border-width: 2px;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--card-primary, #555) 60%, transparent);
+}
+
+.theme-card__preview {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-card__org {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+  text-transform: uppercase;
+}
+
+.theme-card__info {
+  padding: 6px 8px;
+  background: color-mix(in srgb, var(--card-bg, #000) 90%, #fff 10%);
+}
+
+.theme-card__name {
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  color: var(--card-primary, #ccc);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-card__era {
+  font-size: 0.65rem;
+  color: #888;
+  margin-top: 2px;
+}
+
+.theme-card__active-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  background: var(--card-primary, #fff);
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--card-primary, #fff);
+}
+
+.theme-switcher__close {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: #666;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  padding: 6px;
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: all var(--transition);
+}
+
+.theme-switcher__close:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+@media (max-width: 600px) {
+  .theme-switcher__panel {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .theme-switcher__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

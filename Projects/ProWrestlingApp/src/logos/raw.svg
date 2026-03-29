@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80" width="200" height="80">
+  <defs>
+    <linearGradient id="raw-steel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#aaaaaa"/>
+      <stop offset="40%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#666666"/>
+    </linearGradient>
+    <filter id="raw-shadow">
+      <feDropShadow dx="2" dy="2" stdDeviation="2" flood-color="#CC0000" flood-opacity="0.8"/>
+    </filter>
+    <!-- Cage grid pattern -->
+    <pattern id="cage" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M 8 0 L 0 0 0 8" fill="none" stroke="#CC0000" stroke-width="0.4" opacity="0.5"/>
+    </pattern>
+  </defs>
+  <!-- Background cage grid -->
+  <rect width="200" height="80" fill="#0a0a0a" rx="3"/>
+  <rect width="200" height="80" fill="url(#cage)" rx="3"/>
+  <!-- Red accent bar top -->
+  <rect x="0" y="0" width="200" height="4" fill="#CC0000"/>
+  <!-- Red accent bar bottom -->
+  <rect x="0" y="76" width="200" height="4" fill="#CC0000"/>
+  <!-- PWH text -->
+  <text x="100" y="32" font-family="Impact, sans-serif" font-size="11" fill="#CC0000" text-anchor="middle" letter-spacing="8" opacity="0.9">PRO WRESTLING HUB</text>
+  <!-- RAW era label -->
+  <text x="100" y="60" font-family="Impact, Arial Black, sans-serif" font-size="32" fill="url(#raw-steel)" text-anchor="middle" filter="url(#raw-shadow)" letter-spacing="4" font-weight="900">RAW ERA</text>
+  <!-- Steel rivets -->
+  <circle cx="10" cy="10" r="3" fill="#888" stroke="#555" stroke-width="1"/>
+  <circle cx="190" cy="10" r="3" fill="#888" stroke="#555" stroke-width="1"/>
+  <circle cx="10" cy="70" r="3" fill="#888" stroke="#555" stroke-width="1"/>
+  <circle cx="190" cy="70" r="3" fill="#888" stroke="#555" stroke-width="1"/>
+</svg>

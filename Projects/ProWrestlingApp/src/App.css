@@ -1,0 +1,22 @@
+.pwh-footer {
+  background: color-mix(in srgb, var(--bg) 70%, #000 30%);
+  border-top: 2px solid var(--border);
+  padding: 16px 0;
+  margin-top: 40px;
+  position: relative;
+  z-index: 1;
+}
+
+.pwh-footer__inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.75rem;
+  color: #555;
+  flex-wrap: wrap;
+}
+
+.pwh-footer__sep {
+  color: var(--primary);
+  opacity: 0.4;
+}

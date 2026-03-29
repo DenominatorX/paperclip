@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80" width="200" height="80">
+  <defs>
+    <filter id="nwo-paint">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="1.5"/>
+    </filter>
+  </defs>
+  <rect width="200" height="80" fill="#000000" rx="3"/>
+  <!-- White spray paint border -->
+  <rect x="2" y="2" width="196" height="76" fill="none" stroke="#ffffff" stroke-width="1.5" rx="2" opacity="0.5" filter="url(#nwo-paint)"/>
+  <!-- PWH text -->
+  <text x="100" y="26" font-family="'Permanent Marker', Impact, sans-serif" font-size="10" fill="#ffffff" text-anchor="middle" letter-spacing="6" opacity="0.7">PRO WRESTLING HUB</text>
+  <!-- nWo spray paint style -->
+  <text x="100" y="64" font-family="'Permanent Marker', Impact, sans-serif" font-size="38" fill="#ffffff" text-anchor="middle" font-weight="900" letter-spacing="4" filter="url(#nwo-paint)">nWo</text>
+  <!-- Hollywood accent -->
+  <text x="100" y="76" font-family="Impact, sans-serif" font-size="9" fill="#888" text-anchor="middle" letter-spacing="10">HOLLYWOOD</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80" width="200" height="80">
+  <defs>
+    <filter id="dx-neon">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <linearGradient id="dx-green" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00FF41"/>
+      <stop offset="100%" stop-color="#00AA20"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="80" fill="#050505" rx="3"/>
+  <!-- Scanline effect -->
+  <rect width="200" height="80" fill="url(#dx-scanlines)" rx="3" opacity="0.3"/>
+  <!-- PWH text -->
+  <text x="100" y="28" font-family="Impact, sans-serif" font-size="10" fill="#00FF41" text-anchor="middle" letter-spacing="8" opacity="0.8" filter="url(#dx-neon)">PRO WRESTLING HUB</text>
+  <!-- DX title -->
+  <text x="100" y="62" font-family="Impact, Arial Black, sans-serif" font-size="36" fill="url(#dx-green)" text-anchor="middle" filter="url(#dx-neon)" letter-spacing="6" font-weight="900">D-X</text>
+  <!-- Neon border -->
+  <rect x="1" y="1" width="198" height="78" fill="none" stroke="#00FF41" stroke-width="1" rx="2" opacity="0.5" filter="url(#dx-neon)"/>
+  <!-- Two diagonal slashes like DX logo -->
+  <line x1="8" y1="72" x2="20" y2="8" stroke="#00FF41" stroke-width="2" opacity="0.3"/>
+  <line x1="180" y1="72" x2="192" y2="8" stroke="#00FF41" stroke-width="2" opacity="0.3"/>
+</svg>

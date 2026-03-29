@@ -1,0 +1,116 @@
+.pwh-nav {
+  background: color-mix(in srgb, var(--bg) 60%, #000 40%);
+  border-bottom: 2px solid var(--primary);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.pwh-nav__inner {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pwh-nav__inner::-webkit-scrollbar {
+  display: none;
+}
+
+.pwh-nav__link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  height: 48px;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+  flex-shrink: 0;
+}
+
+.pwh-nav__link:hover {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.pwh-nav__link.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.pwh-nav__icon {
+  font-size: 0.9rem;
+}
+
+/* ---- Steel (RAW) nav style ---- */
+.pwh-nav--steel {
+  background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+  border-top: 1px solid #444;
+}
+
+.pwh-nav--steel .pwh-nav__link.active {
+  background: linear-gradient(180deg, rgba(204,0,0,0.15) 0%, transparent 100%);
+}
+
+/* ---- Diamond (Nitro) nav style ---- */
+.pwh-nav--diamond {
+  background: linear-gradient(180deg, #001a33 0%, #000814 100%);
+  border-top: 1px solid #003366;
+}
+
+/* ---- Neon (DX) nav style ---- */
+.pwh-nav--neon .pwh-nav__link.active {
+  text-shadow: 0 0 8px var(--primary);
+  border-bottom-color: var(--primary);
+  box-shadow: inset 0 -3px 0 var(--primary);
+}
+
+/* ---- Pink (Hart) nav style ---- */
+.pwh-nav--pink {
+  background: linear-gradient(180deg, #1a0012 0%, #0d0008 100%);
+}
+
+.pwh-nav--pink .pwh-nav__link.active {
+  background: linear-gradient(180deg, rgba(255,20,147,0.12) 0%, transparent 100%);
+}
+
+/* ---- Concrete (ECW) nav style ---- */
+.pwh-nav--concrete {
+  background: #0a0a0a;
+  border-top: 1px solid #333;
+  border-bottom: 3px solid #FF2200;
+}
+
+.pwh-nav--concrete .pwh-nav__link {
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+/* ---- Chrome (nWo) nav style ---- */
+.pwh-nav--chrome {
+  background: #000;
+  border-top: 1px solid #333;
+}
+
+.pwh-nav--chrome .pwh-nav__link {
+  font-family: "Permanent Marker", Impact, sans-serif;
+  letter-spacing: 0.08em;
+}
+
+.pwh-nav--chrome .pwh-nav__link.active {
+  color: #fff;
+  text-shadow: 0 0 6px rgba(255,255,255,0.4);
+}
+
+@media (max-width: 700px) {
+  .pwh-nav__icon { display: none; }
+  .pwh-nav__link { padding: 0 10px; font-size: 0.75rem; }
+}

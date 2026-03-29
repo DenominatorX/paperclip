@@ -1,0 +1,156 @@
+.toggle-panel {
+  position: relative;
+}
+
+.toggle-panel__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: color-mix(in srgb, var(--bg) 80%, #fff 10%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--accent);
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+}
+
+.toggle-panel__trigger:hover,
+.toggle-panel__trigger.has-active {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.toggle-panel__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: var(--primary);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 0.6rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toggle-panel__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+}
+
+.toggle-panel__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 260px;
+  background: color-mix(in srgb, var(--bg) 95%, #fff 5%);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius);
+  z-index: 100;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.8), 0 0 15px var(--primary-glow);
+  animation: pwh-slide-in 0.2s ease both;
+}
+
+.toggle-panel__header {
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: var(--primary);
+  text-transform: uppercase;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.toggle-panel__items {
+  padding: 6px 0;
+}
+
+.toggle-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.toggle-item:hover {
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+
+.toggle-item__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toggle-item__icon {
+  font-size: 1rem;
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.toggle-item__label {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.toggle-item__desc {
+  font-size: 0.65rem;
+  color: #666;
+  margin-top: 1px;
+}
+
+/* Toggle switch */
+.toggle-switch {
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  border: 1px solid;
+  position: relative;
+  cursor: pointer;
+  transition: all var(--transition);
+  flex-shrink: 0;
+}
+
+.toggle-switch.off {
+  background: #222;
+  border-color: #444;
+}
+
+.toggle-switch.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 0 8px var(--primary-glow);
+}
+
+.toggle-switch__thumb {
+  position: absolute;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left var(--transition);
+}
+
+.toggle-switch.off .toggle-switch__thumb {
+  left: 2px;
+}
+
+.toggle-switch.on .toggle-switch__thumb {
+  left: 18px;
+}
