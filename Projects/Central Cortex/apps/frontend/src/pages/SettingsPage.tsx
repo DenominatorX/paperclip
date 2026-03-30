@@ -13,17 +13,17 @@ type Theme =
   | 'cobalt'
   | 'midnight'
 
-const THEMES: { value: Theme; label: string; description: string }[] = [
-  { value: 'default', label: 'Onyx (Default)', description: 'Deep black with gold accents' },
-  { value: 'ivory', label: 'Ivory', description: 'Warm cream with amber tones' },
-  { value: 'champagne', label: 'Champagne', description: 'Soft gold with rounded edges' },
-  { value: 'slate', label: 'Slate', description: 'Cool blue-grey palette' },
-  { value: 'onyx', label: 'Onyx', description: 'Sharp black with ember accent' },
-  { value: 'ember', label: 'Ember', description: 'Warm dark amber glow' },
-  { value: 'arctic', label: 'Arctic', description: 'Clean white with blue accents' },
-  { value: 'bronze', label: 'Bronze', description: 'Rich copper tones' },
-  { value: 'cobalt', label: 'Cobalt', description: 'Deep navy with blue highlights' },
-  { value: 'midnight', label: 'Midnight', description: 'Dark purple with violet accents' },
+const THEMES: { value: Theme; label: string; description: string; bg: string; accent: string }[] = [
+  { value: 'default', label: 'Onyx (Default)', description: 'Deep black with gold accents', bg: '#111111', accent: '#d4af37' },
+  { value: 'ivory', label: 'Ivory', description: 'Warm cream with amber tones', bg: '#f5f0e8', accent: '#8b6914' },
+  { value: 'champagne', label: 'Champagne', description: 'Soft gold with rounded edges', bg: '#faf6ec', accent: '#c9a84c' },
+  { value: 'slate', label: 'Slate', description: 'Cool blue-grey palette', bg: '#182230', accent: '#7eb8d8' },
+  { value: 'onyx', label: 'Onyx', description: 'Sharp black with ember accent', bg: '#161616', accent: '#e05520' },
+  { value: 'ember', label: 'Ember', description: 'Warm dark amber glow', bg: '#1e1006', accent: '#e88820' },
+  { value: 'arctic', label: 'Arctic', description: 'Clean white with blue accents', bg: '#f8fbff', accent: '#2880c8' },
+  { value: 'bronze', label: 'Bronze', description: 'Rich copper tones', bg: '#181008', accent: '#cd7f32' },
+  { value: 'cobalt', label: 'Cobalt', description: 'Deep navy with blue highlights', bg: '#0a1830', accent: '#4a9cd8' },
+  { value: 'midnight', label: 'Midnight', description: 'Dark purple with violet accents', bg: '#0a0818', accent: '#8b5cf6' },
 ]
 
 export function SettingsPage() {
@@ -44,8 +44,8 @@ export function SettingsPage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(2, 1fr)',
-              gap: '10px',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
+              gap: '8px',
             }}
           >
             {THEMES.map((t) => (
@@ -55,34 +55,60 @@ export function SettingsPage() {
                 style={{
                   background: theme === t.value ? 'var(--accent-glow)' : 'var(--bg-tertiary)',
                   border: `1px solid ${theme === t.value ? 'var(--accent)' : 'var(--border-light)'}`,
-                  borderRadius: 'var(--radius-md)',
-                  padding: '10px 14px',
+                  borderRadius: 'var(--radius-sm)',
+                  padding: '8px 10px',
                   cursor: 'pointer',
                   textAlign: 'left',
                   transition: 'all var(--transition)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
                 }}
                 aria-pressed={theme === t.value}
                 aria-label={`Select ${t.label} theme`}
               >
+                {/* Color swatch */}
                 <div
                   style={{
-                    fontFamily: 'var(--font-ui)',
-                    fontSize: '11px',
-                    color: theme === t.value ? 'var(--accent)' : 'var(--text-primary)',
-                    marginBottom: '2px',
-                    fontWeight: theme === t.value ? '600' : '400',
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '3px',
+                    background: t.bg,
+                    border: `2px solid ${t.accent}`,
+                    flexShrink: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '8px',
+                    color: t.accent,
                   }}
+                  aria-hidden="true"
                 >
-                  {t.label}
+                  {theme === t.value ? '◆' : ''}
                 </div>
-                <div
-                  style={{
-                    fontFamily: 'var(--font-ui)',
-                    fontSize: '9px',
-                    color: 'var(--text-muted)',
-                  }}
-                >
-                  {t.description}
+                <div>
+                  <div
+                    style={{
+                      fontFamily: 'var(--font-ui)',
+                      fontSize: '11px',
+                      color: theme === t.value ? 'var(--accent)' : 'var(--text-primary)',
+                      fontWeight: theme === t.value ? '600' : '400',
+                      lineHeight: 1.2,
+                      marginBottom: '2px',
+                    }}
+                  >
+                    {t.label}
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: 'var(--font-ui)',
+                      fontSize: '9px',
+                      color: 'var(--text-muted)',
+                      lineHeight: 1.3,
+                    }}
+                  >
+                    {t.description}
+                  </div>
                 </div>
               </button>
             ))}

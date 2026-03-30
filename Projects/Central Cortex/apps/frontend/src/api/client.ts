@@ -54,6 +54,10 @@ function parseJwtPayload(token: string): Record<string, unknown> {
   }
 }
 
+export function getCompanyIdFromToken(): string {
+  return getCompanyId()
+}
+
 function getCompanyId(): string {
   const token = getToken()
   if (!token) return ''
@@ -64,7 +68,7 @@ function getCompanyId(): string {
 
 let refreshPromise: Promise<string | null> | null = null
 
-async function withAuth(path: string, init: RequestInit = {}): Promise<Response> {
+export async function withAuth(path: string, init: RequestInit = {}): Promise<Response> {
   const token = getToken()
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -140,7 +144,7 @@ function adaptIssue(r: RawRecord): Issue {
   return {
     id: r.id as string,
     projectId: (r.projectId as string) ?? '',
-    identifier: `CC-${r.issueNumber as number}`,
+    identifier: (r.identifier as string) ?? `CC-${r.issueNumber as number}`,
     title: r.title as string,
     description: (r.description as string) ?? '',
     status: r.status as Issue['status'],
@@ -234,6 +238,17 @@ export const api = {
     const cid = getCompanyId()
     const rows = await apiGet<RawRecord[]>(`/api/companies/${cid}/issues/${encodeURIComponent(issueId)}/comments`)
     return rows.map(adaptComment)
+  },
+
+  async createProject(data: { name: string; description?: string; tier?: string; totalPhases?: number; budgetCents?: number }): Promise<Project> {
+    const cid = getCompanyId()
+    return apiPost<Project>(`/api/companies/${cid}/projects`, data)
+  },
+
+  async createIssue(data: { title: string; description?: string; priority: Issue['priority']; status: Issue['status'] }): Promise<Issue> {
+    const cid = getCompanyId()
+    const row = await apiPost<RawRecord>(`/api/companies/${cid}/issues`, data)
+    return adaptIssue(row)
   },
 
   async getAgents(): Promise<Agent[]> {

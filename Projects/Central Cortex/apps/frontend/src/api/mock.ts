@@ -65,9 +65,9 @@ export interface Agent {
 export const MOCK_USER: User = {
   id: 'cc-owner-user-00000-000000000001',
   companyId: 'cc-owner-company-0000-000000000001',
-  email: 'kevinelane@gmail.com',
+  email: 'admin@example.com',
   role: 'owner',
-  displayName: 'Kevin',
+  displayName: 'Admin',
   forcePasswordChange: true,
   lastLoginAt: Date.now() / 1000 - 3600,
   createdAt: Date.now() / 1000 - 86400 * 30,
@@ -371,7 +371,7 @@ export const MOCK_HELP_TOPICS: HelpTopic[] = [
 
 const MOCK_HELP_CONTENT: Record<string, Record<string, string>> = {
   'getting-started': {
-    'first-login': `## First Login & Password Change\n\nWhen you first log in to Central Cortex, you'll be prompted to change your default password. This is required before you can access the full platform.\n\n**Steps:**\n1. Enter your email \`kevinelane@gmail.com\` and the temporary password\n2. You'll be redirected to the password change screen\n3. Choose a strong password (min 8 characters, uppercase, number)\n4. Click **Save** — you'll be returned to the dashboard\n\nYour new password is stored securely and your session will persist until you log out.`,
+    'first-login': `## First Login & Password Change\n\nWhen you first log in to Central Cortex, you'll be prompted to change your default password. This is required before you can access the full platform.\n\n**Steps:**\n1. Enter your email address and the temporary password provided by your administrator\n2. You'll be redirected to the password change screen\n3. Choose a strong password (min 8 characters, uppercase, number)\n4. Click **Save** — you'll be returned to the dashboard\n\nYour new password is stored securely and your session will persist until you log out.`,
     'add-api-key': `## Adding Your First API Key\n\nCentral Cortex routes AI tasks to LLM providers. You need at least one API key to run projects.\n\n**Steps:**\n1. Navigate to **Provider Hub** in the left sidebar\n2. Find your preferred provider (OpenAI, Anthropic, etc.)\n3. Click the key icon next to the provider\n4. Paste your API key and click **Save**\n5. Click **Test** to verify the key works\n\nKeys are stored encrypted in your Cloudflare KV vault.`,
     'create-project': `## Creating a Project\n\nProjects are the core unit of work in Central Cortex. Each project moves through the DX-Framework's 7-phase pipeline.\n\n**Steps:**\n1. Click **Projects** in the sidebar\n2. Click **New Project**\n3. Fill in the project name and description\n4. Choose your starting tier (Low / Medium / High / Premium)\n5. Click **Create** — your project board is ready\n\nYou can use the **Conversational Wizard** (plain language) or **Advanced Mode** (full control) to configure your project pipeline.`,
   },
@@ -398,7 +398,7 @@ let mockTips: Tip[] = [
 
 // ===== MOCK API CLIENT =====
 
-const MOCK_CREDENTIALS = { email: 'kevinelane@gmail.com', password: 'Password123!' }
+const MOCK_CREDENTIALS = { email: 'admin@example.com', password: 'Password123!' }
 const MOCK_TOKEN = 'mock-jwt-token-central-cortex'
 
 function delay(ms = 200): Promise<void> {

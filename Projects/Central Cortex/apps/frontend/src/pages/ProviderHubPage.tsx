@@ -1511,8 +1511,14 @@ export function ProviderHubPage() {
 
       <HealthOverviewBar />
 
-      {/* Provider list */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      {/* Provider grid — compact 3-col layout */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+          gap: '10px',
+        }}
+      >
         {PROVIDER_META.map((meta) => (
           <ProviderCard
             key={meta.id}

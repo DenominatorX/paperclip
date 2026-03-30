@@ -95,7 +95,7 @@ export function LoginPage() {
             textAlign: 'center',
           }}
         >
-          Demo: kevinelane@gmail.com / Password123!
+          Demo: admin@example.com / Password123!
         </div>
       </div>
     </div>
