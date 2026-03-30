@@ -110,6 +110,34 @@
   text-shadow: 0 0 6px rgba(255,255,255,0.4);
 }
 
+/* ---- Broadsheet (Gazette) nav style ---- */
+.pwh-nav--broadsheet {
+  background: #F5F0E8;
+  border-top: 3px double #2C1810;
+  border-bottom: 3px double #2C1810;
+}
+
+.pwh-nav--broadsheet .pwh-nav__link {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 0.78rem;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  color: #2C1810;
+  border-bottom: 3px solid transparent;
+}
+
+.pwh-nav--broadsheet .pwh-nav__link:hover {
+  color: #8B4513;
+  background: rgba(44,24,16,0.06);
+}
+
+.pwh-nav--broadsheet .pwh-nav__link.active {
+  color: #2C1810;
+  font-weight: 700;
+  border-bottom-color: #2C1810;
+  background: rgba(44,24,16,0.08);
+}
+
 @media (max-width: 700px) {
   .pwh-nav__icon { display: none; }
   .pwh-nav__link { padding: 0 10px; font-size: 0.75rem; }

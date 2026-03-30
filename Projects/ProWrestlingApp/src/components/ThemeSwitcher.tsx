@@ -42,6 +42,7 @@ export default function ThemeSwitcher() {
                     <div className="theme-card__name">{t.name}</div>
                     <div className="theme-card__era">{t.era}</div>
                   </div>
+                  {id === 'gazette' && <div className="theme-card__home-badge">HOME</div>}
                   {themeId === id && <div className="theme-card__active-dot" />}
                 </button>
               )

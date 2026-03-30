@@ -1,4 +1,4 @@
-export type ThemeId = 'raw' | 'nitro' | 'dx' | 'hart' | 'ecw' | 'nwo'
+export type ThemeId = 'gazette' | 'raw' | 'nitro' | 'dx' | 'hart' | 'ecw' | 'nwo'
 
 export interface ThemeMeta {
   id: ThemeId
@@ -10,16 +10,41 @@ export interface ThemeMeta {
   accentColor: string
   bgColor: string
   textColor: string
-  navStyle: 'steel' | 'diamond' | 'neon' | 'pink' | 'concrete' | 'chrome'
+  navStyle: 'steel' | 'diamond' | 'neon' | 'pink' | 'concrete' | 'chrome' | 'broadsheet'
   fontFamily: string
   bodyFontFamily: string
   logoFile: string
   previewGradient: string
   marqueeMessages: string[]
-  bgEffect: 'cage-grid' | 'diamond-plate' | 'scanlines' | 'glitter' | 'concrete-noise' | 'static'
+  bgEffect: 'cage-grid' | 'diamond-plate' | 'scanlines' | 'glitter' | 'concrete-noise' | 'static' | 'paper-grain'
 }
 
 export const THEMES: Record<ThemeId, ThemeMeta> = {
+  gazette: {
+    id: 'gazette',
+    name: 'The Mat Gazette',
+    subtitle: 'Est. 1921 — The Paper of Record for Professional Wrestling',
+    era: 'All Eras',
+    org: 'All Organizations',
+    primaryColor: '#2C1810',
+    accentColor: '#8B4513',
+    bgColor: '#F5F0E8',
+    textColor: '#1C1008',
+    navStyle: 'broadsheet',
+    fontFamily: '"Playfair Display", "Times New Roman", Georgia, serif',
+    bodyFontFamily: '"Lora", Georgia, "Times New Roman", serif',
+    logoFile: '/src/logos/gazette.svg',
+    previewGradient: 'linear-gradient(135deg, #F5F0E8 0%, #E8DFC8 50%, #8B4513 100%)',
+    marqueeMessages: [
+      'EXTRA! EXTRA! READ ALL ABOUT IT — CHAMPIONSHIP CHANGES HANDS!',
+      'SHOCKING TURN OF EVENTS AT LAST NIGHT\'S CARD — FULL REPORT INSIDE',
+      'TERRITORIAL WRESTLING THRIVES ACROSS THE NATION — THIS WEEK\'S ROUNDUP',
+      'THE MAT GAZETTE — YOUR SOURCE FOR WRESTLING NEWS SINCE 1921',
+      'ATTENDANCE RECORD SMASHED — PROMOTER DECLARES GOLDEN AGE OF WRESTLING',
+      'SCIENTIFIC WRESTLER DEFEATS BRAWLER IN GRUELING 60-MINUTE IRON MAN MATCH',
+    ],
+    bgEffect: 'paper-grain',
+  },
   raw: {
     id: 'raw',
     name: 'Monday Night RAW',
@@ -172,7 +197,7 @@ export const THEMES: Record<ThemeId, ThemeMeta> = {
   },
 }
 
-export const THEME_ORDER: ThemeId[] = ['raw', 'nitro', 'dx', 'hart', 'ecw', 'nwo']
+export const THEME_ORDER: ThemeId[] = ['gazette', 'raw', 'nitro', 'dx', 'hart', 'ecw', 'nwo']
 
 export function getCSSVars(theme: ThemeMeta): Record<string, string> {
   return {

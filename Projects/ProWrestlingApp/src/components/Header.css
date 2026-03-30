@@ -66,6 +66,27 @@
   gap: 8px;
 }
 
+/* ---- Gazette (broadsheet) header ---- */
+[data-theme="gazette"] .pwh-header {
+  background: #F5F0E8;
+  border-bottom: 3px double #2C1810;
+  box-shadow: 0 2px 8px rgba(44,24,16,0.12);
+}
+
+[data-theme="gazette"] .pwh-header__title {
+  font-family: "Playfair Display", Georgia, serif;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: #2C1810;
+}
+
+[data-theme="gazette"] .pwh-header__eyebrow,
+[data-theme="gazette"] .pwh-header__tagline {
+  color: #8B4513;
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+
 @media (max-width: 700px) {
   .pwh-header__logo { display: none; }
   .pwh-header__title { font-size: 1.2rem; }

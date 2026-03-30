@@ -157,6 +157,23 @@
   box-shadow: 0 0 6px var(--card-primary, #fff);
 }
 
+.theme-card__home-badge {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  background: #2C1810;
+  color: #F5F0E8;
+  font-family: Georgia, serif;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 2px 5px;
+  border-radius: 0;
+  border: 1px solid #F5F0E8;
+  pointer-events: none;
+}
+
 .theme-switcher__close {
   width: 100%;
   background: transparent;

@@ -290,3 +290,149 @@ a:hover {
 [data-theme="hart"] .badge {
   background: linear-gradient(135deg, #FF1493, #C0C0C0);
 }
+
+/* =============================================
+   GAZETTE THEME — Broadsheet Newspaper Styles
+   ============================================= */
+
+/* Paper-grain background effect */
+[data-bg-effect="paper-grain"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='0.06'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(44,24,16,0.008) 3px,
+      rgba(44,24,16,0.008) 4px
+    );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Override heading transforms for gazette — newspaper uses mixed case */
+[data-theme="gazette"] h1,
+[data-theme="gazette"] h2,
+[data-theme="gazette"] h3,
+[data-theme="gazette"] h4 {
+  font-family: "Playfair Display", "Times New Roman", Georgia, serif;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: var(--primary);
+  font-weight: 900;
+}
+
+/* Banner headline — H1 gets extra editorial weight */
+[data-theme="gazette"] h1 {
+  font-size: 2.8rem;
+  border-bottom: 3px double #2C1810;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+/* Section heading — H2 gets byline rule */
+[data-theme="gazette"] h2 {
+  font-size: 2rem;
+  border-bottom: 1px solid #8B4513;
+  padding-bottom: 4px;
+}
+
+/* Byline — H3 italic */
+[data-theme="gazette"] h3 {
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: #8B4513;
+}
+
+/* Body text serif override */
+[data-theme="gazette"] body {
+  font-family: "Lora", Georgia, "Times New Roman", serif;
+}
+
+/* Cards get parchment treatment */
+[data-theme="gazette"] .card {
+  background: color-mix(in srgb, #F5F0E8 85%, #8B4513 15%);
+  border: 1px solid #8B4513;
+  border-radius: 0;
+}
+
+[data-theme="gazette"] .card:hover {
+  border-color: #2C1810;
+  box-shadow: 2px 2px 8px rgba(44,24,16,0.2);
+}
+
+/* Badges get ink-on-paper look */
+[data-theme="gazette"] .badge {
+  background: #2C1810;
+  color: #F5F0E8;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  border-radius: 0;
+  border: 1px solid #2C1810;
+}
+
+/* Dividers become newspaper column rules */
+[data-theme="gazette"] .pwh-divider {
+  border-top: 3px double #2C1810;
+}
+
+[data-theme="gazette"] .pwh-divider--accent {
+  border-top: 3px double #8B4513;
+}
+
+/* Drop cap support */
+[data-theme="gazette"] .drop-cap::first-letter {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 4em;
+  font-weight: 900;
+  float: left;
+  line-height: 0.8;
+  margin: 0 8px 0 0;
+  color: #2C1810;
+  padding: 4px 2px 0 0;
+}
+
+/* Section headers get newspaper column treatment */
+[data-theme="gazette"] .section-header h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 1.4rem;
+  border: none;
+  padding: 0;
+}
+
+[data-theme="gazette"] .section-header::after {
+  border-top: 2px solid #2C1810;
+}
+
+/* Scrollbar parchment styling */
+[data-theme="gazette"] ::-webkit-scrollbar-track {
+  background: #F5F0E8;
+}
+
+[data-theme="gazette"] ::-webkit-scrollbar-thumb {
+  background: #8B4513;
+  border-radius: 0;
+}
+
+[data-theme="gazette"] ::-webkit-scrollbar-thumb:hover {
+  background: #2C1810;
+}
+
+/* Links take ink color */
+[data-theme="gazette"] a {
+  color: #2C1810;
+  text-decoration: underline;
+  text-decoration-color: #8B4513;
+}
+
+[data-theme="gazette"] a:hover {
+  color: #8B4513;
+}

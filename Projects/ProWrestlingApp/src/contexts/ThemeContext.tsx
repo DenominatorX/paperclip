@@ -20,7 +20,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [themeId, setThemeIdState] = useState<ThemeId>(() => {
-    return (localStorage.getItem('pwh-theme') as ThemeId) || 'raw'
+    return (localStorage.getItem('pwh-theme') as ThemeId) || 'gazette'
   })
 
   const [toggles, setToggles] = useState<ToggleSettings>(() => {

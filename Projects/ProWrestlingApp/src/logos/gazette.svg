@@ -1,0 +1,79 @@
+<!-- Nano Banana: Render a broadsheet newspaper masthead banner for "The Mat Gazette" — gothic blackletter title on aged parchment, ornate Victorian border rules, sepia ink palette, classic editorial authority. The logo should feel like it was printed on a flatbed press in 1921. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 80" width="280" height="80">
+  <defs>
+    <!-- Parchment background gradient -->
+    <linearGradient id="gazette-parchment" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F5F0E8"/>
+      <stop offset="50%" stop-color="#EDE5D0"/>
+      <stop offset="100%" stop-color="#E0D5BC"/>
+    </linearGradient>
+    <!-- Ink shadow for depth -->
+    <filter id="gazette-ink-shadow" x="-5%" y="-10%" width="110%" height="130%">
+      <feDropShadow dx="1" dy="1" stdDeviation="0.8" flood-color="#2C1810" flood-opacity="0.4"/>
+    </filter>
+    <!-- Subtle paper texture noise -->
+    <filter id="gazette-grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise"/>
+      <feBlend in="SourceGraphic" in2="grayNoise" mode="multiply" result="blended"/>
+      <feComposite in="blended" in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+
+  <!-- Parchment base -->
+  <rect width="280" height="80" fill="url(#gazette-parchment)" rx="2"/>
+
+  <!-- Outer ornate border — double rule -->
+  <rect x="2" y="2" width="276" height="76" fill="none" stroke="#2C1810" stroke-width="2.5" rx="1"/>
+  <rect x="5" y="5" width="270" height="70" fill="none" stroke="#2C1810" stroke-width="0.8" rx="0"/>
+
+  <!-- Corner ornaments — diamond flourishes -->
+  <g fill="#2C1810">
+    <polygon points="8,8 13,8 8,13" opacity="0.9"/>
+    <polygon points="272,8 277,8 277,13" opacity="0.9"/>
+    <polygon points="8,72 8,67 13,72" opacity="0.9"/>
+    <polygon points="272,72 277,67 277,72" opacity="0.9"/>
+    <!-- Corner diamond accents -->
+    <rect x="9" y="9" width="3" height="3" transform="rotate(45 10.5 10.5)" opacity="0.7"/>
+    <rect x="267" y="9" width="3" height="3" transform="rotate(45 268.5 10.5)" opacity="0.7"/>
+    <rect x="9" y="68" width="3" height="3" transform="rotate(45 10.5 69.5)" opacity="0.7"/>
+    <rect x="267" y="68" width="3" height="3" transform="rotate(45 268.5 69.5)" opacity="0.7"/>
+  </g>
+
+  <!-- Top rule separator with center ornament -->
+  <line x1="8" y1="18" x2="272" y2="18" stroke="#2C1810" stroke-width="1.2"/>
+  <line x1="8" y1="20" x2="272" y2="20" stroke="#2C1810" stroke-width="0.4"/>
+  <!-- Center diamond on top rule -->
+  <rect x="136" y="16.5" width="8" height="8" transform="rotate(45 140 20.5)" fill="#2C1810" opacity="0.9"/>
+
+  <!-- Bottom rule separator with ornament -->
+  <line x1="8" y1="60" x2="272" y2="60" stroke="#2C1810" stroke-width="1.2"/>
+  <line x1="8" y1="62" x2="272" y2="62" stroke="#2C1810" stroke-width="0.4"/>
+  <rect x="136" y="58.5" width="8" height="8" transform="rotate(45 140 62.5)" fill="#2C1810" opacity="0.9"/>
+
+  <!-- "EST. 1921" masthead line -->
+  <text x="140" y="15.5" font-family="Georgia, serif" font-size="6.5" fill="#2C1810" text-anchor="middle" letter-spacing="3" opacity="0.85" font-style="italic">EST. 1921</text>
+
+  <!-- THE MAT GAZETTE — main blackletter-style title -->
+  <!-- Using bold serif to approximate gothic/blackletter in SVG without custom fonts -->
+  <text
+    x="140"
+    y="48"
+    font-family="'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif"
+    font-size="26"
+    font-weight="900"
+    fill="#2C1810"
+    text-anchor="middle"
+    letter-spacing="1.5"
+    filter="url(#gazette-ink-shadow)"
+  >THE MAT GAZETTE</text>
+
+  <!-- Subtitle: Wrestling's Paper of Record -->
+  <text x="140" y="71" font-family="Georgia, 'Times New Roman', serif" font-size="6.5" fill="#2C1810" text-anchor="middle" letter-spacing="2.5" opacity="0.8" font-style="italic">Wrestling's Paper of Record</text>
+
+  <!-- Flanking ornamental dashes on subtitle -->
+  <line x1="22" y1="71" x2="62" y2="71" stroke="#8B4513" stroke-width="0.6" opacity="0.7"/>
+  <line x1="218" y1="71" x2="258" y2="71" stroke="#8B4513" stroke-width="0.6" opacity="0.7"/>
+  <circle cx="62" cy="71" r="1.5" fill="#8B4513" opacity="0.8"/>
+  <circle cx="218" cy="71" r="1.5" fill="#8B4513" opacity="0.8"/>
+</svg>

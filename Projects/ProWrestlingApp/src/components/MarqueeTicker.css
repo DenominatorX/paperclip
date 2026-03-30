@@ -59,3 +59,28 @@
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
+
+/* ---- Gazette marquee — newspaper bulletin style ---- */
+[data-theme="gazette"] .marquee-ticker {
+  background: #2C1810;
+  border-top: 2px solid #8B4513;
+  border-bottom: 2px solid #8B4513;
+}
+
+[data-theme="gazette"] .marquee-label {
+  background: #8B4513;
+  color: #F5F0E8;
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  letter-spacing: 0.06em;
+}
+
+[data-theme="gazette"] .marquee-item {
+  font-family: "Playfair Display", Georgia, serif;
+  color: #F5F0E8;
+  letter-spacing: 0.06em;
+}
+
+[data-theme="gazette"] .marquee-bullet {
+  color: #8B4513;
+}
