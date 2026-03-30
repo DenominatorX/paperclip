@@ -14,7 +14,7 @@ import {
 import { useAuthStore } from '../store/auth'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const API_URL: string = (import.meta as any).env?.VITE_API_URL ?? 'http://localhost:3101'
+// API calls use relative paths (/api/...) — works in dev (proxy) and production (Worker Route)
 const HEALTH_REFRESH_MS = 5 * 60 * 1000 // 5 minutes
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -1400,7 +1400,7 @@ export function ProviderHubPage() {
         // Attempt real API call if auth token available
         if (token && user?.companyId) {
           const res = await fetch(
-            `${API_URL}/api/companies/${user.companyId}/providers/${providerId}/test`,
+            `/api/companies/${user.companyId}/providers/${providerId}/test`,
             {
               method: 'POST',
               headers: {
@@ -1535,7 +1535,7 @@ export function ProviderHubPage() {
             if (token && user?.companyId) {
               try {
                 await fetch(
-                  `${API_URL}/api/companies/${user.companyId}/providers/${configuringMeta.id}`,
+                  `/api/companies/${user.companyId}/providers/${configuringMeta.id}`,
                   {
                     method: 'PUT',
                     headers: {
