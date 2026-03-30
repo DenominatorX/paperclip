@@ -51,7 +51,7 @@ function ChatStep() {
         style={{ maxHeight: 420 }}
       >
         <AnimatePresence>
-          {AI_QUESTIONS.slice(0, currentQ + (submitted[currentQ] ? 2 : 1)).map((q, i) => (
+          {AI_QUESTIONS.slice(0, currentQ + (submitted[currentQ] ? 2 : 1)).map((q, _i) => (
             <motion.div
               key={q.id}
               initial={{ opacity: 0, y: 10 }}
@@ -271,7 +271,6 @@ function ChatStep() {
 
 function PreviewStep() {
   const { generatedJD, updateJD, publishJob } = useEmployerStore()
-  const navigate = useNavigate()
   const [isPublishing, setIsPublishing] = useState(false)
 
   if (!generatedJD) return null

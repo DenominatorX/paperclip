@@ -1,0 +1,42 @@
+{
+  "name": "JobEdge — AI-Native Career Intelligence",
+  "short_name": "JobEdge",
+  "description": "AI-powered job matching, fit scoring, and resume tailoring.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0A1628",
+  "background_color": "#0A1628",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%230A1628'/><rect x='24' y='24' width='144' height='144' rx='28' fill='url(%23g)'/><text x='96' y='112' text-anchor='middle' fill='white' font-size='80' font-weight='900' font-family='Inter,sans-serif'>J</text><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%2322C55E'/><stop offset='100%25' stop-color='%2316A34A'/></linearGradient></defs></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%230A1628'/><rect x='60' y='60' width='392' height='392' rx='72' fill='url(%23g)'/><text x='256' y='300' text-anchor='middle' fill='white' font-size='220' font-weight='900' font-family='Inter,sans-serif'>J</text><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%2322C55E'/><stop offset='100%25' stop-color='%2316A34A'/></linearGradient></defs></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "categories": ["productivity", "business"],
+  "shortcuts": [
+    {
+      "name": "My Jobs",
+      "short_name": "Jobs",
+      "description": "Browse and filter job listings",
+      "url": "/jobs",
+      "icons": []
+    },
+    {
+      "name": "My Profile",
+      "short_name": "Profile",
+      "description": "View and edit your career profile",
+      "url": "/profile",
+      "icons": []
+    }
+  ]
+}

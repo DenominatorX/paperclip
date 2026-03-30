@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JobEdge AI — Job Finder & Placement Platform</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #1a1f2e 0%, #16213e 100%);
+      border-bottom: 1px solid #2d3748;
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    header .title-group h1 { font-size: 1.6rem; font-weight: 700; color: #fff; }
+    header .title-group p { color: #a0aec0; margin-top: 4px; font-size: 0.9rem; }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .badge-green  { background: #22543d; color: #68d391; }
+    .badge-blue   { background: #2a4365; color: #63b3ed; }
+    .badge-yellow { background: #744210; color: #f6e05e; }
+    .badge-purple { background: #44337a; color: #d6bcfa; }
+
+    .launch-btn {
+      background: linear-gradient(135deg, #2b6cb0, #3182ce);
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.15s;
+    }
+    .launch-btn:hover { opacity: 0.88; }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 12px 32px;
+      background: #161b27;
+      border-bottom: 1px solid #2d3748;
+      overflow-x: auto;
+    }
+    nav button {
+      background: transparent;
+      border: 1px solid #2d3748;
+      color: #a0aec0;
+      padding: 6px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    nav button.active, nav button:hover {
+      background: #2b6cb0;
+      border-color: #3182ce;
+      color: #fff;
+    }
+
+    .tab-content { display: none; padding: 32px; }
+    .tab-content.active { display: block; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: #1a1f2e;
+      border: 1px solid #2d3748;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-label { font-size: 0.75rem; color: #718096; text-transform: uppercase; letter-spacing: 0.06em; }
+    .card-value { font-size: 2rem; font-weight: 700; margin: 6px 0; }
+    .card-sub   { font-size: 0.8rem; color: #a0aec0; }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #cbd5e0;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #2d3748;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .feature-card {
+      background: #1a1f2e;
+      border: 1px solid #2d3748;
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .feature-card h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #63b3ed;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .feature-card p { font-size: 0.85rem; color: #a0aec0; line-height: 1.5; }
+
+    .stack-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-bottom: 32px;
+    }
+    .stack-table th, .stack-table td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid #2d3748;
+    }
+    .stack-table th { color: #718096; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    .stack-table td { color: #e2e8f0; }
+    .stack-table tbody tr:hover { background: #1a1f2e; }
+
+    .start-block {
+      background: #1a1f2e;
+      border: 1px solid #2d3748;
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .start-block h3 { font-size: 0.95rem; font-weight: 600; color: #68d391; margin-bottom: 12px; }
+    .start-block pre {
+      background: #0f1117;
+      border: 1px solid #2d3748;
+      border-radius: 6px;
+      padding: 14px;
+      font-size: 0.82rem;
+      color: #a0aec0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .start-block p { font-size: 0.85rem; color: #a0aec0; margin-top: 10px; line-height: 1.5; }
+
+    .roadmap-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .roadmap-table th, .roadmap-table td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid #2d3748;
+    }
+    .roadmap-table th { color: #718096; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    .phase-done   { color: #68d391; }
+    .phase-active { color: #63b3ed; }
+    .phase-next   { color: #f6e05e; }
+    .phase-future { color: #718096; }
+
+    .iframe-container {
+      background: #1a1f2e;
+      border: 1px solid #2d3748;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .iframe-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: #161b27;
+      border-bottom: 1px solid #2d3748;
+    }
+    .iframe-toolbar span { font-size: 0.8rem; color: #718096; }
+    .iframe-toolbar a { font-size: 0.8rem; color: #63b3ed; text-decoration: none; }
+    .iframe-container iframe {
+      width: 100%;
+      height: 680px;
+      border: none;
+      display: block;
+    }
+    .offline-msg {
+      padding: 48px 32px;
+      text-align: center;
+      color: #718096;
+    }
+    .offline-msg h3 { font-size: 1.1rem; color: #a0aec0; margin-bottom: 8px; }
+    .offline-msg p { font-size: 0.88rem; margin-bottom: 16px; }
+    .offline-msg code {
+      background: #0f1117;
+      border: 1px solid #2d3748;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 0.82rem;
+      color: #68d391;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="title-group">
+    <h1>JobEdge AI
+      <span class="badge badge-green">Phase 1 Complete</span>
+      <span class="badge badge-blue">MVP</span>
+    </h1>
+    <p>AI-powered job finder, fit scorer, and resume tailor — your career Jarvis</p>
+  </div>
+  <a href="/apps/jobedge/" class="launch-btn">
+    &#9654; Launch App
+  </a>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('overview')">Overview</button>
+  <button onclick="showTab('app')">App</button>
+  <button onclick="showTab('stack')">Stack</button>
+  <button onclick="showTab('start')">Getting Started</button>
+  <button onclick="showTab('roadmap')">Roadmap</button>
+</nav>
+
+<!-- OVERVIEW TAB -->
+<div id="tab-overview" class="tab-content active">
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Target Fit Accuracy</div>
+      <div class="card-value" style="color:#68d391">90%+</div>
+      <div class="card-sub">ML-based job matching</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Callback Boost Target</div>
+      <div class="card-value" style="color:#63b3ed">50%</div>
+      <div class="card-sub">Tailored resume + cover</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Daily Listings Target</div>
+      <div class="card-value" style="color:#d6bcfa">10k+</div>
+      <div class="card-sub">Multi-source aggregation</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Edge Toolkit Usage</div>
+      <div class="card-value" style="color:#f6e05e">70%</div>
+      <div class="card-sub">OSINT + ATS optimization</div>
+    </div>
+  </div>
+
+  <div class="section-title">Core Features (P0 MVP)</div>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h3>&#128100; Profile Builder</h3>
+      <p>Upload resume or chat to generate a structured JSON profile with inferred career paths and skills inventory.</p>
+    </div>
+    <div class="feature-card">
+      <h3>&#128269; Job Search</h3>
+      <p>Aggregate listings from LinkedIn, Monster, Indeed and other sources. Returns ranked jobs by fit score.</p>
+    </div>
+    <div class="feature-card">
+      <h3>&#127919; Fit Scorer</h3>
+      <p>Upload or link a job description — get a 0–100 fit score with skills gap analysis and salary alignment.</p>
+    </div>
+    <div class="feature-card">
+      <h3>&#128196; Resume Tailor</h3>
+      <p>Dynamic ATS-proof rewrite of your resume tuned to the target JD. Outputs optimized PDF.</p>
+    </div>
+  </div>
+
+  <div class="section-title">Advanced Edge Toolkit (P1)</div>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h3>&#128202; Career Explorer</h3>
+      <p>Given your profile, surfaces alternative career paths and upskill roadmaps to close gaps.</p>
+    </div>
+    <div class="feature-card">
+      <h3>&#128272; JD Reverse Engineering</h3>
+      <p>Extracts hidden requirements from job descriptions — what they really want vs. what they wrote.</p>
+    </div>
+    <div class="feature-card">
+      <h3>&#129299; Recruiter Psychographics</h3>
+      <p>Tailors tone and framing to match the likely hiring manager's background and priorities.</p>
+    </div>
+    <div class="feature-card">
+      <h3>&#128296; ATS Evasion & A/B</h3>
+      <p>Generates A/B resume variants optimized for applicant tracking systems. Includes referral scripts.</p>
+    </div>
+  </div>
+</div>
+
+<!-- APP TAB -->
+<div id="tab-app" class="tab-content">
+  <div class="iframe-container">
+    <div class="iframe-toolbar">
+      <span>JobEdge AI</span>
+      <a href="/apps/jobedge/" target="_blank">/apps/jobedge/ &#8599;</a>
+    </div>
+    <div id="app-frame-container">
+      <iframe src="/apps/jobedge/" title="JobEdge App"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- STACK TAB -->
+<div id="tab-stack" class="tab-content">
+  <div class="section-title">Technology Stack</div>
+  <table class="stack-table">
+    <thead>
+      <tr>
+        <th>Layer</th>
+        <th>Technology</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Frontend</td><td>React + TypeScript + Vite</td><td>Tailwind CSS, port 5173</td></tr>
+      <tr><td>State</td><td>Zustand</td><td>Client-side store</td></tr>
+      <tr><td>Backend API</td><td>Node.js + Express + TypeScript</td><td>Port 3001</td></tr>
+      <tr><td>Database</td><td>SQLite (Prisma ORM)</td><td>Local-first, privacy by default</td></tr>
+      <tr><td>AI / Matching</td><td>Embeddings + Claude API</td><td>Fit scoring, resume rewrite</td></tr>
+      <tr><td>Job Search</td><td>Public APIs + web_fetch</td><td>LinkedIn, Indeed, Monster</td></tr>
+      <tr><td>PDF Output</td><td>Puppeteer / PDFKit</td><td>ATS-optimized resume export</td></tr>
+      <tr><td>Monorepo</td><td>pnpm workspaces</td><td>apps/web + apps/api + packages/*</td></tr>
+    </tbody>
+  </table>
+
+  <div class="section-title">Project Structure</div>
+  <div class="start-block">
+    <pre>JobEdge/
+├── apps/
+│   ├── web/          # React frontend (Vite, port 5173)
+│   │   └── src/
+│   │       ├── pages/        # Profile, Jobs, FitScore, Tailor
+│   │       ├── components/   # Shared UI
+│   │       └── store/        # Zustand state
+│   └── api/          # Express backend (port 3001)
+│       └── src/
+│           ├── routes/       # /profile, /jobs, /score, /tailor
+│           └── services/     # AI, search, PDF
+├── packages/
+│   └── shared/       # Shared types & utils
+└── prisma/           # Database schema</pre>
+  </div>
+</div>
+
+<!-- GETTING STARTED TAB -->
+<div id="tab-start" class="tab-content">
+  <div class="start-block">
+    <h3>Prerequisites</h3>
+    <p>Node.js 20+, pnpm 8+, SQLite. Set <code>ANTHROPIC_API_KEY</code> for AI features.</p>
+  </div>
+
+  <div class="start-block">
+    <h3>1. Install dependencies</h3>
+    <pre>cd /Users/DX-1/Documents/Projects/Projects/JobEdge
+pnpm install</pre>
+  </div>
+
+  <div class="start-block">
+    <h3>2. Initialize the database</h3>
+    <pre>cd apps/api
+pnpm db:migrate</pre>
+  </div>
+
+  <div class="start-block">
+    <h3>3. Set environment variables</h3>
+    <pre># apps/api/.env
+ANTHROPIC_API_KEY=your_key_here
+DATABASE_URL="file:./dev.db"
+PORT=3001</pre>
+  </div>
+
+  <div class="start-block">
+    <h3>4. Start both services</h3>
+    <pre># From monorepo root — starts API (3001) + Web (5173) concurrently
+pnpm dev</pre>
+    <p>Then open <a href="/apps/jobedge/" style="color:#63b3ed">/apps/jobedge/</a> or click <strong>Launch App</strong> above.</p>
+  </div>
+
+  <div class="start-block">
+    <h3>5. API Health Check</h3>
+    <pre>curl http://localhost:3001/health</pre>
+  </div>
+</div>
+
+<!-- ROADMAP TAB -->
+<div id="tab-roadmap" class="tab-content">
+  <div class="section-title">Development Roadmap</div>
+  <table class="roadmap-table">
+    <thead>
+      <tr>
+        <th>Phase</th>
+        <th>Timeline</th>
+        <th>Deliverables</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="phase-done">Phase 1 — Architecture</td>
+        <td>Week 1</td>
+        <td>Monorepo scaffold, data models, Prisma schema, API skeleton</td>
+        <td><span class="badge badge-green">Done</span></td>
+      </tr>
+      <tr>
+        <td class="phase-done">Phase 2 — Core Backend</td>
+        <td>Week 1</td>
+        <td>Search service, fit scorer, resume tailor AI endpoint</td>
+        <td><span class="badge badge-green">Done</span></td>
+      </tr>
+      <tr>
+        <td class="phase-done">Phase 3 — React Frontend</td>
+        <td>Week 1</td>
+        <td>Profile builder, job search UI, score view, tailor flow</td>
+        <td><span class="badge badge-green">Done</span></td>
+      </tr>
+      <tr>
+        <td class="phase-active">Phase 4 — Edge Toolkit</td>
+        <td>Week 2</td>
+        <td>Career explorer, JD reverse-eng, recruiter psychographics, A/B variants</td>
+        <td><span class="badge badge-yellow">Next</span></td>
+      </tr>
+      <tr>
+        <td class="phase-next">Phase 5 — Employer Side</td>
+        <td>Week 3</td>
+        <td>Prompted JD builder, candidate match/rank feed</td>
+        <td><span class="badge" style="background:#1a202c;color:#718096">Planned</span></td>
+      </tr>
+      <tr>
+        <td class="phase-future">Phase 6 — Launch</td>
+        <td>Week 4</td>
+        <td>Discord bot, mobile PWA, public deploy</td>
+        <td><span class="badge" style="background:#1a202c;color:#718096">Planned</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-title" style="margin-top:32px">Risk Register</div>
+  <table class="stack-table">
+    <thead>
+      <tr><th>Risk</th><th>Mitigation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Job board scraping limits</td><td>Public APIs + web_fetch only; no TOS violations</td></tr>
+      <tr><td>AI hallucinations in scoring</td><td>RAG + human review step before output</td></tr>
+      <tr><td>Privacy / data leakage</td><td>Local-first SQLite; no PII sent to cloud without consent</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  function showTab(name) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+
+
+  }
+</script>
+
+</body>
+</html>

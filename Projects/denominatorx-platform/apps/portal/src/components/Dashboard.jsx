@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import {
   BookOpen, GitBranch, Bell, User, LogOut, ChevronRight, Home, KeyRound, X,
   MessageSquare, Cpu, Scale, HeartPulse, Target, Activity, Crosshair, FileText,
-  Shield, PlaneTakeoff, MapPin,
+  Shield, PlaneTakeoff, MapPin, BriefcaseBusiness,
 } from 'lucide-react'
 import AppCard from './AppCard'
 import AppListRow from './AppListRow'
@@ -14,7 +14,7 @@ import { changePassword } from '../api/auth'
 
 const ICON_MAP = {
   BookOpen, GitBranch, Bell, User, LogOut, Home, MessageSquare, Cpu,
-  Scale, HeartPulse, Target, Activity, Crosshair, FileText, Shield, PlaneTakeoff, MapPin,
+  Scale, HeartPulse, Target, Activity, Crosshair, FileText, Shield, PlaneTakeoff, MapPin, BriefcaseBusiness,
 }
 
 const APPS = [
@@ -147,6 +147,16 @@ const APPS = [
     badge: 'Active',
     path: '/tools/flight-search.html',
     category: 'Resources',
+  },
+  {
+    id: 'jobedge',
+    name: 'JobEdge AI',
+    description: 'AI-powered job finder & placement platform. Profile-to-placement in minutes — fit scoring, resume tailoring, and career edge toolkit.',
+    icon: BriefcaseBusiness,
+    color: '#22C55E',
+    badge: 'Active',
+    path: '/apps/jobedge/',
+    category: 'Back-end',
   },
 ]
 
