@@ -75,8 +75,8 @@ const APPS = [
     icon: Cpu,
     color: '#34d399',
     badge: 'Active',
-    path: '/apps/cortex',
-    category: 'Platform',
+    path: 'https://cortex.denominatorx.com',
+    category: 'Back-end',
   },
   {
     id: 'spectarget',
