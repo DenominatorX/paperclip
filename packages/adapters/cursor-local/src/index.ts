@@ -18,6 +18,8 @@ const CURSOR_FALLBACK_MODEL_IDS = [
   "auto",
   "composer-1.5",
   "composer-1",
+  "gpt-5.6-sol",
+  "gpt-5.6",
   "gpt-5.3-codex-low",
   "gpt-5.3-codex-low-fast",
   "gpt-5.3-codex",
@@ -53,6 +55,7 @@ const CURSOR_FALLBACK_MODEL_IDS = [
   "gemini-3-pro",
   "gemini-3-flash",
   "grok",
+  "grok-4.5",
   "kimi-k2.5",
 ];
 

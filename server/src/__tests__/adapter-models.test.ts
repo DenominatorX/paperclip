@@ -37,11 +37,13 @@ describe("adapter model listing", () => {
     expect(adapter?.models?.some((model) => model.label.startsWith("Codex: "))).toBe(true);
   });
 
-  it("returns codex fallback models when no OpenAI key is available", async () => {
+  it("returns codex fallback models including GPT-5.6 Sol when no OpenAI key is available", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     const models = await listAdapterModels("codex_local");
 
     expect(models).toEqual(codexFallbackModels);
+    expect(models.some((model) => model.id === "gpt-5.6-sol")).toBe(true);
+    expect(models.some((model) => model.id === "gpt-5.6")).toBe(true);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
@@ -113,14 +115,19 @@ describe("adapter model listing", () => {
 
     const models = await listAdapterModels("cursor");
     expect(models).toEqual(cursorFallbackModels);
+    expect(models.some((model) => model.id === "gpt-5.6-sol")).toBe(true);
+    expect(models.some((model) => model.id === "grok-4.5")).toBe(true);
   });
 
-  it("returns opencode fallback models including gpt-5.4", async () => {
+  it("returns opencode fallback models including latest OpenAI and Grok options", async () => {
     process.env.PAPERCLIP_OPENCODE_COMMAND = "__paperclip_missing_opencode_command__";
 
     const models = await listAdapterModels("opencode_local");
 
     expect(models).toEqual(opencodeFallbackModels);
+    expect(models.some((model) => model.id === "openai/gpt-5.6-sol")).toBe(true);
+    expect(models.some((model) => model.id === "openai/gpt-5.6")).toBe(true);
+    expect(models.some((model) => model.id === "xai/grok-4.5")).toBe(true);
   });
 
   it("loads cursor models dynamically and caches them", async () => {
