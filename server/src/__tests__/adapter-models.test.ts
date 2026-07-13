@@ -43,6 +43,8 @@ describe("adapter model listing", () => {
 
     expect(models).toEqual(codexFallbackModels);
     expect(models.some((model) => model.id === "gpt-5.6-sol")).toBe(true);
+    expect(models.some((model) => model.id === "gpt-5.6-terra")).toBe(true);
+    expect(models.some((model) => model.id === "gpt-5.6-luna")).toBe(true);
     expect(models.some((model) => model.id === "gpt-5.6")).toBe(true);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
@@ -116,6 +118,8 @@ describe("adapter model listing", () => {
     const models = await listAdapterModels("cursor");
     expect(models).toEqual(cursorFallbackModels);
     expect(models.some((model) => model.id === "gpt-5.6-sol")).toBe(true);
+    expect(models.some((model) => model.id === "gpt-5.6-terra")).toBe(true);
+    expect(models.some((model) => model.id === "gpt-5.6-luna")).toBe(true);
     expect(models.some((model) => model.id === "grok-4.5")).toBe(true);
   });
 
@@ -126,6 +130,8 @@ describe("adapter model listing", () => {
 
     expect(models).toEqual(opencodeFallbackModels);
     expect(models.some((model) => model.id === "openai/gpt-5.6-sol")).toBe(true);
+    expect(models.some((model) => model.id === "openai/gpt-5.6-terra")).toBe(true);
+    expect(models.some((model) => model.id === "openai/gpt-5.6-luna")).toBe(true);
     expect(models.some((model) => model.id === "openai/gpt-5.6")).toBe(true);
     expect(models.some((model) => model.id === "xai/grok-4.5")).toBe(true);
   });
