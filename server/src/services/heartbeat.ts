@@ -208,6 +208,14 @@ export {
   ACTIVE_RUN_OUTPUT_SUSPICION_THRESHOLD_MS,
 } from "./recovery/service.js";
 export const ACTIVE_RUN_OUTPUT_PROGRESS_FLUSH_INTERVAL_MS = 60 * 1000;
+// A tracked local-child run whose recorded OS process is confirmed gone is a zombie the
+// moment the process dies. We still require it to have been output-silent for this long
+// before reconciling a run that still holds an in-memory execution handle, so we never
+// race a run that is exiting normally (healthy runs flush output every
+// ACTIVE_RUN_OUTPUT_PROGRESS_FLUSH_INTERVAL_MS). This is far faster than the 60-minute
+// soft output-silence watchdog and is what stops a completed issue from retaining a
+// `running` heartbeat indefinitely (BAC-968 / BAC-973).
+export const STALE_LOCAL_RUN_PROCESS_LOSS_SILENCE_MS = 10 * 60 * 1000;
 export const BOUNDED_TRANSIENT_HEARTBEAT_RETRY_DELAYS_MS = [
   2 * 60 * 1000,
   10 * 60 * 1000,
@@ -2173,6 +2181,20 @@ function buildProcessLossMessage(run: {
     return `Process lost -- process group ${run.processGroupId} is no longer running`;
   }
   return "Process lost -- server may have restarted";
+}
+
+// Milliseconds a run has been silent, measured from its most recent real signal of life.
+// Mirrors the recovery watchdog's silence accounting so both subsystems agree on "silent
+// since when" when a local child stops emitting output.
+function staleLocalRunSilenceAgeMs(
+  run: Pick<
+    typeof heartbeatRuns.$inferSelect,
+    "lastOutputAt" | "processStartedAt" | "startedAt" | "createdAt"
+  >,
+  now: Date,
+) {
+  const since = run.lastOutputAt ?? run.processStartedAt ?? run.startedAt ?? run.createdAt ?? null;
+  return since ? Math.max(0, now.getTime() - since.getTime()) : null;
 }
 
 function truncateDisplayId(value: string | null | undefined, max = 128) {
@@ -6394,17 +6416,41 @@ export function heartbeatService(db: Db, options: HeartbeatServiceOptions = {}) 
     const reaped: string[] = [];
 
     for (const { run, adapterType, adapterConfig } of activeRuns) {
-      if (runningProcesses.has(run.id) || activeRunExecutions.has(run.id)) continue;
+      const tracksLocalChild = isTrackedLocalChildProcessAdapter(adapterType);
+      const processPidAlive = Boolean(tracksLocalChild && run.processPid && isProcessAlive(run.processPid));
+      const processGroupAlive = Boolean(tracksLocalChild && run.processGroupId && isProcessGroupAlive(run.processGroupId));
+      const hasInMemoryHandle = runningProcesses.has(run.id) || activeRunExecutions.has(run.id);
 
-      // Apply staleness threshold to avoid false positives
-      if (staleThresholdMs > 0) {
+      // A lingering in-memory execution handle normally means THIS server process is
+      // actively driving the run, so it must not be reaped. The exception is a tracked
+      // local-child run whose recorded OS process is confirmed gone while it has been
+      // output-silent past a defensible threshold. That is a zombie: its executor promise
+      // hung (e.g. blocked on an unanswered permission prompt) and never cleared the
+      // handle, while the child process exited. Trusting the stale handle there lets a
+      // completed issue retain a `running` heartbeat forever and starves the agent's
+      // single concurrency slot (BAC-968 / BAC-973).
+      let reconciledStaleHandle = false;
+      if (hasInMemoryHandle) {
+        const recordedProcess = Boolean(run.processPid || run.processGroupId);
+        const processConfirmedAbsent =
+          tracksLocalChild && recordedProcess && !processPidAlive && !processGroupAlive;
+        const silenceAgeMs = staleLocalRunSilenceAgeMs(run, now);
+        const silentPastThreshold =
+          silenceAgeMs !== null && silenceAgeMs >= STALE_LOCAL_RUN_PROCESS_LOSS_SILENCE_MS;
+        if (!processConfirmedAbsent || !silentPastThreshold) continue;
+        // Drop the stale handle so the finalize + slot-release path below runs, and so the
+        // dead executor promise cannot later double-finalize the run.
+        runningProcesses.delete(run.id);
+        activeRunExecutions.delete(run.id);
+        reconciledStaleHandle = true;
+      }
+
+      // Apply staleness threshold to avoid false positives on runs the periodic sweep only
+      // just observed. Handle-reconciled zombies already cleared a stricter silence gate.
+      if (!reconciledStaleHandle && staleThresholdMs > 0) {
         const refTime = run.updatedAt ? new Date(run.updatedAt).getTime() : 0;
         if (now.getTime() - refTime < staleThresholdMs) continue;
       }
-
-      const tracksLocalChild = isTrackedLocalChildProcessAdapter(adapterType);
-      const processPidAlive = tracksLocalChild && run.processPid && isProcessAlive(run.processPid);
-      const processGroupAlive = tracksLocalChild && run.processGroupId && isProcessGroupAlive(run.processGroupId);
       if (processPidAlive) {
         if (run.errorCode !== DETACHED_PROCESS_ERROR_CODE) {
           const detachedMessage = `Lost in-memory process handle, but child pid ${run.processPid} is still alive`;
@@ -6437,7 +6483,22 @@ export function heartbeatService(db: Db, options: HeartbeatServiceOptions = {}) 
       }
 
       const shouldRetry = tracksLocalChild && (!!run.processPid || !!run.processGroupId) && (run.processLossRetryCount ?? 0) < 1;
-      const baseMessage = buildProcessLossMessage(run, descendantOnlyCleanup ? { descendantOnly: true } : undefined);
+      const processLossMessage = buildProcessLossMessage(run, descendantOnlyCleanup ? { descendantOnly: true } : undefined);
+      const reconciliationMeta = reconciledStaleHandle
+        ? {
+            reconciledBy: "stale_local_run_reconciliation",
+            reason: "process_confirmed_absent_with_stale_handle",
+            silenceMs: staleLocalRunSilenceAgeMs(run, now),
+            hadInMemoryHandle: true,
+            processPid: run.processPid ?? null,
+            processGroupId: run.processGroupId ?? null,
+            sourceIssueId: issueIdFromRunContext(run.contextSnapshot) ?? null,
+            detectedAt: now.toISOString(),
+          }
+        : null;
+      const baseMessage = reconciledStaleHandle
+        ? `${processLossMessage}; reconciled stale in-memory execution handle`
+        : processLossMessage;
 
       let finalizedRun = await setRunStatus(run.id, "failed", {
         error: shouldRetry ? `${baseMessage}; retrying once` : baseMessage,
@@ -6447,7 +6508,9 @@ export function heartbeatService(db: Db, options: HeartbeatServiceOptions = {}) 
           { adapterType, adapterConfig },
           "failed",
           {
-            resultJson: parseObject(run.resultJson),
+            resultJson: reconciliationMeta
+              ? { ...parseObject(run.resultJson), reconciliation: reconciliationMeta }
+              : parseObject(run.resultJson),
             errorCode: "process_lost",
             errorMessage: shouldRetry ? `${baseMessage}; retrying once` : baseMessage,
           },
@@ -6490,6 +6553,9 @@ export function heartbeatService(db: Db, options: HeartbeatServiceOptions = {}) 
           ...(run.processGroupId ? { processGroupId: run.processGroupId } : {}),
           ...(descendantOnlyCleanup ? { descendantOnlyCleanup: true } : {}),
           ...(retriedRun ? { retryRunId: retriedRun.id } : {}),
+          ...(reconciledStaleHandle
+            ? { reconciledStaleHandle: true, silenceMs: reconciliationMeta?.silenceMs ?? null }
+            : {}),
         },
       });
 

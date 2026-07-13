@@ -939,6 +939,95 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
     expect(issue?.checkoutRunId).toBe(runId);
   });
 
+  it("reaps a zombie local run holding a stale in-memory handle once its process is gone and its issue is done", async () => {
+    const { agentId, runId, issueId } = await seedRunFixture({
+      processPid: 999_999_999,
+    });
+    // The source issue has already completed, but the heartbeat run is still `running`.
+    await db.update(issues).set({ status: "done" }).where(eq(issues.id, issueId));
+    // Simulate the leaked in-memory execution handle from a hung executor promise: the
+    // child process is gone (dead pid) but the server never cleared its handle. Before the
+    // fix, reapOrphanedRuns skipped any run with such a handle, so this ran forever.
+    runningProcesses.set(runId, { child: {} as ChildProcess, graceSec: 0, processGroupId: null });
+
+    const heartbeat = heartbeatService(db);
+    const result = await heartbeat.reapOrphanedRuns();
+
+    expect(result.reaped).toBe(1);
+    expect(result.runIds).toContain(runId);
+    // The stale handle must be cleared so the dead executor promise cannot double-finalize.
+    expect(runningProcesses.has(runId)).toBe(false);
+
+    const failedRun = await heartbeat.getRun(runId);
+    expect(failedRun?.status).toBe("failed");
+    expect(failedRun?.errorCode).toBe("process_lost");
+    expect(failedRun?.error).toContain("reconciled stale in-memory execution handle");
+    expect(failedRun?.resultJson).toMatchObject({
+      reconciliation: {
+        reconciledBy: "stale_local_run_reconciliation",
+        reason: "process_confirmed_absent_with_stale_handle",
+        hadInMemoryHandle: true,
+        sourceIssueId: issueId,
+      },
+    });
+
+    // The single concurrency slot is released: no run remains `running` for the agent, so
+    // a completed issue can no longer retain a `running` heartbeat indefinitely.
+    const stillRunning = await db
+      .select({ id: heartbeatRuns.id })
+      .from(heartbeatRuns)
+      .where(and(eq(heartbeatRuns.agentId, agentId), eq(heartbeatRuns.status, "running")));
+    expect(stillRunning).toHaveLength(0);
+
+    // The completed issue's own record is left untouched (history preserved, not rewritten).
+    const issue = await db
+      .select()
+      .from(issues)
+      .where(eq(issues.id, issueId))
+      .then((rows) => rows[0] ?? null);
+    expect(issue?.status).toBe("done");
+  });
+
+  it("leaves a stale-handle local run alone when it produced output recently, even with a dead pid", async () => {
+    const { runId } = await seedRunFixture({
+      processPid: 999_999_999,
+    });
+    // Output flushed seconds ago: the run may be finishing normally, so the reaper must not
+    // race its finalize path just because a transient pid probe missed the child.
+    await db
+      .update(heartbeatRuns)
+      .set({ lastOutputAt: new Date() })
+      .where(eq(heartbeatRuns.id, runId));
+    runningProcesses.set(runId, { child: {} as ChildProcess, graceSec: 0, processGroupId: null });
+
+    const heartbeat = heartbeatService(db);
+    const result = await heartbeat.reapOrphanedRuns();
+
+    expect(result.reaped).toBe(0);
+    const run = await heartbeat.getRun(runId);
+    expect(run?.status).toBe("running");
+    // The handle is preserved because the run was not reconciled.
+    expect(runningProcesses.has(runId)).toBe(true);
+  });
+
+  it("leaves a stale-handle local run alone while its recorded pid is still alive", async () => {
+    const child = spawnAliveProcess();
+    childProcesses.add(child);
+    const { runId } = await seedRunFixture({
+      processPid: child.pid ?? null,
+      includeIssue: false,
+    });
+    runningProcesses.set(runId, { child: {} as ChildProcess, graceSec: 0, processGroupId: null });
+
+    const heartbeat = heartbeatService(db);
+    const result = await heartbeat.reapOrphanedRuns();
+
+    expect(result.reaped).toBe(0);
+    const run = await heartbeat.getRun(runId);
+    expect(run?.status).toBe("running");
+    expect(runningProcesses.has(runId)).toBe(true);
+  });
+
   it("releases active environment leases when an orphaned run is reaped", async () => {
     const { runId, issueId, companyId } = await seedRunFixture({
       processPid: 999_999_999,
