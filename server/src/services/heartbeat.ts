@@ -2143,6 +2143,71 @@ function isProcessAlive(pid: number | null | undefined) {
   }
 }
 
+// Tri-state process liveness for reconciliation decisions. Unlike the boolean probes,
+// this distinguishes a CONFIRMED-absent process (`ESRCH`: the OS has no such pid) from a
+// probe we simply cannot resolve. `EPERM` means the process EXISTS but we lack permission
+// to signal it (`alive`); any other errno is `unknown`. Reconciliation may only reap a run
+// that still holds an in-memory handle when absence is PROVEN, so treating `EPERM`/unknown
+// as absence (as a plain `false` probe would) is a fail-open bug (BAC-973 CEO review).
+export type ProcessLivenessProbe = "alive" | "absent" | "unknown";
+
+export function probeProcessLiveness(pid: number | null | undefined): ProcessLivenessProbe {
+  if (typeof pid !== "number" || !Number.isInteger(pid) || pid <= 0) return "absent";
+  try {
+    process.kill(pid, 0);
+    return "alive";
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException | undefined)?.code;
+    if (code === "ESRCH") return "absent";
+    if (code === "EPERM") return "alive";
+    return "unknown";
+  }
+}
+
+export function probeProcessGroupLiveness(
+  processGroupId: number | null | undefined,
+): ProcessLivenessProbe {
+  if (process.platform === "win32") return "unknown";
+  if (typeof processGroupId !== "number" || !Number.isInteger(processGroupId) || processGroupId <= 0) {
+    return "absent";
+  }
+  try {
+    process.kill(-processGroupId, 0);
+    return "alive";
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException | undefined)?.code;
+    if (code === "ESRCH") return "absent";
+    if (code === "EPERM") return "alive";
+    return "unknown";
+  }
+}
+
+// Pure decision for reconciling a `running` local-child run that still holds an in-memory
+// execution handle. Extracted so the fail-closed absence logic is unit-testable without a
+// database or real orphaned processes (BAC-973). A handle-holding run is only reconciled
+// when EVERY recorded OS identifier is CONFIRMED absent (`ESRCH`) AND the run has been
+// output-silent past the threshold. Any `alive` or `unknown` probe blocks reconciliation.
+export function evaluateStaleLocalRunReconciliation(input: {
+  tracksLocalChild: boolean;
+  pidProbe: ProcessLivenessProbe | null;
+  groupProbe: ProcessLivenessProbe | null;
+  silenceAgeMs: number | null;
+  thresholdMs: number;
+}): { reconcile: boolean; reason: string } {
+  if (!input.tracksLocalChild) return { reconcile: false, reason: "not_tracked_local_child" };
+  const recordedProbes = [input.pidProbe, input.groupProbe].filter(
+    (probe): probe is ProcessLivenessProbe => probe !== null,
+  );
+  if (recordedProbes.length === 0) return { reconcile: false, reason: "no_recorded_process" };
+  if (!recordedProbes.every((probe) => probe === "absent")) {
+    return { reconcile: false, reason: "process_not_confirmed_absent" };
+  }
+  if (input.silenceAgeMs === null || input.silenceAgeMs < input.thresholdMs) {
+    return { reconcile: false, reason: "not_silent_past_threshold" };
+  }
+  return { reconcile: true, reason: "process_confirmed_absent_with_stale_handle" };
+}
+
 async function terminateHeartbeatRunProcess(input: {
   pid: number | null | undefined;
   processGroupId: number | null | undefined;
@@ -6431,13 +6496,19 @@ export function heartbeatService(db: Db, options: HeartbeatServiceOptions = {}) 
       // single concurrency slot (BAC-968 / BAC-973).
       let reconciledStaleHandle = false;
       if (hasInMemoryHandle) {
-        const recordedProcess = Boolean(run.processPid || run.processGroupId);
-        const processConfirmedAbsent =
-          tracksLocalChild && recordedProcess && !processPidAlive && !processGroupAlive;
-        const silenceAgeMs = staleLocalRunSilenceAgeMs(run, now);
-        const silentPastThreshold =
-          silenceAgeMs !== null && silenceAgeMs >= STALE_LOCAL_RUN_PROCESS_LOSS_SILENCE_MS;
-        if (!processConfirmedAbsent || !silentPastThreshold) continue;
+        // Absence must be PROVEN per recorded identifier: a tri-state probe distinguishes
+        // ESRCH (confirmed gone) from EPERM/unknown (process may still exist). Any non-absent
+        // probe leaves the run alone (fail-closed) so we never reap a process we merely cannot
+        // signal (BAC-973 CEO review). `isProcessAlive`/`isProcessGroupAlive` above stay
+        // boolean for the non-handle detached/descendant paths, which are unchanged.
+        const decision = evaluateStaleLocalRunReconciliation({
+          tracksLocalChild,
+          pidProbe: run.processPid ? probeProcessLiveness(run.processPid) : null,
+          groupProbe: run.processGroupId ? probeProcessGroupLiveness(run.processGroupId) : null,
+          silenceAgeMs: staleLocalRunSilenceAgeMs(run, now),
+          thresholdMs: STALE_LOCAL_RUN_PROCESS_LOSS_SILENCE_MS,
+        });
+        if (!decision.reconcile) continue;
         // Drop the stale handle so the finalize + slot-release path below runs, and so the
         // dead executor promise cannot later double-finalize the run.
         runningProcesses.delete(run.id);
@@ -7775,6 +7846,28 @@ export function heartbeatService(db: Db, options: HeartbeatServiceOptions = {}) 
       }
       await flushOutputProgress({ force: true });
 
+      // Idempotency guard (BAC-973): if another authority (stale-run reaper reconciliation
+      // or cancellation) already finalized this run while this executor was hung, its
+      // authoritative terminal record -- status, errorCode, resultJson (incl. reconciliation
+      // metadata), wake state, and release/promotion decision -- must NOT be overwritten by
+      // this late-settling promise. Record an audit breadcrumb and stop; the finally block
+      // still releases the in-memory handle and leases.
+      if (latestRun && isHeartbeatRunTerminalStatus(latestRun.status)) {
+        await appendRunEvent(latestRun, await nextRunEventSeq(latestRun.id), {
+          eventType: "lifecycle",
+          stream: "system",
+          level: "info",
+          message: `Executor settled after run was already finalized as ${latestRun.status}; preserving authoritative record`,
+          payload: {
+            status: latestRun.status,
+            preservedErrorCode: latestRun.errorCode ?? null,
+            observedExitCode: adapterResult.exitCode ?? null,
+            observedSignal: adapterResult.signal ?? null,
+          },
+        });
+        return;
+      }
+
       const status =
         outcome === "succeeded"
           ? "succeeded"
@@ -7965,6 +8058,26 @@ export function heartbeatService(db: Db, options: HeartbeatServiceOptions = {}) 
       await flushOutputProgress({ force: true }).catch((flushErr) => {
         logger.warn({ err: flushErr, runId }, "failed to flush run output progress after error");
       });
+
+      // Idempotency guard (BAC-973): a late REJECTION must likewise not clobber a record
+      // another authority already finalized (e.g. reaper reconciliation while this executor
+      // hung on an unanswered permission prompt). Preserve the authoritative record and stop.
+      const preFinalizedRun = await getRun(run.id);
+      if (preFinalizedRun && isHeartbeatRunTerminalStatus(preFinalizedRun.status)) {
+        await appendRunEvent(preFinalizedRun, await nextRunEventSeq(preFinalizedRun.id), {
+          eventType: "lifecycle",
+          stream: "system",
+          level: "info",
+          message: `Executor errored after run was already finalized as ${preFinalizedRun.status}; preserving authoritative record`,
+          payload: {
+            status: preFinalizedRun.status,
+            preservedErrorCode: preFinalizedRun.errorCode ?? null,
+            adapterError: message,
+          },
+        });
+        await finalizeAgentStatus(agent.id, preFinalizedRun.status);
+        return;
+      }
 
       const failedRun = await setRunStatus(run.id, "failed", {
         error: message,

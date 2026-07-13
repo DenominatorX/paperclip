@@ -71,7 +71,10 @@ vi.mock("../adapters/index.ts", async () => {
 });
 
 import {
+  evaluateStaleLocalRunReconciliation,
   heartbeatService,
+  probeProcessGroupLiveness,
+  probeProcessLiveness,
   redactDetectedSuccessfulRunProgressSummaryForBoard,
 } from "../services/heartbeat.ts";
 import {
@@ -253,6 +256,117 @@ async function spawnOrphanedProcessGroup() {
     descendantPid,
   };
 }
+
+describe("stale local-run reconciliation decision (BAC-973)", () => {
+  const THRESHOLD = 10 * 60 * 1000;
+
+  it("probeProcessLiveness reports confirmed absence only for ESRCH", () => {
+    expect(probeProcessLiveness(999_999_999)).toBe("absent"); // no such pid -> ESRCH
+    expect(probeProcessLiveness(process.pid)).toBe("alive");
+    expect(probeProcessLiveness(0)).toBe("absent");
+    expect(probeProcessLiveness(null)).toBe("absent");
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "never reports a permission-only process (pid 1) as confirmed-absent",
+    () => {
+      // pid 1 exists but is owned by root; from a non-root probe this yields EPERM. Whether
+      // EPERM (non-root) or success (root), the process is NOT gone -> must not be `absent`.
+      expect(probeProcessLiveness(1)).toBe("alive");
+      expect(probeProcessGroupLiveness(999_999_999)).toBe("absent");
+    },
+  );
+
+  it("fails closed when any recorded probe is not confirmed absent", () => {
+    // group-only record whose probe hit EPERM/unknown: absence is NOT proven.
+    expect(
+      evaluateStaleLocalRunReconciliation({
+        tracksLocalChild: true,
+        pidProbe: null,
+        groupProbe: "unknown",
+        silenceAgeMs: THRESHOLD * 2,
+        thresholdMs: THRESHOLD,
+      }),
+    ).toMatchObject({ reconcile: false, reason: "process_not_confirmed_absent" });
+
+    expect(
+      evaluateStaleLocalRunReconciliation({
+        tracksLocalChild: true,
+        pidProbe: null,
+        groupProbe: "alive",
+        silenceAgeMs: THRESHOLD * 2,
+        thresholdMs: THRESHOLD,
+      }).reconcile,
+    ).toBe(false);
+
+    // pid confirmed absent but group unknown: still not fully proven -> fail closed.
+    expect(
+      evaluateStaleLocalRunReconciliation({
+        tracksLocalChild: true,
+        pidProbe: "absent",
+        groupProbe: "unknown",
+        silenceAgeMs: THRESHOLD * 2,
+        thresholdMs: THRESHOLD,
+      }).reconcile,
+    ).toBe(false);
+  });
+
+  it("reconciles only when every recorded identifier is confirmed absent and silent past threshold", () => {
+    expect(
+      evaluateStaleLocalRunReconciliation({
+        tracksLocalChild: true,
+        pidProbe: "absent",
+        groupProbe: "absent",
+        silenceAgeMs: THRESHOLD,
+        thresholdMs: THRESHOLD,
+      }),
+    ).toMatchObject({ reconcile: true, reason: "process_confirmed_absent_with_stale_handle" });
+
+    // Confirmed absent but not yet silent long enough.
+    expect(
+      evaluateStaleLocalRunReconciliation({
+        tracksLocalChild: true,
+        pidProbe: "absent",
+        groupProbe: null,
+        silenceAgeMs: THRESHOLD - 1,
+        thresholdMs: THRESHOLD,
+      }),
+    ).toMatchObject({ reconcile: false, reason: "not_silent_past_threshold" });
+
+    // No recorded process at all.
+    expect(
+      evaluateStaleLocalRunReconciliation({
+        tracksLocalChild: true,
+        pidProbe: null,
+        groupProbe: null,
+        silenceAgeMs: THRESHOLD * 2,
+        thresholdMs: THRESHOLD,
+      }),
+    ).toMatchObject({ reconcile: false, reason: "no_recorded_process" });
+
+    // Non-local-child adapters are never reconciled by pid/pgid absence.
+    expect(
+      evaluateStaleLocalRunReconciliation({
+        tracksLocalChild: false,
+        pidProbe: "absent",
+        groupProbe: "absent",
+        silenceAgeMs: THRESHOLD * 2,
+        thresholdMs: THRESHOLD,
+      }),
+    ).toMatchObject({ reconcile: false, reason: "not_tracked_local_child" });
+
+    // Missing silence timestamps are treated as not-past-threshold (fail closed).
+    expect(
+      evaluateStaleLocalRunReconciliation({
+        tracksLocalChild: true,
+        pidProbe: "absent",
+        groupProbe: "absent",
+        silenceAgeMs: null,
+        thresholdMs: THRESHOLD,
+      }).reconcile,
+    ).toBe(false);
+  });
+});
 
 describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
   let db!: ReturnType<typeof createDb>;
@@ -1026,6 +1140,125 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
     const run = await heartbeat.getRun(runId);
     expect(run?.status).toBe("running");
     expect(runningProcesses.has(runId)).toBe(true);
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "leaves a stale-handle local run alone when its recorded process is permission-denied, not confirmed absent",
+    async () => {
+      // pid 1 exists but is not signalable from the test process (EPERM). Even though the run
+      // is silent well past the reconciliation threshold and holds a stale in-memory handle,
+      // absence is NOT proven, so the reaper must fail closed and leave it running.
+      const { runId } = await seedRunFixture({ processPid: 1 });
+      await db
+        .update(heartbeatRuns)
+        .set({
+          lastOutputAt: new Date("2026-01-01T00:00:00.000Z"),
+          startedAt: new Date("2026-01-01T00:00:00.000Z"),
+        })
+        .where(eq(heartbeatRuns.id, runId));
+      runningProcesses.set(runId, { child: {} as ChildProcess, graceSec: 0, processGroupId: null });
+
+      const heartbeat = heartbeatService(db);
+      const result = await heartbeat.reapOrphanedRuns();
+
+      expect(result.reaped).toBe(0);
+      const run = await heartbeat.getRun(runId);
+      expect(run?.status).toBe("running");
+      expect(runningProcesses.has(runId)).toBe(true);
+    },
+  );
+
+  it("preserves the reaper's authoritative record when a hung executor settles after reconciliation", async () => {
+    const { agentId, runId, issueId, wakeupRequestId } = await seedQueuedIssueRunFixture();
+
+    // The adapter promise "hangs"; while it is unsettled the reaper reconciles the run as a
+    // confirmed-dead zombie -- failed / process_lost with authoritative reconciliation
+    // metadata and a failed wake. The original executor then finally settles (returns 0).
+    // The late settlement must NOT overwrite any of that authoritative record.
+    mockAdapterExecute.mockImplementationOnce(async () => {
+      await db
+        .update(heartbeatRuns)
+        .set({
+          status: "failed",
+          errorCode: "process_lost",
+          error: "Process lost -- reconciled stale in-memory execution handle",
+          finishedAt: new Date("2026-03-19T00:10:00.000Z"),
+          resultJson: {
+            stopReason: "process_lost",
+            reconciliation: {
+              reconciledBy: "stale_local_run_reconciliation",
+              reason: "process_confirmed_absent_with_stale_handle",
+              hadInMemoryHandle: true,
+              sourceIssueId: issueId,
+            },
+          },
+          updatedAt: new Date("2026-03-19T00:10:00.000Z"),
+        })
+        .where(eq(heartbeatRuns.id, runId));
+      await db
+        .update(agentWakeupRequests)
+        .set({
+          status: "failed",
+          finishedAt: new Date("2026-03-19T00:10:00.000Z"),
+          error: "Process lost -- reconciled stale in-memory execution handle",
+        })
+        .where(eq(agentWakeupRequests.id, wakeupRequestId));
+      return {
+        exitCode: 0,
+        signal: null,
+        timedOut: false,
+        errorMessage: null,
+        summary: "late completion after reconciliation",
+        provider: "test",
+        model: "test-model",
+      };
+    });
+
+    const heartbeat = heartbeatService(db);
+    await heartbeat.resumeQueuedRuns();
+    await waitForRunToSettle(heartbeat, runId, 5_000);
+    await waitForHeartbeatIdle(db, 5_000);
+
+    // Terminal status, errorCode, and reconciliation metadata are all preserved -- the
+    // late-settling executor did not rewrite them to a success / adapter_failed record.
+    const run = await heartbeat.getRun(runId);
+    expect(run?.status).toBe("failed");
+    expect(run?.errorCode).toBe("process_lost");
+    expect(run?.resultJson).toMatchObject({
+      stopReason: "process_lost",
+      reconciliation: {
+        reconciledBy: "stale_local_run_reconciliation",
+        reason: "process_confirmed_absent_with_stale_handle",
+        hadInMemoryHandle: true,
+        sourceIssueId: issueId,
+      },
+    });
+
+    // Wake state is preserved as failed (not flipped to completed by the late success).
+    const wakeup = await db
+      .select()
+      .from(agentWakeupRequests)
+      .where(eq(agentWakeupRequests.id, wakeupRequestId))
+      .then((rows) => rows[0] ?? null);
+    expect(wakeup?.status).toBe("failed");
+
+    // No duplicate finalize / retry: exactly the one run exists and the slot is free.
+    const runs = await db
+      .select()
+      .from(heartbeatRuns)
+      .where(eq(heartbeatRuns.agentId, agentId));
+    expect(runs).toHaveLength(1);
+    const stillRunning = runs.filter((row) => row.status === "running" || row.status === "queued");
+    expect(stillRunning).toHaveLength(0);
+
+    // An audit breadcrumb records that the executor settled after external finalization.
+    const events = await db
+      .select()
+      .from(heartbeatRunEvents)
+      .where(eq(heartbeatRunEvents.runId, runId));
+    expect(
+      events.some((event) => (event.message ?? "").includes("preserving authoritative record")),
+    ).toBe(true);
   });
 
   it("releases active environment leases when an orphaned run is reaped", async () => {
